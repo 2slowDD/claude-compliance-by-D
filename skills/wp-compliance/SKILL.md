@@ -190,7 +190,7 @@ An explicit list is not enough on its own: a name copied from an older version c
 
 - Wrap the body of `uninstall.php` in a closure — `( static function () { … } )();` — so it defines no global variables for PrefixAllGlobals to flag.
 - Clear every scheduled hook with `wp_unschedule_hook()`.
-- Delete stored secrets (API keys, tokens, claim tokens) too; a secret left after deletion is Rule 10's failure in a place nobody looks.
+- Delete stored secrets (API keys, tokens, claim tokens) too; a secret left after deletion is Rule 10's failure in a place nobody looks. **One exception, and only on the plugin owner's explicit decision:** a paid licence key the service cannot give back may stay, because deleting it strands a paying customer after a reinstall. Keep nothing the service can restore (a free key) and no other secret. The readme must say the key stays and how to remove it, and a test must prove both directions: the paid key survives, everything else goes. *(flagged 2026-11-02 by the plugin owner)*
 - Test it falsifiably: assert the shared-prefix wildcard never appears in the executed SQL, and confirm the test goes red when you put one back. *(flagged 2026-09-26 after WordPress.org compliance audit; tightened 2026-09-28 after an explicit list still carried a companion plugin's configuration key and its uninstall took the companion's service down)*
 
 **18. Do not hide problems with phpcs ignores if the code is actually unsafe.**
