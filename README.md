@@ -27,6 +27,7 @@ Eighteen tools are included:
 | `claude-rules/elastic-model-routing.md` | CLAUDE.md rule | Routes each task to the minimum-sufficient Claude model (frontier / reasoner / worker, resolved live by capability so it survives renames); auto-sizes subagents, nudges the main session, never uses Haiku |
 | `claude-rules/verify-before-amplify.md` | CLAUDE.md rule | A 🟢 CONFIRMED tag means *you* ran the check — forbids republishing a source's "verified" as your own. Gates on **propagation into the record**, not on disagreement |
 | `claude-rules/graded-decision-rubric.md` | CLAUDE.md rule | Bans the open "how should I proceed?" — on a complex choice Claude ranks the approaches against five ordered criteria (F-\*, goal, new problems, reuse, simplicity) and leads with a 🟢/🔴/🟡-graded recommendation. Never permission to skip asking |
+| `claude-rules/test-scope-by-blast-radius.md` | CLAUDE.md rule | Picks a test run's scope by what the change can REACH — classify A leaf / B shape / C decision / D infra; fast tier full for B/C/D, slow tiers full only for C/D and otherwise a grep-DERIVED set (symbols, event names, goldens by bare token) cited with counts; long runs to a log file + artifact, one at a time |
 
 ---
 
@@ -527,6 +528,23 @@ Install `skills/d-railway-speed` and `skills/d-show-host`, then open `~/.claude/
 
 ---
 
+## 20 — Test Scope by Blast Radius Rule
+
+`claude-rules/test-scope-by-blast-radius.md` — installed as **P20** in `~/.claude/CLAUDE.md`, for **every** project.
+
+**The failure it prevents (both directions).** Over-running: 2026-11-09, three record-only telemetry ints on one row, and the executor started all 50 in-band Chromium integration suites (60–120 min, output buffered) when a one-line grep showed exactly 9 could observe the row — stopped at 35 min on the operator's question. Under-running: the standing ⚠️4 lesson — return-shape / decision changes verified on "touched files" lists went red in suites nobody listed. Same root: scope chosen by habit instead of by reach.
+
+**The rule in one breath.** Classify the change **before the first run**: **A** leaf/additive (record-only telemetry, opt-in keys, docs, test-only) · **B** shape (return object, schema) · **C** decision/behaviour · **D** shared infrastructure (config, flag, env, build, harness). **Fast tier** (parallel unit, minutes): full for B/C/D, and for A when ≤ ~10 min. **Slow tiers** (in-band integration / browser / container): C/D full; **A/B the DERIVED SET** — tests referencing the changed symbols / event or field names / paths, plus goldens holding the event (bare-token grep first) and their loaders, plus any generic row sweep — cited with commands and counts. A set you cannot derive ⇒ full. Long runs: one heavy job at a time, log file, JSON artifact, follow-ups chained on the artifact, ETA from measured per-suite times; container tiers mirror the same scope.
+
+**Composes with the ⚠️4 lesson** (`feedback_return_shape_change_needs_full_suite_not_touched_list`): that lesson keeps the **fast** tier full on shape/decision changes; this rule scopes the **slow** tiers. It never loosens the former.
+
+See [`claude-rules/test-scope-by-blast-radius.md`](claude-rules/test-scope-by-blast-radius.md) for the full rule text, the worked 9-of-50 derivation, and install instructions.
+
+### Quick install
+
+Open `~/.claude/CLAUDE.md` and add the block from `claude-rules/test-scope-by-blast-radius.md`.
+
+---
 ## Updating the WP compliance skill
 
 When you encounter a new WordPress security issue during a coding session, tell Claude:

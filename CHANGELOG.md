@@ -15,6 +15,16 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Added — `claude-rules/test-scope-by-blast-radius.md` (new CLAUDE.md rule, P20, all projects)
+
+Picks a test run's scope by **what the change can reach**, never by habit ("full") or by "the files I touched".
+
+**The failure it prevents, both directions:** 2026-11-09 — three record-only telemetry ints on one row, and the executor started all 50 in-band Chromium integration suites (60–120 min, output buffered) when a grep showed 9 could observe the row (stopped at 35 min on the operator's question); and the standing ⚠️4 lesson — shape/decision changes verified on touched-file lists went red in suites nobody listed.
+
+**The rule:** classify before the first run — **A** leaf/additive · **B** shape · **C** decision/behaviour · **D** shared infra. Fast tier (parallel unit): full for B/C/D, and for A when ≤ ~10 min. Slow tiers (in-band integration / browser / container): C/D full; A/B the grep-**derived set** (tests referencing the changed symbols / event or field names / paths; goldens holding the event — bare-token grep first — and their loaders; generic row sweeps), cited with commands and counts; an underivable set ⇒ full. Long runs: one heavy job at a time, log file, JSON artifact, chained on the artifact, ETA from measured per-suite times; container tiers mirror the scope.
+
+Composes with (never loosens) the ⚠️4 "full suite on return-shape / decision changes" lesson, which governs the fast tier. Installed as **P20** in `~/.claude/CLAUDE.md`; carried into `/d-handover` prompts and subagent dispatches (default block + Full menu).
+
 ### Changed — renamed `skills/railway-speed` → `skills/d-railway-speed` and `skills/show-host` → `skills/d-show-host` (breaking: slash commands renamed)
 
 - The two skills now carry the `d-` prefix used by this repo's other operator skills. Invoke them as `/d-railway-speed`, `/d-railway-speed gate` and `/d-show-host`; the old `/railway-speed` and `/show-host` names no longer resolve. Behaviour, scripts and config format are unchanged — the scripts find `config.json` beside themselves, so only the install folder moves.
