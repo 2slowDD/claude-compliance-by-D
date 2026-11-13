@@ -15,6 +15,14 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — `claude-rules/test-scope-by-blast-radius.md` (P20): every tier runs only the tests a change can reach
+
+- **Fast tier:** the computed **related set** for classes A/B/C, not the full suite. It is the import graph of the changed modules (`jest --findRelatedTests`), plus tests that name a changed module, tests that start source code in a child process, the changed tests and the standing guards. **Full** only for class D (shared test or build setup), plus once per lane before the release commit.
+- **Slow tiers:** class C moves from "full" to the derived set, which starts from the related set computed with the slow tier's config. Class D stays full.
+- The ⚠️4 "full suite on shape / decision changes" lesson stays met: an exact-shape pin imports what it pins, so the graph selects it.
+- Measured on the CU Scanner worker: a change to a hub module selected 494 of 840 suites (about 4 of 7 min); a change to one standalone module selected 10 of 840.
+- Operator directive 2026-11-13: "Only run tests which are needed regarding the current changes/work. If everything is needed and it needs to run a full test so be it."
+
 ### Added — `claude-rules/test-scope-by-blast-radius.md` (new CLAUDE.md rule, P20, all projects)
 
 Picks a test run's scope by **what the change can reach**, never by habit ("full") or by "the files I touched".
