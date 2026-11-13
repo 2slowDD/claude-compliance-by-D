@@ -29,9 +29,15 @@ you ran a check or are reading from memory or someone else's report.
 
 - **Do not go out of your way to explore it** — a separate agent in the owning project does that.
   One cheap check (≤ 1 command) is fine; a study is not.
-- Never write the other project's code, ledger or folders without the operator's go; offer to record the
-  finding in that project's ledger.
-- An unfixed security gap is never described in a public repo, CHANGELOG or issue.
+- **Record it in the ledger of the project it is FOR:** one row per SET of findings, id
+  `FU-POSSIBLE-IMPROVEMENTS-FROM-<origin>-<n>` — `<origin>` is the project the finding comes from, `<n>`
+  counts that origin's sets in that ledger from 1 (grep the target ledger for the highest `<n>` first).
+  A scripted, additive write only: a backup first, one new row, every assert before the write, re-read the
+  file just before writing (another session may be editing it), nothing else in that ledger touched. Each
+  item carries its basis and says "not explored". The row does not replace the notice in chat.
+- Beyond that one row, never write the other project's code, ledger or folders without the operator's go.
+- An unfixed security gap is never described in a public repo, CHANGELOG or issue — it goes in the row
+  only when that ledger is private; otherwise chat only.
 - **Propagate:** subagents do not read this file. Every dispatch prompt carries one line ("report anything
   relevant to another project — a defect, a security gap or a significant improvement possibility — under
   a heading 'For <project>', one line each, no exploration"), the controller harvests those sections from
