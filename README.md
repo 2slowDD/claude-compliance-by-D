@@ -28,6 +28,7 @@ Eighteen tools are included:
 | `claude-rules/verify-before-amplify.md` | CLAUDE.md rule | A 🟢 CONFIRMED tag means *you* ran the check — forbids republishing a source's "verified" as your own. Gates on **propagation into the record**, not on disagreement |
 | `claude-rules/graded-decision-rubric.md` | CLAUDE.md rule | Bans the open "how should I proceed?" — on a complex choice Claude ranks the approaches against five ordered criteria (F-\*, goal, new problems, reuse, simplicity) and leads with a 🟢/🔴/🟡-graded recommendation. Never permission to skip asking |
 | `claude-rules/test-scope-by-blast-radius.md` | CLAUDE.md rule | Picks a test run's scope by what the change can REACH — classify A leaf / B shape / C decision / D infra; every tier runs only what the change can reach (amended 2026-11-13): fast tier = the computed related set (import graph ∪ file-name grep ∪ child-process tests ∪ guards), full only for D and once before release; slow tiers full only for D, otherwise a grep-DERIVED set (symbols, event names, goldens by bare token) cited with counts; long runs to a log file + artifact, one at a time |
+| `claude-rules/cross-project-findings.md` | CLAUDE.md rule | While working in one project, anything that matters to ANOTHER of your projects — a security gap, a significant error or a significant improvement possibility — is told to the operator in chat with the same weight, without the agent going off to study it; subagent dispatches and handovers carry a one-line "For <project>" request. |
 
 ---
 
