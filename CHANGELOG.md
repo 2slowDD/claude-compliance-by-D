@@ -22,6 +22,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 - **Coordination:** every board marks heavy items 🔇 / 🔀. Sessions holding a window announce its start, ETA and end. Every run is bounded and judged from its artifact.
 - **Active worktrees on a fast-disk folder:** a capped folder on the SSD. It covers adding a tree with a real install (no junctions), the criteria for removing one, the safety checks before removal, and moving a tree only at a task boundary.
 
+### Added — `claude-rules/cross-project-findings.md`: findings for another project go to the operator
+
+- While working in one project, a security gap, a significant error or a significant improvement for ANOTHER project is told to the operator in chat, recorded as one `FU-POSSIBLE-IMPROVEMENTS-FROM-<origin>-<n>` row in that project's ledger, and not explored further.
+
 ### Changed — `claude-rules/test-scope-by-blast-radius.md` (P20): every tier runs only the tests a change can reach
 
 - **Fast tier:** the computed **related set** for classes A/B/C, not the full suite. It is the import graph of the changed modules (`jest --findRelatedTests`), plus tests that name a changed module, tests that start source code in a child process, the changed tests and the standing guards. **Full** only for class D (shared test or build setup), plus once per lane before the release commit.
