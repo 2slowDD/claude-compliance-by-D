@@ -15,6 +15,14 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — `skills/d-review`: one file per review round, re-review statuses, verdict gap closed
+
+- **Review files per round:** `<spec>-review-rN.md`; older names count as earlier rounds; a review file is never overwritten.
+- **Re-reviews:** every earlier Critical / Major gets Fixed, Still open, or Broken by the fix, with the spec section; an unmentioned one is Still open.
+- **Verdict:** one Major that is neither resolvable in planning nor accepted now means `needs-revision`; tie rules replace "pick the stricter one".
+- **Basis on code claims:** checked (command or `file:line`) or not verified; another source's verification is never "checked".
+- **Template:** new Earlier-Round Findings and Scrutiny Items sections; `Counts:` match what the file holds; the reviewer never writes a ledger.
+
 ### Added — `claude-rules/heavy-runs-quiet-machine.md`: heavy runs come in two kinds
 
 - **🔇 solo (timing kind):** baselines, timing-budget tests, benches, deadline measurements and timeout-red replays need a quiet machine. The operator gives the go, every live session is told, and nothing heavy runs alongside.

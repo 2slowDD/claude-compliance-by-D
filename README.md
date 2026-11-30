@@ -96,7 +96,7 @@ A Claude Code skill that reviews a spec or design doc as a **staff engineer** �
 - **Risks / Unknowns** — external deps, perf cliffs, failure modes, security gaps
 - **Missing Acceptance Criteria** — "done" not defined for the deliverable
 
-Every run ends with a single verdict: `ready-to-plan`, `needs-revision`, or `blocked-on-context`. The skill writes a full review markdown file next to the spec and prints a compact severity-grouped summary inline.
+Every run ends with a single verdict: `ready-to-plan`, `needs-revision`, or `blocked-on-context`. The skill writes one review file per round next to the spec (`-review-r1.md`, `-review-r2.md`, …) and prints a short block in chat: verdict, finding counts and the file path. On a re-review it gives every earlier Critical and Major finding a status: Fixed, Still open, or Broken by the fix. Claims about code carry the check behind them.
 
 It does **not** judge scope/decomposition (that is a human call) and it does **not** rewrite the spec — it flags; the author fixes.
 
