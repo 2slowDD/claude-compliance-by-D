@@ -15,6 +15,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — `claude-rules/d-assumption.md`: override in the install block, no 🟢 for hollow checks, memory state vs decisions, one tag set
+
+- The install block now carries the propagation override (previously only in Notes, so installers got the loose bar alone); a hollow check earns no 🟢 even in chat; remembered state is ⚠️ until re-checked, remembered decisions are 🟢 with the note cited; the six shared tags are listed with their source rules.
+
 ### Changed — `claude-rules/cross-project-findings.md` + `skills/d-focus-tasks`: no duplicate rows, owner told, backups out of the ledger folder
 
 - A cross-project finding is checked against the target's live ledger before a row is added, and the owning project's live session is told. Ledger backups go into `ledger-backups/` (20 newest kept, older ones deleted only with the operator's go, none younger than ~1 h touched); previously they sat beside the ledger, where searches counted them.
