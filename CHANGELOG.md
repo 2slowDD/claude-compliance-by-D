@@ -15,6 +15,14 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — `claude-rules/verify-before-amplify.md`: a 🟢 needs a check that could have come out the other way
+
+- New rule 6 lists the hollow checks (incomplete sweep, unequal comparison, wrong tree, never exercised, rival not ruled out); peer-session claims count as inherited; install block re-synced.
+
+### Changed — `skills/d-security`: evidence per item, current OWASP password figures, CSRF and more
+
+- Pass / fail / N/A / not-checked with evidence; wp-compliance first for WP code; Argon2id m=19 MiB t=2 p=1 (OWASP, checked 2026-11-30); new CSRF/cookie, webhook, open-redirect, header, log-hygiene and secret-scanning checks; OWASP categories named, not numbered (57 → 66 checks).
+
 ### Changed — `claude-rules/graded-decision-rubric.md`: end-goal gate, explicit security grade, one rubric per part
 
 - An end-goal check comes before ranking; criterion 1 starts at the top of the F-order and grades security whenever data reaches an output; one rubric per part, graded on numbers you checked; the first objection is answered inside the question; a "(Recommended)" label is named as a second tell; the "ask plainly" test is inlined. Install block re-synced with the live rule.

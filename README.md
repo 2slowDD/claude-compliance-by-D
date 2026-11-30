@@ -128,12 +128,15 @@ No CLAUDE.md edit required — the skill auto-triggers on phrases like *"review 
 
 A Claude Code skill that acts as a **generic web-application security checklist** — the non-WordPress counterpart to `wp-compliance`. Auto-triggers when Claude is building, reviewing, or auditing any web app for security.
 
-**What it covers (~55 checks across 6 categories):**
-- **Authentication** — bcrypt/argon2 hashing, httpOnly cookies, JWT hygiene, token expiry/rotation, rate limits, lockout, server-side logout, email verification
-- **API Security** — auth on every route, authorization checks, schema-validated input, safe response bodies & error messages, rate limiting, CORS, HTTPS
+**How it runs:** WordPress code goes to `wp-compliance` first; every item is marked ✅ pass (with evidence — `file:line` or command output) / ❌ fail / N/A (why) / ⚠️ not checked, ending in a report of fails and unchecked items.
+
+**What it covers (66 checks across 7 categories):**
+- **Authentication** — Argon2id hashing at current OWASP minimums (scrypt / bcrypt / PBKDF2 fallbacks), JWT hygiene, token expiry/rotation, rate limits, lockout, server-side logout, reset tokens, MFA for admins
+- **Sessions, cookies & CSRF** — `HttpOnly` / `Secure` / `SameSite` cookies, CSRF tokens or origin checks, session-ID regeneration
+- **API Security** — auth on every route, authorization, schema-validated input, safe responses and errors, rate limiting, CORS, HTTPS, webhook signatures, no open redirects, bound values in printed URL args
 - **Database** — parameterized queries, least-privilege DB user, private network, tested backups, encryption at rest
-- **Infrastructure** — env-var secrets, `.env` not in git history, SSL, non-root server, port hygiene
-- **Code** — no production `console.log`, `npm audit` clean, no hardcoded credentials
+- **Infrastructure** — secrets out of source, `.env` not in git history, TLS, security headers, non-root server, port hygiene
+- **Code** — no secrets in logs, the project's dependency audit clean, no hardcoded credentials, secret scanning
 - **OWASP Top 10 common gaps** — IDOR (broken access control), XSS (context-aware escaping + CSP), deserialization/supply-chain (unsafe deserializers, lockfile integrity), SSRF (private-range blocking, DNS rebinding, scheme allowlist), and File Upload (magic-byte type check, sanitized filenames, re-encoded images)
 
 ### Install
@@ -414,6 +417,7 @@ A CLAUDE.md instruction that closes the gap left open by the **d-assumption** ru
 - **Cheap-check-first:** if the check is ≤ 1 command, just run it — don't deliberate.
 - **Scale to blast radius:** chat → ⚠️ suffices. Durable artifact → 🟢 + citation, or an explicit INHERITED marker. **Gates a production action (flag flip, push, deploy, customer-facing output) → 🟢 only, no exceptions.**
 - **Plausibility is a trigger to check, not a licence to skip.** A claim that sounds *wrong* gets checked automatically; **the one that sounds right is the one that slips through.** That is the mechanism.
+- **A check you ran can still be hollow — 🟢 needs a check that could have come out the other way.** Incomplete sweeps (capped or punctuated greps, "0 of X" without the other buckets), unequal comparisons, the wrong tree, runs that never exercised the claim, and checks that cannot tell the rival explanation apart earn nothing. A peer session's message counts as an inherited claim.
 
 **What it is NOT:** not "distrust reviewers" (it is agnostic to whether you end up agreeing — in the session that produced it, an external d-review's five Critical findings were all verified and all held), and not "re-verify everything" (it fires only on **load-bearing claims crossing into the record**).
 
