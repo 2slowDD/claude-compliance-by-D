@@ -14,6 +14,8 @@ It does **not** make you autonomous. You still ask. You just never ask empty-han
 
 **The tell:** the message ends with *"want me to…?"* / *"say the word"* / *"if you'd like, I can…"* and contains no recommendation. That phrasing is the symptom; the missing ranking is the defect.
 
+**A second tell: a "(Recommended)" label standing in for the rubric.** A question tool that invites you to mark one option "Recommended", with the reasoning squeezed into its description, makes a one-line label feel like a worked recommendation. It carries no grades and no deciding criterion, and it leaves your human partner to ask the obvious question themselves. **The rubric goes in the message text; the question tool only collects the answer.**
+
 ## When it fires
 
 **Both conditions, together:**
@@ -23,13 +25,17 @@ It does **not** make you autonomous. You still ask. You just never ask empty-han
 
 **It does not fire** on: one obvious approach; trivially reversible choices; naming, formatting or style picks; a single-step obvious fix (P8 stands — just act). A graded table on a variable name is noise, and noise is how a rule gets ignored.
 
+## Before ranking — the end-goal gate
+
+Name the task's end goal in the first line of the recommendation, and how each option fits it. **An option that shrinks what the product delivers** — a narrowed promise, an excluded class of inputs, a feature reported as unsupported — **is never your recommendation.** If the evidence seems to force it, say *"the current design cannot meet the goal"* and bring the next design to test, not the narrowing. An option inherited from a previous session or a handover is a hypothesis to test, not an approved option.
+
 ## The rubric — five criteria, strictly ranked
 
 Higher outranks everything below it. A criterion only decides the call when every criterion above it is level.
 
 | # | Criterion | What you actually do |
 |---|---|---|
-| **1** | **F-\* impact** | Pros and cons of each approach against the project's failure metrics, resolved by the project's **F-priority order** — not by which metric is easiest to move. Name the metric and the direction. |
+| **1** | **F-\* impact** | Pros and cons of each approach against the project's failure metrics, resolved by the project's **F-priority order** — not by which metric is easiest to move. Name the metric and the direction. **Start at the top of the order: a metric left out is not a neutral one.** When the choice decides how data reaches an output (a page, a notice, a URL, a template, a payload), grade **security** explicitly — who can author the value, where it is printed, what binds it (nonce, capability, allow-list, signature) — even when the question looks like a wording question. Escaping stops markup, not spoofed meaning. |
 | **2** | **Goal alignment** | Read the ledger's active row / stated end goal and say whether each approach serves it. **No ledger on this project → use the project's stated goal (README, spec, or the task's own framing) and say which you used.** |
 | **3** | **New problems introduced** | What each approach adds: new failure surface, new call sites, clashes with existing functionality, conflict with the stated goal. Cons here routinely beat pros on 1–2. |
 | **4** | **Reuse** | Is something in the codebase already doing this, and can it be reused **without breaking its other callers**? This requires a grep, not a recollection. |
@@ -47,6 +53,12 @@ Print a grade per criterion beside the recommendation, each with a basis note of
 
 Grade only the criteria that carry weight on this decision; a 🟡 row that does no work can be omitted, but never omit a criterion because it argues against your recommendation.
 
+**One rubric per part.** A decision with several parts gets one rubric for each part. One grade over a whole package of departures is the same defect as a "(Recommended)" label.
+
+**Grade on numbers you measured.** A table handed to you — a spec's, a reviewer's, an earlier session's — is the explanation of the question, never the data for the grades. Grades resting on it are ⚠️ INHERITED until you re-check them.
+
+**Answer the first objection before you ask.** Predict your human partner's first question — usually "does this lose coverage / correctness on a real case?" and "what does it cost in time or budget?" — and answer it inside the question, with a check you ran.
+
 ## ⚠️ Boundary — this does NOT override ask-decisions-plainly
 
 The companion rule stands unchanged: **every decision the operator owns is asked explicitly, with a plain-language explanation first, and is never settled by default.**
@@ -57,6 +69,14 @@ The companion rule stands unchanged: **every decision the operator owns is asked
 | **graded-decision-rubric (P19)** | *what the question looks like* — never open, always led by a ranked recommendation |
 
 **Operator-owned means at minimum:** customer-visible output, billing or credit accounting, policy, anything irreversible, and anything that moves F-DEG. Those are asked, plainly, explanation before question — the rubric supplies the recommendation inside that question, and **never the permission to skip it.**
+
+**"Plainly" has a test.** Each decision must stand on its own, in this order:
+1. what the thing is, in one plain sentence;
+2. what each option would make us *do* differently, with one concrete example;
+3. whether it changes anything today;
+4. then the recommendation and its grades.
+
+Internal ids (finding codes, task ids, function names) may follow as pointers but are never the explanation. Before sending, ask: *could they answer from this message alone, without opening a doc?* Never settle an owned decision by default ("X stays unless you object").
 
 🔴 **The abuse this clause exists to block:** *"the rubric was unambiguous, so I proceeded."* A rubric result is an argument, not an authorisation. If you find yourself citing your own grades as the reason you did not ask — that is the failure, and the grades made it worse by dressing it up.
 
@@ -85,19 +105,24 @@ Add to your global `~/.claude/CLAUDE.md`:
 
 Before asking your human partner how to proceed on a **complex** choice, do the ranking yourself and lead with the answer. **Fires when BOTH:** ≥ 2 defensible approaches exist, AND picking wrong costs rework / touches shipped behaviour / is awkward to reverse. One obvious way, a trivially reversible pick, or a naming/formatting choice → just act (P8).
 
+**End goal first:** the recommendation's first line names the task's end goal and each option's fit to it. An option that shrinks what the product delivers (narrowed promise, excluded input class, "reported as unsupported") is never your recommendation — if the evidence seems to force it, say "the current design cannot meet the goal" and bring the next design to test. An option inherited from a handover or earlier session is a hypothesis, not an approved option.
+
 Rank the approaches against these five criteria, **strictly in this order** — each only decides the call when everything above it is level:
 
-1. **F-\* impact** — pros/cons against the project's failure metrics, resolved by the **F-priority order**. Name the metric and direction.
+1. **F-\* impact** — pros/cons against the project's failure metrics, resolved by the **F-priority order**. Name the metric and direction. Start at the TOP of the order — a metric left out is not a neutral one. When the choice decides how data reaches an output (page, notice, URL argument, template, payload), grade **security explicitly**: who can author the value, where it prints, what binds it (nonce / capability / allow-list / signature). Escaping stops markup, not spoofed meaning.
 2. **Goal alignment** — read the ledger's active row / end goal. No ledger → the project's stated goal (README / spec / task framing); say which you used.
 3. **New problems** — new failure surface, new call sites, clashes with existing functionality or the goal. Cons here routinely beat pros on 1–2.
 4. **Reuse** — is something already doing this, and can it be reused **without breaking its other callers**? Requires a grep, not a recollection.
 5. **Simplicity** — tiebreak ONLY, when 1–4 are level.
 
 **Output:** a recommendation with 🟢 / 🔴 / 🟡 per criterion, one line of basis each, and **name the criterion that decided it**. P16 governs the grades — a 🟢 on reuse means you ran the grep; unchecked is ⚠️, never 🟢.
+- **One rubric per part** of a multi-part decision; one package-level grade is the same defect as a label.
+- **Grade on numbers you checked this session.** A handed-over table (spec, review, prior session) is the explanation, never the data — grades on it are ⚠️ INHERITED.
+- **Answer their first objection inside the question**, with a check you ran — usually "does this lose coverage / correctness on a real case?" and "what does it cost in time or budget?".
 
-⚠️ **This does NOT override ask-decisions-plainly.** Every operator-owned decision is still asked explicitly, explanation first — customer-visible output, billing/credits, policy, irreversible, or anything moving F-DEG. The rubric changes what the question looks like (never open, always led by a ranked recommendation); it is never permission to skip the question. 🔴 "The rubric was unambiguous, so I proceeded" is the abuse this clause blocks — a rubric result is an argument, not an authorisation.
+⚠️ **This does NOT override "ask decisions plainly".** Every operator-owned decision is still asked explicitly, explanation first — customer-visible output, billing/credits, policy, irreversible, or anything moving F-DEG. The rubric changes what the question looks like (never open, always led by a ranked recommendation); it is never permission to skip the question. 🔴 "The rubric was unambiguous, so I proceeded" is the abuse this clause blocks — a rubric result is an argument, not an authorisation. **"Plainly" = each decision stands alone:** (1) what it is, one plain sentence; (2) what each option makes us DO, one concrete example; (3) whether it changes anything today; (4) the recommendation + grades. Internal ids are pointers, never the explanation. Test before sending: could they answer from this message alone, without opening a doc?
 
-**The tell you skipped this rule:** a message ending in "want me to…?" / "say the word" / "if you'd like, I can…" with no recommendation attached.
+**The tell you skipped this rule:** a message ending in "want me to…?" / "say the word" / "if you'd like, I can…" with no recommendation attached — **or a "(Recommended)" label on a question-tool option standing in for the grades.** The rubric goes in the message text; the question tool only collects the answer.
 
 Load this rule at the start of any complex reasoning or coding session, and carry it into every `/d-handover` prompt.
 ```
