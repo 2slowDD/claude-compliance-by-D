@@ -226,7 +226,9 @@ P21 pre-authorizes one kind of write to ANOTHER project's ledger: a `FU-POSSIBLE
 
 - It goes straight to the target project's ledger, whatever this session's state is — `active(<other path>)`, `off`, or `unset`.
 - It does **not** change `ledger_session_state`, emit a `[focus-tasks-session — …]` anchor, or trigger the session-start prompt. Never use `/d-focus-tasks <path>` to make that write.
-- It follows P21's own write discipline (backup first, one additive row, asserts before the write, re-read just before writing) plus the concurrent-write rule in Update rules below.
+- **Check for an existing row first:** grep the target's live ledger (not its backups) for the finding's `file › symbol`; already filed → cite that id, add nothing.
+- It follows P21's own write discipline (backup first — into `ledger-backups/` — one additive row, asserts before the write, re-read just before writing) plus the concurrent-write and backup rules in Update rules below.
+- If the target project has a live session (`ListAgents`), send it the finding in one line too (P23).
 - Emit `[focus-tasks — cross-project row — <id> — <target path>]` after it.
 
 ## Update rules
@@ -237,6 +239,9 @@ When state is `active(<path>)` and a trigger fires:
   - **Re-read the part you will change immediately before writing it** — never write from an earlier read in the session.
   - **A scripted write first asserts that the exact text it replaces is still there** (abort, re-read and redo on a mismatch); it never rewrites the whole file from a stale copy.
   - **After writing, tell any other live session that uses this ledger** (`ListAgents`) in one line what you wrote and where.
+- **Backups of any scripted ledger write go into a `ledger-backups/` folder beside the ledger** (created if absent), named `<ledger-file>.bak-<YYYY-MM-DD-HHMM>[-<purpose>]` — never next to the live file, where every grep over the folder would count them as ledger content.
+  - **Retention:** keep the 20 newest backups per ledger file. When there are more, list the older ones for the operator; delete only with the operator's go (moving is fine, deleting is not reversible).
+  - Never move or delete a backup younger than ~1 h: another session may be mid-write and need it to roll back.
 - Deduplicate by full commit SHA first, then linked plan/spec path.
 - Local commit: add/update the matching task with date, short SHA, purpose, status, next action.
 - Remote-only commit: check the ledger first; add only if no matching SHA exists.
@@ -340,7 +345,7 @@ Live file keeps: title, `TOP ACTIVE ROW` banner, lean (newest-only) `Last update
 
 **Mechanism — back up first.** Product-docs ledger trees are often NOT git-tracked, so a timestamped `.bak` copy is the only safety net; bloated entries are often single physical lines too large to load for Edit/Write, so reading the top row may exceed a read tool's token cap — slice it in a sandbox/script. A scripted transform runs **only after operator OK** (it may override a no-script-write policy and it mutates a load-bearing file), and ALWAYS with: (1) the `.bak` as the first write; (2) abort-before-write conservation asserts — index-coverage (no line dropped), exact split-concat for any intra-line split, each moved block verbatim-in-archive and absent-from-live (guard the empty-string `includes('')` trap), body preserved verbatim; (3) a before/after size report naming what moved.
 
-**Backup name — timestamped, never fixed.** `master-tasks.md.bak-<YYYY-MM-DD-HHMM>` (and the same for the archive if it already exists). A fixed `master-tasks.md.bak` overwrites the previous trim's backup. Keep the backups until the operator confirms the result.
+**Backup name — timestamped, never fixed, in `ledger-backups/`.** `ledger-backups/master-tasks.md.bak-<YYYY-MM-DD-HHMM>-trim` (and the same for the archive if it already exists). A fixed `master-tasks.md.bak` overwrites the previous trim's backup. Keep the backups until the operator confirms the result.
 
 **Concurrent writers — a trim is the largest scripted write a ledger gets.** Other sessions (other lanes of the same project) may write the ledger while the script works:
 - **Before the run:** `ListAgents`; message every live session that uses this ledger — "trimming `<path>` now, hold ledger writes until I say DONE" — and say DONE afterwards (P23).
