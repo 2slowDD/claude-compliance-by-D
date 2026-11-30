@@ -15,6 +15,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — `skills/d-test-assumptions` + rule: inherited 🟢 tested, no-verdict runs, falsification, N=1 for lookups
+
+- Phase 1 tests a 🟢 that rests on someone else's check; durable verdicts carry their check. A run that never exercised the claim is no verdict. Phase 2 proves the test can fail and tests flag/config changes through the real activation path. Heavy test runs follow the blast-radius and solo/shared rules. Deterministic lookups need N=1 with the command cited; measurements keep N≥2. Cheapest evidence first.
+
 ### Changed — `skills/d-focus-tasks`: safe concurrent writes, cross-project rows, one starting layout
 
 - Re-read before every write; scripted writes assert the replaced text is unchanged; other live sessions on the same ledger are told. Cross-project finding rows go to the target ledger without changing session state. New ledgers start in the Read/Write Protocol's layout. The session-start prompt previews each candidate's top row.
