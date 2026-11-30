@@ -15,6 +15,14 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Added — Dispatch Checklist rule + hook, and the drift-check hook
+
+- `claude-rules/dispatch-checklist.md` + `hooks/dispatch-checklist-reminder.mjs`: the lines subagent prompts must carry live in one CLAUDE.md table; a non-blocking Agent/Workflow hook reads it at dispatch time and lists only the missing lines. `hooks/check-skill-drift.mjs` is now published and also compares `hooks/`.
+
+### Changed — `skills/d-handover`: un-numbered rules carried by heading; newest review round only
+
+- Background Jobs and the Railway rules can be carried (matched by heading); P17 is carried when flag / config work is in flight; the "spec still in revision" check reads only the newest review round.
+
 ### Changed — `claude-rules/d-focus-tasks.md`: slimmed to the triggers; behaviour lives only in the skill
 
 - The rule keeps WHEN (triggers, "material followup", invoke automatically, the no-ledger duty); HOW points to the skill. Fixes two drifted errors: "create new" is Option 3, not 2, and the prompt has four options, not three.
