@@ -29,7 +29,7 @@ Match the case-insensitive regex `(?:^|\s)--?no[-\s]ledger(?:$|\s)` against the 
 - **Skip Step 3** (locate ledger). No candidate discovery, no path resolution.
 - **Skip Step 4** (ledger ↔ session topic mismatch). Mismatch check has no purpose when no update is intended; without this skip, an unrelated handover would trigger an unwanted halt-and-ask on the very mismatch condition that justifies using `-no ledger`.
 - **Skip Step 5** (d-focus-tasks pre-flight). No `d-focus-tasks` invocation; no pre-flight P11 confirmation line.
-- **Skip Step 5.5** (session-discovered FU sweep). No ledger to sweep into; the spawned-FU list is still carried inline in the prompt as a "Parallel open FUs" block (operator's responsibility to home them later).
+- **Skip Step 5.5** (session-discovered FU sweep). No ledger to sweep into; the spawned-FU list is still carried inline in the prompt's `{{PARALLEL_OPEN_FUS}}` slot (operator's responsibility to home them later).
 - **Skip Step 10** (final ledger touch). No post-emit P11 line either.
 - **In intake Q4** (must-read sequence, Step 7): the ledger-row auto-pre-fill is **omitted**. The operator supplies all must-read entries manually (the prompt still requires ≥1 entry from intake Q4 as before).
 - **In Step 9.1** (`{{READ_FIRST_NUMBERED_LIST}}` placeholder): omit the ledger-row-first prefix; the list contains only the operator's Q4 entries.
@@ -125,28 +125,27 @@ The agent's session may surface multiple working directories, each with its own 
 |---|---|
 | 0 | Ask: "no `master-tasks.md` found under `<root>`. Should I scan and create a populated ledger, or start blank?" — pass through to `d-focus-tasks`. |
 | 1 | Use it. Print path. |
-| ≥2 | Try in order: (a) cwd-ancestor match (the ledger whose folder contains cwd), (b) keyword-overlap match (see Step 3.1), (c) most recently modified. Score each candidate; if one wins decisively (≥2 of the 3 heuristics), use it and print why. Otherwise show the operator a numbered list with `path`, `last-modified`, and the first 200 chars of the top active row, and ask them to pick. |
+| ≥2 | Try in order: (a) cwd-ancestor match (the ledger whose folder contains cwd), (b) topic match (see Step 3.1), (c) most recently modified. Score each candidate; if one wins decisively (≥2 of the 3 heuristics), use it and print why. Otherwise show the operator a numbered list with `path`, `last-modified`, and the first 200 chars of the top active row, and ask them to pick. |
 
 Never silently pick among multiple ledgers without showing reasoning.
 
-### Step 3.1 — Keyword-overlap match definition
+### Step 3.1 — Topic match (a judgement, stated in one line)
 
 Used by Step 3 (multi-ledger disambiguation) and Step 4 (ledger ↔ session mismatch).
 
-- Tokenize the ledger top active row: lowercase, split on whitespace + punctuation, drop standard English stop-words (`the, a, an, of, for, to, and, or, but, in, on, at, by, with, from, is, are, was, were, be, been, being, has, have, had, do, does, did, will, would, should, could, can, may, might, this, that, these, those, it, its, as, if, then, than, so`), drop tokens shorter than 3 characters.
-- Tokenize the last ~30 conversation turns the same way.
-- Compute the count of shared content-words.
-- **Match threshold for Step 3 winner:** ≥3 shared content-words.
-- **Mismatch threshold for Step 4 halt:** <2 shared content-words triggers the halt-and-ask.
-- **Boundary at exactly 2 shared content-words:** ambiguous zone. Step 3 treats this as "no decisive winner" → fall through to numbered-list-pick (operator chooses). Step 4 treats this as "no halt" → continue without asking. The two steps use the same overlap value but different thresholds intentionally: Step 3 wants a strong winner before silent-selecting; Step 4 only halts on near-zero overlap.
+Read the ledger's top active row, and ask: **does it describe the work this session has been doing?** Answer with one of three verdicts and a one-line reason naming what matches or differs (task id, feature, file, branch):
+
+- **match** — the row names this session's work, or work this session is plainly a part of.
+- **partial** — related (same project area, neighbouring task) but not clearly this work.
+- **no match** — a different piece of work.
+
+Step 3 counts only **match** as a win for heuristic (b); **partial** does not decide. Step 4 halts only on **no match**. Print the verdict and the reason, so the operator can see why.
 
 ## Step 4 — Ledger ↔ session topic mismatch
 
-Before invoking `d-focus-tasks`, run the keyword-overlap check from Step 3.1 between:
-- The ledger top active row (full text)
-- The last ~30 conversation turns (collapsed to the same content-word set)
+Before invoking `d-focus-tasks`, run the Step 3.1 topic match between the ledger's top active row (full text) and this session's work.
 
-If shared content-words <2 (the mismatch threshold), halt and ask the operator using this exact prompt text (only the two slots vary):
+If the verdict is **no match**, halt and ask the operator using this exact prompt text (only the two slots vary):
 
 > The ledger's top active row reads: "<row>". The current session has been working on "<inferred-topic>". Is this current work a sub-thread of the active row, or does the ledger need updating before I write the handover prompt?
 
@@ -191,7 +190,7 @@ The outgoing agent is the only one who knows the follow-ups it spawned this sess
 2. **Dedupe** against the existing register rows by FU id / one-line intent (per the d-focus-tasks dedup discipline). Already-present → leave as-is (do not duplicate).
 3. **Write the missing ones** into the register section (the `## *Follow-up Register*` table, or the project's equivalent open-FU section — NOT the `> TOP ACTIVE ROW` opening, NOT `Last updated`). Each new row: id, `⏳ OPEN` + one-line state, priority, trigger/blocks. If the project has no dedicated FU/register section, create one **separate sub-section** (`### Session-discovered follow-ups`) under the active-work area rather than appending to the top-row prose.
 4. **This runs through `d-focus-tasks`** (Step 5 already invoked it; this sweep is additional rows under the same ledger write) — preserve history, never delete existing rows.
-5. **Carry the same list inline** into the handover (it becomes the §8.5 "Parallel open FUs" block of the handoff doc, or a `Parallel open FUs (resume after this task)` bullet group in an inline-only prompt) so the fresh agent sees them **without** needing to read the full ledger.
+5. **Carry the same list inline** into the handover — the inline prompt's `{{PARALLEL_OPEN_FUS}}` slot (always), and for load-bearing handovers also the handoff doc's §5.2 `{{DEFERRED_WITH_PICKUP_MOMENTS}}` — so the fresh agent sees them **without** needing to read the full ledger.
 6. **Order the carried list the best way FOR THE TASK — the receiving agent's consumption order, never discovery order.** The ordering scheme: (1) items the FIRST ACTION depends on or that gate it; (2) items grouped by pickup moment, in the order the next agent's execution path reaches them (task-queue order → final-review items → flip-time items → housekeeping/parallel); (3) within a group, blocking before cosmetic. Name the scheme used in one line so the fresh agent knows the order is load-bearing, not arbitrary. A flat or chronological FU list forces the fresh agent to re-derive relevance — which is exactly the context the outgoing agent was supposed to transfer.
 7. Print one line: `[focus-tasks — FU census: sources swept <list>; swept N into register: <comma id list>; M already present; carried K ordered by <scheme>]` (or `[focus-tasks — FU census: no open FUs]`).
 
@@ -203,7 +202,7 @@ This step exists because a spec-only follow-up (`FU-…` filed in a spec §9 but
 
 Sources scanned, in order, until one returns a usable F-* priority list:
 
-1. **Memory** — grep `~/.claude/projects/<active-project>/memory/MEMORY.md` and individual memory files for filenames or content matching `*failure_priority*`, `F-SEC`, `F-DEG`, `F-MISS`, `F-COST$`, `F-THRU`, `F-CHECK-EFF`, `F-OVERFIT`, `F-IMPOSSIBLE`. **`<active-project>` derivation:** this slug is the agent runtime's project namespace (the directory name under `~/.claude/projects/`, e.g. `d--AI-ChatGPT` for this operator's primary working directory). It is NOT derived from `project_root` — when `profile_key=wpservice-saas` resolves `project_root` to `C:\AI\CU\AI Assets Scanner\wpservice-saas`, the memory still lives under the agent's startup slug (`d--AI-ChatGPT`), not under a per-subroot namespace. Read the slug from the runtime, not from `project_root`.
+1. **Memory** — grep `~/.claude/projects/<active-project>/memory/MEMORY.md` and individual memory files for filenames or content matching `*failure_priority*`, `F-SEC`, `F-DEG`, `F-MISS`, `F-COST$`, `F-THRU`, `F-CHECK-EFF`, `F-OVERFIT`, `F-IMPOSSIBLE`. **`<active-project>` derivation:** this slug is the agent runtime's project namespace (the directory name under `~/.claude/projects/` that the runtime derives from the session's startup directory). It is NOT derived from `project_root` — when `profile_key=wpservice-saas` resolves `project_root` to `{AI_ROOT}\CU\AI Assets Scanner\wpservice-saas`, the memory still lives under the agent's startup slug, not under a per-subroot namespace. Read the slug from the runtime, not from `project_root`.
 2. **Project CLAUDE.md** — read `<project_root>\CLAUDE.md` if it exists; grep for the same patterns.
 3. **Recent specs** — scan `<project_root>\docs\product-docs\04-development\` for the 5 most recently modified files; grep for F-* patterns.
 
@@ -271,16 +270,31 @@ Keyed off `profile_key` from Step 2 (not on raw path matching). Each profile pre
 
 > **HOLD-before-code-execution chain:** brainstorm → spec → d-review → approval → writing-plans → operator approval → executing-plans → HOLD before push → P9 → push.
 
-> **P12 d-assumption + P13 d-test-assumptions + P16 verify-before-amplify (carry into the fresh-agent prompt by default for any project with code work).** The fresh agent MUST apply all three, on by default per global CLAUDE.md:
-> - **P12 d-assumption** — tag every item in plans / recommendations / multi-item answers `⚠️ Assumption` or `🟢 CONFIRMED` with a short basis note (inline, no summary block).
-> - **P16 verify-before-amplify — a 🟢 means *you* ran the check.** A claim inherited from a subagent, a d-review, or a prior session is **⚠️ INHERITED — from `<source>`, NOT independently verified** — never 🟢, no matter what the source calls it. Before any load-bearing claim enters a durable artifact it must be 🟢 **with the check cited**, or explicitly marked INHERITED. **This binds hardest on handovers specifically: the brief you are reading is a durable artifact, and so is the one you write.** *(The rule exists because an agent's "six code-verified defects" were republished into a ledger and a handover under a 🟢; four of six were false and none had been checked.)*
-> - **P13 d-test-assumptions — TWO trigger points:** (1) **Phase 1 — before locking in any non-trivial approach** (architectural weight, or 3+ steps): inventory load-bearing claims, state the assumption load, test the testables (N≥2), emit per-claim 🟢 CONFIRMED / 🔴 REFUTED / 🟡 INCONCLUSIVE; a refuted load-bearing assumption repositions once then checkpoints with the operator. (2) **Phase 2 — after implementing an easily-verifiable code segment**: quick-test against spec; in line → proceed; not in line → PAUSE, do not patch-and-continue, alert the operator. Session off-switch: `/d-test-assumptions off`.
-> - **P19 graded-decision-rubric — the fresh agent never hands the operator an open question.** On a complex choice (≥ 2 defensible approaches AND picking wrong costs rework / touches shipped behaviour / is awkward to reverse), it ranks the approaches itself against five ORDERED criteria — 1. F-\* impact by the F-priority order · 2. goal alignment against the ledger's active row (no ledger → the project's stated goal, named) · 3. new problems introduced · 4. reuse without breaking other callers (requires a grep) · 5. simplicity as tiebreak only — and leads with a recommendation carrying 🟢/🔴/🟡 per criterion plus **the criterion that decided it**. ⚠️ It does NOT relax "ask decisions plainly": operator-owned choices (customer-visible output, billing/credits, policy, irreversible, anything moving F-DEG) are still ASKED, explanation first — the rubric supplies the recommendation, never permission to skip the question. The tell it was skipped: a message ending "want me to…?" / "say the word" with no recommendation attached.
-> - **P20 test-scope-by-blast-radius — the fresh agent sizes every test run by what the change can REACH, never "full" by habit nor "touched files".** Before the first run it classifies the change in writing — **A** leaf/additive (record-only telemetry, opt-in keys, docs, test-only) · **B** shape (return object, schema) · **C** decision/behaviour · **D** shared infra (config/flag/env/build/harness). Fast tier (parallel unit, minutes): full for B/C/D and for A when ≤ ~10 min. Slow tiers (in-band integration / browser / container): C/D full; **A/B the grep-DERIVED set** (tests referencing the changed symbols / event or field names / paths; goldens holding the event — bare-token grep first — and their loaders; generic row sweeps), cited with commands and counts; an underivable set ⇒ full. Long runs: one heavy job at a time, log file (never buffered), JSON artifact, chained on the artifact, ETA from measured per-suite times. It never loosens the ⚠️4 "full suite on shape/decision changes" lesson, which governs the fast tier. Source: `claude-compliance-by-D/claude-rules/test-scope-by-blast-radius.md`.
->
-> These are on-by-default. Authoritative runtime reference for both is `~/.claude/CLAUDE.md` — **P12** (rule block "Assumption / Confirmation Tagging (d-assumption)") + **P13** (rule block "Assumption Testing & Verification Discipline (d-test-assumptions)"); P13 also has the skill `~/.claude/skills/d-test-assumptions/SKILL.md` (P12 is rule-only — no separate skill; rule source lives at `claude-compliance-by-D/claude-rules/d-assumption.md`). The handover prompt should name both so the fresh agent does not silently skip the assumption discipline on the work it inherits — it is inheriting an approach it did not author, which is exactly the Phase-1 trigger condition.
+### Step 7.5.1 — Carried rules: copied from CLAUDE.md at render time, never from this skill
 
-**Full menu** (operator picks beyond defaults): P9 push gate, P10 wp-compliance, P11 ledger, P12 d-assumption tagging, P13 d-test-assumptions (Phase 1 pre-lock-in + Phase 2 post-implementation), no-Railway-state-changes, HOLD-before-code-execution, HOLD-before-push, P5 elegance, P6 autonomous bug fixing, P8 simplicity-first, P19 graded-decision-rubric (never hand over an open question), P20 test-scope-by-blast-radius (classify A/B/C/D; slow tiers by grep-derived set), cache-bust on JS/CSS enqueue change.
+**Always carried** (every profile, every handover, on top of the profile defaults above — no intake question; the operator can strike one only by name):
+
+| Rule | Why it is carried |
+|---|---|
+| P12 d-assumption · P13 d-test-assumptions · P16 verify-before-amplify | the fresh agent inherits an approach it did not author — the P13 Phase-1 trigger — and the brief it reads is itself a durable artifact |
+| P15 elastic model routing (model-transition markers) | CLAUDE.md P15: handover prompts MUST carry it |
+| P19 graded decision rubric | CLAUDE.md P19: carried into every `/d-handover` prompt |
+| P20 test scope by blast radius | CLAUDE.md P20: handover prompts carry it |
+| P21 cross-project findings | CLAUDE.md P21: every `/d-handover` prompt carries it |
+| P22 heavy runs (🔇 solo / 🔀 shared) | CLAUDE.md P22: every `/d-handover` prompt carries it |
+| P23 other live agents | CLAUDE.md P23: every `/d-handover` prompt carries it |
+| P18 SDD progress board | **only when a written plan with numbered tasks is in flight** — CLAUDE.md P18: mid-SDD handover prompts MUST carry it |
+
+**How to render them — this skill holds NO copy of any rule's text.** Copies drift: the paraphrases this step used to hold fell behind CLAUDE.md (P20 was amended and the copy here was not), and handed-over agents followed the stale copy. So at render time:
+
+1. Read each carried rule's current block from `{CLAUDE_DIR}\CLAUDE.md` (by its `## P<n>` heading).
+2. **Inline prompt** (`{{HARD_CONSTRAINTS_BULLETS}}`): one bullet per rule — `P<n> <name> — <one line, written now from the block just read>`. Where a rule names a sentence that handovers must carry, quote that sentence verbatim (P18 board sentence, P21 "For <project>" line, P22 classification line).
+3. **Handoff doc** (`{{HARD_CONSTRAINTS_DETAILED}}`): copy each block **verbatim** from CLAUDE.md, with a header line `copied from CLAUDE.md <date>`.
+4. A heading that is missing from CLAUDE.md (renamed / removed rule) → list it in the audit footer as `carried-rules missing: <ids>` and tell the operator; never fill it from memory.
+
+Adding a rule later means adding one row to the table above — nothing else.
+
+**Full menu** (operator picks beyond the profile defaults and the always-carried set): P9 push gate, P10 wp-compliance, P11 ledger, no-Railway-state-changes, HOLD-before-code-execution, HOLD-before-push, P5 elegance, P6 autonomous bug fixing, P8 simplicity-first, cache-bust on JS/CSS enqueue change. Menu rules that are P-numbered render the same way as the carried set (copied from CLAUDE.md at render time).
 
 **Preferences (NOT hard constraints — surface via free-text intake Q6 if relevant)**: env-var additions require justification per CLAUDE.md (preference; not a ban). New env vars ARE allowed if justified; "no new env vars" is NOT a hard rule, and it is deliberately absent from both the defaults and the full menu.
 
@@ -384,7 +398,8 @@ Load `templates/inline-prompt.md` and (if Step 8 classified load-bearing) `templ
 - `{{READ_FIRST_NUMBERED_LIST}}`: numbered list, ledger row first (auto-pre-filled), then operator's entries from Q4. Each entry is path + 1-line purpose. **The ledger row (item #1) MUST carry a d-focus-tasks session pre-direction** so the fresh agent does not have to re-decide the ledger on its first trigger: append to that row the literal text `— this is the project ledger; when d-focus-tasks first prompts this session (first commit/plan trigger), select THIS path (session-start Option 1). Read the top active row now.` Rationale: a fresh agent booted from a pasted prompt is a new d-focus-tasks session (`ledger_session_state = unset`) — the parent's locked session state and the subagent `ledger=<path>` inheritance token do NOT flow into a copy-paste prompt, so without this directive the fresh agent re-runs the 3-option session-start prompt blind. **Omit this pre-direction when `no_ledger=true`** (the no-ledger flag path has no ledger row at all).
   - **Ledger-access mechanics (append to the same item #1 row).** Mature ledgers exceed the Read token cap (a full-file Read fails). Tell the fresh agent how to read it AND where its task lives, so it doesn't bounce off the truncation or miss the open-FU register. At render time the outgoing agent: (a) measures the ledger (`wc -l` / byte size) and the line range of the open-FU register / the rows relevant to THIS handover's task (grep the register heading + the task's FU ids); (b) appends the literal text `— ledger is <size>; if a full Read truncates, use Grep or offset/limit Read. Your task's rows: <section name> ~L<start>-<end>; open follow-up register ~L<a>-<b>. Read those ranges.` Fill the real numbers from (a); if the ledger is small enough to Read whole (< ~1.5k lines and no token-cap warning), append instead `— ledger reads whole; read the register section directly.` **Omit when `no_ledger=true`.**
 - `{{CARRY_OVER_FRAMING_OR_EMPTY}}`: for load-bearing handovers, a short bullet list summarising the framing (Options carried, F-* trade-offs noted) with a pointer to the `.md` doc for full text. Empty string for inline-only.
-- `{{HARD_CONSTRAINTS_BULLETS}}`: bullets from intake Q5.
+- `{{HARD_CONSTRAINTS_BULLETS}}`: bullets from intake Q5 plus the Step 7.5.1 always-carried set, each rendered per Step 7.5.1 (one line written from the CLAUDE.md block read at render time).
+- `{{PARALLEL_OPEN_FUS}}` **(REQUIRED — may be `- none` only when the Step 5.5 census found nothing):** the carried follow-up list from Step 5.5, ordered per Step 5.5.6, each item with its pickup moment. On load-bearing handovers this may be the top items plus `full list: handoff §5.2`.
 - `{{F_STAR_PRIORITY_INLINE}}`: the priority list itself, e.g. `F-SEC > F-DEG > F-MISS > F-COST$ > F-THRU > F-CHECK-EFF > F-OVERFIT > F-IMPOSSIBLE (source: memory/feedback_cu_scanner_failure_priority_anchor.md)`. If Step 6 returned nothing AND operator skipped, omit the entire `- F-priority: …` bullet line (strip that single line, not the whole hard-constraints section).
 - `{{HANDOFF_DOC_REF_PARENTHETICAL_OR_EMPTY}}`: ` (see handoff §5 for full list)` for load-bearing, empty string for inline-only.
 - `{{DO_NOT_LIST}}`: bullets from intake Q6.
@@ -399,7 +414,7 @@ Load `templates/inline-prompt.md` and (if Step 8 classified load-bearing) `templ
 - **Access mechanics, generalized (extends the ledger-only rule above):** at render time, measure EVERY must-read file (`wc -l` / byte size). Any file that would truncate a full Read gets a "read it like this" note on its entry (Grep / offset-limit ranges / N passes, with the relevant line ranges). Any file with pathological structure (huge single lines, BOM, binary sections) gets that named too. A fresh agent bouncing off a truncated read either misses content silently or burns context re-reading — both are handover failures.
 - **Line-number citations:** any `file:line` cite in the prompt or doc carries its anchor quote or a "re-anchor by quoted code" note when the target file is still being modified. Line numbers drift; quotes do not.
 
-### 9.3 Handoff-doc-only placeholders (`templates/handoff-doc.md`)
+### 9.2 Handoff-doc-only placeholders (`templates/handoff-doc.md`)
 
 Load-bearing handovers only. Every slot below must render — the doc is the surface the fresh agent reads when the inline prompt is not enough, so an unfilled slot there costs more than one in the inline prompt. The `_DETAILED` / `_LONG` slots are the expanded twins of their inline counterparts: same source, fuller text, because the doc has no length pressure and is read once rather than scanned.
 
@@ -415,7 +430,7 @@ Load-bearing handovers only. Every slot below must render — the doc is the sur
 | `{{FIRST_ACTION_PARAGRAPH}}` | Intake Q3 expanded: the skill to invoke, the action, and what "done" looks like for that first action. |
 | `{{FRAMING_BODY}}` | The carried framing — options on the table, decisions already made and why, the shape of the problem. This is the slot `{{CARRY_OVER_FRAMING_OR_EMPTY}}` points at from the inline prompt. |
 | `{{F_STAR_TRADEOFF_TABLE_OR_EMPTY}}` | The F-\* trade-off table when Step 8 flag 1 fired (≥2 quantified F-\* deltas); empty string otherwise. |
-| `{{HARD_CONSTRAINTS_DETAILED}}` | The selected Step 7.5 constraints in full — **this is the render target for the P12 / P13 / P16 / P19 block in Step 7.5**, plus any profile-specific rows the operator kept from the table. The inline prompt carries bullets and defers to CLAUDE.md; the doc carries the text, because a doc is read without CLAUDE.md necessarily open beside it. |
+| `{{HARD_CONSTRAINTS_DETAILED}}` | The selected Step 7.5 constraints in full — **the Step 7.5.1 always-carried set, each block copied verbatim from CLAUDE.md at render time**, plus any profile-specific rows the operator kept from the table. The inline prompt carries bullets and defers to CLAUDE.md; the doc carries the text, because a doc is read without CLAUDE.md necessarily open beside it. |
 | `{{DO_NOT_LIST_DETAILED}}` | Intake Q6 with the reason attached to each entry — a do-NOT without its reason gets re-litigated. |
 | `{{CLOSED_ITEMS_LIST}}` | Same slot and same accumulate-and-append rule as §9.1. |
 | `{{DEFERRED_WITH_PICKUP_MOMENTS}}` | The deferred/parked/FU inventory from the Step 5.5 census, every item tagged with its pickup moment per the cross-cutting rule and **ordered per Step 5.5.6 — the receiving agent's consumption order** (may point at the task ledger for the full list, but the pickup-moment STRUCTURE must be visible in the doc — grouped by moment in execution order, not a flat list). |
@@ -423,7 +438,7 @@ Load-bearing handovers only. Every slot below must render — the doc is the sur
 
 `{{TREE_IDENTITY_VERIFIED}}` and `{{ENV_PRECONDITIONS}}` appear in both templates and carry the same contract in each (§9.1).
 
-### 9.2 Output writing
+### 9.3 Output writing
 
 - Inline prompt: emit in a single fenced code block in the chat. No narrative interruptions inside the block.
 - Handoff doc (load-bearing only): write to `<project_root>\docs\product-docs\04-development\<YYYY-MM-DD>-<slug>-handoff.md`. Use the native Write tool. Do NOT commit; operator commits.
@@ -459,6 +474,7 @@ additional-working-dirs: <available | unavailable>
 state-verification: <comma-list of commands run in Step 8.7.1, or "FAILED: <fact> unverifiable">
 background-work: <none | documented as state-on-disk: <paths> | waited for <task> | closed out <task>>
 intake-mode: <sequential | delegated (predicate: "<matched phrasing>")>
+carried-rules: <comma-list of P-ids copied from CLAUDE.md, with the date read> (missing: <ids or "none">)
 ```
 
 The `ledger pre-flight P11 line` and `ledger post-emit P11 line` fields re-print the literal P11 confirmation lines (not paths only, not references). This means operator and any auditing reader can `grep "focus-tasks-ledger updated"` against either the live chat or the audit footer and find the same string twice for load-bearing handovers, once for inline-only.
@@ -497,14 +513,15 @@ The fenced copy/paste block (the inline prompt) stays clean so the operator can 
 
 A successful run produces:
 
-1. An updated ledger with a handover-prep row at the top active task, printed via P11 confirmation line.
+1. An updated ledger with a handover-prep row at the top active task, printed via P11 confirmation line (not applicable when `no_ledger=true`).
 2. (Load-bearing only) A `.md` handoff doc at `<root>\docs\product-docs\04-development\<date>-<slug>-handoff.md` matching the `templates/handoff-doc.md` skeleton.
 3. An inline copy/paste prompt in a single fenced code block, structured per `templates/inline-prompt.md`, with:
    - Read-first sequence containing ledger row + ≥1 operator-supplied path
    - Hard constraints bullets including F-* priority line (if detected or supplied)
    - Do-NOT list with ≥1 entry
    - Specific kickoff instruction naming the next-skill invocation
-   - **`{{TREE_IDENTITY_VERIFIED}}`, `{{ENV_PRECONDITIONS}}` and `{{CLOSED_ITEMS_LIST}}` slots rendered** (each may read `- none` only when genuinely empty — an omitted slot is a render failure, not a judgment call). For `{{TREE_IDENTITY_VERIFIED}}` specifically: it names a **content probe with the number seen**, not just a path — a row without a probe does not satisfy this criterion, because it cannot distinguish the right tree from a stale one.
+   - **The Step 7.5.1 always-carried rules present**, each written from CLAUDE.md as read at render time (the `carried-rules:` footer line names them) — never from a copy held in this skill or a previous handover
+   - **`{{TREE_IDENTITY_VERIFIED}}`, `{{ENV_PRECONDITIONS}}`, `{{CLOSED_ITEMS_LIST}}` and `{{PARALLEL_OPEN_FUS}}` slots rendered** (each may read `- none` only when genuinely empty — an omitted slot is a render failure, not a judgment call). For `{{TREE_IDENTITY_VERIFIED}}` specifically: it names a **content probe with the number seen**, not just a path — a row without a probe does not satisfy this criterion, because it cannot distinguish the right tree from a stale one.
    - **Provenance marks on load-bearing state facts** (🟢 + check, or ⚠️ INHERITED) and **pickup-moment tags on every deferred item** per Step 9.1's cross-cutting rules
 4. An audit footer outside the fenced block per Step 11, with every field in Step 11's fixed list populated (including `state-verification`, `background-work`, `intake-mode`).
 5. Step 8.7 ran: **8.7.0 resolved tree identity by content BEFORE any state fact was gathered** (`git worktree list` run, the working tree proven by a content probe, decoy trees named); state facts in the emitted output trace to commands run in THIS step (not earlier recollection); and no live background work was silently stranded (halt-and-ask fired if anything was running).
@@ -515,7 +532,7 @@ A successful run produces:
 **Conditional ACs** (must hold when their precondition fires):
 
 C1. **Multi-ledger disambiguation** — if Step 3 finds ≥2 ledgers and no decisive heuristic winner, print a numbered list (path + last-modified + first-200-chars of top active row) and halt pending operator pick.
-C2. **Step 4 mismatch halt format** — when keyword-overlap is <2, print the exact phrasing: `The ledger's top active row reads: "<row>". The current session has been working on "<inferred-topic>". Is this current work a sub-thread of the active row, or does the ledger need updating before I write the handover prompt?` (Verbatim text; only the two `<...>` slots vary.)
+C2. **Step 4 mismatch halt format** — when the Step 3.1 topic match is **no match**, print the exact phrasing: `The ledger's top active row reads: "<row>". The current session has been working on "<inferred-topic>". Is this current work a sub-thread of the active row, or does the ledger need updating before I write the handover prompt?` (Verbatim text; only the two `<...>` slots vary.)
 C3. **Operator override of classifier** — when operator passes `force load-bearing` or `force inline-only` after the classifier verdict prints, respect the override and log `operator override: yes` in the audit footer field. Without override, the field reads `no`.
 C4. **First-action "other (free text)"** — collect both `{{NEXT_SKILL}}` and `{{FIRST_ACTION_VERB}}` before rendering; if either is missing, halt and re-ask rather than rendering with placeholders.
 C5. **Global CLAUDE.md missing** — Step 1 halts with the exact error string; audit footer is NOT printed (no emit).
