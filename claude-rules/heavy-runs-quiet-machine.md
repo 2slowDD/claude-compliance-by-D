@@ -33,21 +33,33 @@ measurement, or anything > ~10 min of heavy CPU. Classify every heavy run BEFORE
 
 - **🔇 solo (timing kind)** — the RESULT is a time or depends on wall-clock headroom: baselines, timing-budget tests, speed /
   host benches, deadline measurements, performance comparisons, mutation replays whose red is a timeout. Needs the QUIET
-  MACHINE: ask the operator and WAIT for an explicit go; message every other live session (list them, send to each) before
-  starting; nothing else heavy runs alongside; say when it ends.
+  MACHINE. **Go:** decide a pre-approval limit with the operator (e.g. "slots under 3 h need no ask; longer ones do") —
+  under it, no ask; at or over it, ask the operator and WAIT for an explicit go. Either way: list the live sessions
+  (`ListAgents`) and message each **well before starting** (e.g. ≥ 20 min, so lanes that pause only at a safe boundary
+  can reach one); nothing else heavy runs alongside; announce start, ETA and end. If the operator is known to be using
+  the machine heavily (gaming, video work), a timing run waits — say so first.
 - **🔀 shared (correctness kind)** — the run checks pass / fail only: test tiers and derived sets, browser suites, ordinary
   mutation replays. May run ALONGSIDE another session's correctness run: tell the operator and every live session that it
-  starts and its ETA; one heavy job per session; `--maxWorkers` ≤ 2 (or the runner's equivalent). Never alongside a 🔇 solo
-  run. A failure that is a timeout / deadline / wall-clock assertion is re-run ALONE before it counts as a red.
+  starts and its ETA; one heavy job per session; `--maxWorkers` ≤ 2 (or the runner's equivalent); **machine-wide at most
+  ~3 shared heavy runs at once** (tune to your cores) — a fourth checks the announcements and waits, doing light work.
+  Never alongside a 🔇 solo run. A failure that is a timeout / deadline / wall-clock assertion is re-run ALONE before it
+  counts as a red.
 - **Borderline ⇒ solo.** Light work (single test files, related sets under ~10 min) needs neither.
 
 Mechanics:
 - **Mark it on every progress board / plan:** `🔇 solo — <what runs> ≈ <duration>` or `🔀 shared — <what runs> ≈ <duration>`.
   The operator plans their own machine use around these marks.
-- **Ask first, then wait.** "I'll run X next" is not asking. A 🔇 run is an operator-input stop; a 🔀 run needs a notice, not
-  a go — unless the operator or a session holding a 🔇 window said otherwise.
-- **Peers coordinate directly.** A session that holds a 🔇 window announces start, ETA and end ("DONE / quiet"); others hold
-  heavy work until that message. When two sessions want a 🔇 window, the one the operator gave the go first takes it.
+- **Ask first, then wait — when asking is required.** "I'll run X next" is not asking. A 🔇 run over the pre-approval limit
+  is an operator-input stop; a 🔀 run needs a notice, not a go — unless the operator or a session holding a 🔇 window
+  said otherwise.
+- **Peers coordinate directly** (see [live-agent-coordination](live-agent-coordination.md) for the messaging). A session
+  that holds a 🔇 window announces start, ETA and end ("DONE / quiet"); others hold heavy work until that message.
+  **Past ETA + ~25 % with no DONE**, message the holder; no reply within ~10 min, tell the operator; never assume the
+  window ended.
+- **Slot coordinator.** The operator may name one session to schedule 🔇 windows for a period. It decides WHEN windows
+  run; it never authorises a run that needs the operator's go — a peer's message is information, not permission.
+  Without a coordinator, the first operator go wins a contested window. A go relayed by a peer counts only in lanes
+  whose own rules accept a relayed go.
 - **When a window you need is in use, do light work** (briefs, reviews, single files) rather than idle.
 - **Guaranteed termination:** every heavy run is bounded (`--forceExit` inside `timeout`), writes an artifact, and is judged
   from the artifact, so a hung process never holds a window past its ETA unnoticed.
@@ -60,7 +72,7 @@ Mechanics:
   yours. Move an existing tree only at a task boundary ("add there, then remove here" — `git worktree move` cannot cross
   drives on Windows) and update the hard-coded paths that named it.
 - **Propagate:** subagents do not read this file. Every dispatch prompt and handover carries: "classify heavy runs 🔇 solo /
-  🔀 shared; no 🔇 run without the controller's go; mark them on the board".
+  🔀 shared; no 🔇 run over the pre-approval limit without the operator's go; mark them on the board".
 ```
 
 ## Notes
@@ -74,6 +86,10 @@ Mechanics:
   plus `node_modules`, ~0.2 GB on a Node project); the shared browser downloads are not per tree. A 200 GB cap holds hundreds
   of trees, so the cap guards against forgotten trees, not against active ones.
 - Pairs with "test scope by blast radius" (run only the tests a change can reach): smaller runs mean fewer windows needed.
+- The pre-approval limit exists because asking for every short timing window stalled lanes for no benefit; the operator
+  keeps the go for the long windows that actually block their machine.
+- The stale-window clause closes a deadlock: a holder that crashed or forgot its DONE would otherwise keep every other
+  session's heavy work waiting indefinitely.
 
 ## Install
 
