@@ -340,6 +340,16 @@ Live file keeps: title, `TOP ACTIVE ROW` banner, lean (newest-only) `Last update
 
 **Mechanism — back up first.** Product-docs ledger trees are often NOT git-tracked, so a timestamped `.bak` copy is the only safety net; bloated entries are often single physical lines too large to load for Edit/Write, so reading the top row may exceed a read tool's token cap — slice it in a sandbox/script. A scripted transform runs **only after operator OK** (it may override a no-script-write policy and it mutates a load-bearing file), and ALWAYS with: (1) the `.bak` as the first write; (2) abort-before-write conservation asserts — index-coverage (no line dropped), exact split-concat for any intra-line split, each moved block verbatim-in-archive and absent-from-live (guard the empty-string `includes('')` trap), body preserved verbatim; (3) a before/after size report naming what moved.
 
+**Backup name — timestamped, never fixed.** `master-tasks.md.bak-<YYYY-MM-DD-HHMM>` (and the same for the archive if it already exists). A fixed `master-tasks.md.bak` overwrites the previous trim's backup. Keep the backups until the operator confirms the result.
+
+**Concurrent writers — a trim is the largest scripted write a ledger gets.** Other sessions (other lanes of the same project) may write the ledger while the script works:
+- **Before the run:** `ListAgents`; message every live session that uses this ledger — "trimming `<path>` now, hold ledger writes until I say DONE" — and say DONE afterwards (P23).
+- **Immediately before writing:** re-read the file and assert it is byte-identical to the copy the script transformed (compare a hash). Changed → abort, write nothing, re-run from the fresh copy.
+
+**Script hygiene — two silent-corruption traps:**
+- **No `String.replace` with ledger text as the replacement.** In JavaScript, `$&`, `$1`, `$$` … inside a replacement string are substitution patterns, so ledger text containing `$` is silently altered. Build the output by slicing and joining, or pass a replacer function.
+- **Keep line endings and encoding as found.** Detect LF vs CRLF and BOM / no BOM on read, and write the same back. Run the conservation asserts on **bytes** after writing (re-read both files), not only on the in-memory lines — a line-based check passes while the newline bytes have changed.
+
 **Do NOT:** delete any content; reorder the working body (trim only the opening / already-historical sections); run the script without the backup + the conservation asserts; treat this as a push event when the ledger sits in an untracked product-docs tree (it is local hygiene — no commit/push unless the ledger lives in a tracked repo).
 
 ## Participating skills convention
