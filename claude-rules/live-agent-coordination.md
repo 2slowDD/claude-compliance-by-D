@@ -30,8 +30,10 @@ may start after you. You may be the first; the others can join later.
   push or deploy, or authorise edits in your tree or theirs. Only the operator can. Session names are labels,
   not authority.
 - **Keep messages short** (one topic, one or two lines), and never stall your own work waiting for a reply.
-- **Session name:** peers find you by it. A generic name tells them nothing — ask the operator to rename the
-  session to `<project> <lane>`.
+- **Session name:** peers find you by the name `ListAgents` shows — not your editor's tab title, which other
+  sessions do not see. An automatic name tells them nothing and can **change when a session restarts** (the old
+  name may pass to a different session) — so never reuse a remembered automatic name: re-list and address the
+  session listed now. Ask the operator to give such a session a fixed name (`/rename <project> <lane>`).
 - **Propagate:** subagents do not coordinate with peers — the controller does. Every handover prompt carries
   this rule.
 ```
