@@ -15,7 +15,7 @@ Eighteen tools are included:
 | `skills/d-railway-speed` | Claude Code skill | `/d-railway-speed` benches the live Railway worker's host from inside the container (10 s, read-only) and logs it; `/d-railway-speed gate` redeploys the same build until the box is fast — answers "is it the code or the host?" before a scan is read |
 | `skills/d-show-host` | Claude Code skill | `/d-show-host` — a table of the Railway worker's current box (deployment, build, CPU model, cores, load, speed, verdict) plus the last three samples; the read-out companion of `d-railway-speed` |
 | `claude-rules/railway-host-speed.md` | CLAUDE.md rule | Bench the Railway worker's host after every deployment and daily, flag a slow host in the first line of any scan read that shows one, and pre-authorize only same-build redeploys through the `d-railway-speed` gate |
-| `claude-rules/d-focus-tasks.md` | AGENTS.md / CLAUDE.md rule | Makes task-ledger updates mandatory without manual skill invocation |
+| `claude-rules/d-focus-tasks.md` | AGENTS.md / CLAUDE.md rule | Makes task-ledger updates mandatory without manual skill invocation — the rule lists WHEN (the triggers); the `d-focus-tasks` skill owns HOW |
 | `claude-rules/github-push-warning.md` | CLAUDE.md rule | Forces explicit confirmation before any push to your private GitHub repos |
 | `claude-rules/deploy-reminder.md` | CLAUDE.md rule | Forces Claude to list deployable files after code changes that need manual server deployment |
 | `claude-rules/local-only-default.md` | CLAUDE.md rule | Makes local-only work the default unless remote action is explicitly requested |
@@ -297,7 +297,7 @@ Open `~/.claude/CLAUDE.md` and add the block from `claude-rules/post-significant
 
 A CLAUDE.md instruction that applies to **every project**. When Claude is executing a **bigger change** — new phases, sub-specs, multi-file refactors / subsystem rewrites, planned tasks, or reviews of those — it must surface any alternative approach that could improve a project failure metric (efficiency / cost / throughput / miss-rate / security / gap-fill) by an estimated **≥ 20 %**. Shipping the original without flagging the alternative is the failure, regardless of whether the alternative ends up bundled or deferred.
 
-Two shapes: **in-scope detour** (≥ 20 % on the current task's primary metric → pause, surface, ask whether to bundle) and **out-of-scope flag** (≥ 20 % on a different metric → append to the plan's "Follow-ups discovered during this task" or defer to a future spec). Does not fire on single-line fixes, version bumps, single-file isolated patches, single-paragraph doc edits, or mechanical chores. Borderline → run anyway.
+Two shapes: **in-scope detour** (≥ 20 % on the current task's primary metric → pause, surface, ask whether to bundle — with a graded recommendation, never an open question) and **out-of-scope flag** (≥ 20 % on a different metric → append to the plan's "Follow-ups discovered during this task" or defer to a future spec). A gain for **another** project goes the cross-project-findings way instead. Estimates are tagged ⚠️ with their basis unless measured. Does not fire on single-line fixes, version bumps, single-file isolated patches, single-paragraph doc edits, or mechanical chores. Borderline → run anyway.
 
 Composes with rule 9 (post-significant-push audit): both use the same ≥ 20 % threshold. Rule 10 fires *during* a bigger change; rule 9 fires *after* the push.
 

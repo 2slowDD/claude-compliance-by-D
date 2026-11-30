@@ -15,6 +15,14 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — `claude-rules/d-focus-tasks.md`: slimmed to the triggers; behaviour lives only in the skill
+
+- The rule keeps WHEN (triggers, "material followup", invoke automatically, the no-ledger duty); HOW points to the skill. Fixes two drifted errors: "create new" is Option 3, not 2, and the prompt has four options, not three.
+
+### Changed — `claude-rules/f-check-eff.md`: graded bundle/defer, cross-project gains routed, estimates tagged
+
+- The in-scope detour asks with a graded recommendation; a gain for another project goes the cross-project-findings way; ≥ 20 % estimates are tagged ⚠️ unless measured; the install block now matches the live rule (process-gap paragraph added, exclusion worded generally).
+
 ### Changed — `claude-rules/d-assumption.md`: override in the install block, no 🟢 for hollow checks, memory state vs decisions, one tag set
 
 - The install block now carries the propagation override (previously only in Notes, so installers got the loose bar alone); a hollow check earns no 🟢 even in chat; remembered state is ⚠️ until re-checked, remembered decisions are 🟢 with the note cited; the six shared tags are listed with their source rules.
