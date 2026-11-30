@@ -24,12 +24,13 @@ Any of:
 
 ## Two shapes
 
-1. **In-scope detour** (≥ 20 % gain on the *current task's primary* failure metric) — pause, surface the alternative, ask whether to bundle into this task.
-2. **Out-of-scope flag** (≥ 20 % gain on a *different* failure metric) — append as a follow-up to the current plan's "Follow-ups discovered during this task" section, or defer to a future spec. If uncertain which fits, ask.
+1. **In-scope detour** (≥ 20 % gain on the *current task's primary* failure metric) — pause, surface the alternative, and ask whether to bundle it into this task — **with a graded recommendation** (bundle or defer, decided by ranked criteria; see [graded-decision-rubric](graded-decision-rubric.md)), never an open "want me to…?".
+2. **Out-of-scope flag** (≥ 20 % gain on a *different* failure metric) — append as a follow-up to the current plan's "Follow-ups discovered during this task" section, or defer to a future spec. If uncertain which fits, ask — graded the same way.
+3. **A gain for ANOTHER project** is not a local follow-up: it goes the [cross-project-findings](cross-project-findings.md) way — a notice to the operator, the one row in that project's ledger, and that project's live session told.
 
 ## Threshold
 
-"≥ 20 %" is a **discipline floor**, not a measured gate. Estimate using project signals (proxy rates, wall-clock budgets, error rates, throughput, cost). When the estimate is uncertain, **surface anyway** — one extra operator decision is cheaper than an unflagged improvement nobody re-discovers.
+"≥ 20 %" is a **discipline floor**, not a measured gate. Estimate using project signals (proxy rates, wall-clock budgets, error rates, throughput, cost). When the estimate is uncertain, **surface anyway** — one extra operator decision is cheaper than an unflagged improvement nobody re-discovers. The estimate is tagged ⚠️ with its basis named; it is 🟢 only when it was measured.
 
 ## Bundling vs deferring
 
@@ -63,15 +64,18 @@ While executing a **bigger change**, surface any alternative approach that could
 - Tasks carrying a written plan (`tasks/todo.md`, `04-development/*-implementation-plan.md`, design / brainstorm spec).
 - Reviews of bigger changes (PR review, design-doc review, spec ratification).
 
-**Does NOT fire** on single-line fixes, typo / copy edits, version bumps, single-file isolated patches, single-paragraph doc edits, or mechanical chores. **Borderline → run anyway.**
+**Does NOT fire** on single-line fixes, typo / copy edits, version bumps, single-file isolated patches, single-paragraph doc edits, or mechanical chores. **Also does NOT fire** on work that cannot move the project's failure metrics — e.g. UI / admin-page rendering or observability / telemetry-channel changes, when the metrics measure the product's core pipeline (its outputs, correctness and billing) and that work sits beside it. **Borderline → run anyway.**
 
 **Two shapes:**
-- **In-scope detour** (≥ 20 % on the *current task's primary* metric) — pause, surface, ask whether to bundle.
-- **Out-of-scope flag** (≥ 20 % on a *different* metric) — append to the current plan's "Follow-ups discovered during this task" section, or defer to a future spec. If unsure which fits, ask.
+- **In-scope detour** (≥ 20 % on the *current task's primary* metric) — pause, surface, and ask whether to bundle **with a graded recommendation** (graded-decision-rubric) (bundle or defer, decided by the ranked criteria) — never an open "want me to…?".
+- **Out-of-scope flag** (≥ 20 % on a *different* metric) — append to the current plan's "Follow-ups discovered during this task" section, or defer to a future spec. If unsure which fits, ask (graded the same way).
+- **Gain for ANOTHER project** — not a local follow-up: it goes the cross-project-findings way (chat notice to the operator + the one row in that project's ledger + its live session told).
 
-**Threshold:** ≥ 20 % is a discipline floor, not a measured gate. Estimate from project signals. When uncertain, surface anyway.
+**Threshold:** ≥ 20 % is a discipline floor, not a measured gate. Estimate from project signals. When uncertain, surface anyway. The estimate is ⚠️ with its basis named — 🟢 only when measured.
 
 **Operational signal:** every plan carries a **"Follow-ups discovered during this task"** section, populated as work proceeds. Absent on a multi-step task = trip.
+
+**Process-gap self-detection + cleanup + propagation:** When you notice a required artifact (e.g., the "Follow-ups discovered during this task" section, or another rule-mandated section in a plan/spec you authored) is missing — whether mid-execution, at audit time, or when the operator points it out — pause, surface the gap with patch-now-vs-proceed options (recommend patch-now), and on operator approval patch BEFORE continuing. When the work spawns downstream subagents (implementers, reviewers, fixers), bake the requirement into their dispatch prompts so the gap doesn't recur task-by-task. The trip is one failure; failing to clean it up + propagate the fix is a compounding second failure.
 
 **Tolerance:** zero on the flagging obligation. Bundling vs deferring is a judgement call. **Silent passing is the failure.**
 ````
