@@ -437,6 +437,8 @@ It does **not** make Claude autonomous. It still asks. It just never asks empty-
 
 **When it fires — both conditions together:** ≥ 2 defensible approaches exist, **and** picking wrong costs rework, touches shipped behaviour, or is awkward to reverse. One obvious way, a trivially reversible pick, or a naming/formatting choice → Claude just acts. A graded table on a variable name is noise, and noise is how a rule gets ignored.
 
+**Before ranking — the end goal.** The first line names the task's end goal and each option's fit; an option that shrinks what the product delivers is never the recommendation — Claude says "the current design cannot meet the goal" and brings the next design instead.
+
 **The rubric — five criteria, strictly ranked.** Each only decides the call when everything above it is level:
 
 1. **F-\* impact** — pros/cons against the project's failure metrics, resolved by the project's **F-priority order**, naming the metric and direction.
@@ -451,7 +453,7 @@ It does **not** make Claude autonomous. It still asks. It just never asks empty-
 
 **Composes with §15 (verify-before-amplify):** the grades are load-bearing claims, so a 🟢 on *reuse* means Claude ran the grep and a 🟢 on *goal alignment* means it read the ledger row. Unchecked reasoning is ⚠️, never 🟢 — otherwise the grades are decoration.
 
-**The tell it was skipped:** a message ending in *"want me to…?"* / *"say the word"* / *"if you'd like, I can…"* with no recommendation attached.
+**The tell it was skipped:** a message ending in *"want me to…?"* / *"say the word"* / *"if you'd like, I can…"* with no recommendation attached — or a *"(Recommended)"* label on a question option standing in for the grades. The grades go in the message; the question tool only collects the answer.
 
 See [`claude-rules/graded-decision-rubric.md`](claude-rules/graded-decision-rubric.md) for the full rule text, a worked example, and install instructions.
 

@@ -15,6 +15,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — `claude-rules/graded-decision-rubric.md`: end-goal gate, explicit security grade, one rubric per part
+
+- An end-goal check comes before ranking; criterion 1 starts at the top of the F-order and grades security whenever data reaches an output; one rubric per part, graded on numbers you checked; the first objection is answered inside the question; a "(Recommended)" label is named as a second tell; the "ask plainly" test is inlined. Install block re-synced with the live rule.
+
 ### Changed — `claude-rules/d-master-ledger-trim.md` + `skills/d-focus-tasks`: one copy of the trim procedure, safe against concurrent writers
 
 - The rule file drops its drifted procedure copy; its install block now matches the live 2-line rule. The skill's trim mechanics add timestamped backups, a hold-writes message to other sessions plus a hash check before writing, no `String.replace` with ledger text, and line endings / BOM kept with byte-level asserts.
