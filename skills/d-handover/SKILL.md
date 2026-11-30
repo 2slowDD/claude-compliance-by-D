@@ -284,10 +284,15 @@ Keyed off `profile_key` from Step 2 (not on raw path matching). Each profile pre
 | P22 heavy runs (🔇 solo / 🔀 shared) | CLAUDE.md P22: every `/d-handover` prompt carries it |
 | P23 other live agents | CLAUDE.md P23: every `/d-handover` prompt carries it |
 | P18 SDD progress board | **only when a written plan with numbered tasks is in flight** — CLAUDE.md P18: mid-SDD handover prompts MUST carry it |
+| P17 test the production activation path | **only when flag / config / env / schema / telemetry work is in flight** — its failure recurs exactly at handover boundaries |
+| "Background Jobs — Guaranteed Termination + Artifact Completion" | **only when test tiers or other long runs are in flight** — the fresh agent will wait on them |
+| "Railway Log Retrieval (CU Scanner worker)" + "Railway Host Speed (CU Scanner worker)" | **only for CU worker work** (profile `CU`, or any Railway read / deploy in the work) — CLAUDE.md: "read the recipe before the first pull" |
+
+The Dispatch Checklist is not carried: the fresh agent is a main session, so it loads CLAUDE.md (and the dispatch hook) itself.
 
 **How to render them — this skill holds NO copy of any rule's text.** Copies drift: the paraphrases this step used to hold fell behind CLAUDE.md (P20 was amended and the copy here was not), and handed-over agents followed the stale copy. So at render time:
 
-1. Read each carried rule's current block from `{CLAUDE_DIR}\CLAUDE.md` (by its `## P<n>` heading).
+1. Read each carried rule's current block from `{CLAUDE_DIR}\CLAUDE.md` — by its `## P<n>` heading, or for an un-numbered rule by its quoted heading text (match the heading's start).
 2. **Inline prompt** (`{{HARD_CONSTRAINTS_BULLETS}}`): one bullet per rule — `P<n> <name> — <one line, written now from the block just read>`. Where a rule names a sentence that handovers must carry, quote that sentence verbatim (P18 board sentence, P21 "For <project>" line, P22 classification line).
 3. **Handoff doc** (`{{HARD_CONSTRAINTS_DETAILED}}`): copy each block **verbatim** from CLAUDE.md, with a header line `copied from CLAUDE.md <date>`.
 4. A heading that is missing from CLAUDE.md (renamed / removed rule) → list it in the audit footer as `carried-rules missing: <ids>` and tell the operator; never fill it from memory.
@@ -309,7 +314,7 @@ A handover is **load-bearing** (writes a `.md` doc in addition to inline prompt)
 | 1 | F-* trade-off table needed | Operator intake Q2 (state summary) or Q6 (do-NOT list) mentions ≥2 quantified F-* deltas | Intake answers |
 | 2 | ≥2 architectural options carried | Operator intake Q2 mentions "Option 2", "Approach A vs B", etc. | Intake answers |
 | 3 | Plan paused mid-task | Ledger top row contains "paused", "BLOCKED on", "Tasks X-Y paused" | Ledger (read in Step 3) |
-| 4 | Active spec is in needs-revision / blocked-on-context | Intake Q4 includes a path matching `*-design.md`; if a sibling `*-review*.md` exists in the same folder and its `**Verdict:**` line reads `needs-revision` or `blocked-on-context`, fire the flag. If no design path in must-read, skip (flag does not fire). | Intake Q4 + filesystem |
+| 4 | Active spec is in needs-revision / blocked-on-context | Intake Q4 includes a path matching `*-design.md`; if sibling review files exist in the same folder, read only the **newest round** (highest `-rN`; for older un-suffixed names, the newest by modification time) and fire the flag when its `**Verdict:**` line reads `needs-revision` or `blocked-on-context` — an earlier round's verdict is superseded. If no design path in must-read, skip (flag does not fire). | Intake Q4 + filesystem |
 | 5 | Next action is `brainstorming` | Operator picks brainstorming as first-action skill in Q3 | Intake answers |
 | 6 | Sanity-retest / evidence file is load-bearing | Operator's must-read list (Q4) includes a `debug-evidence/*.json` or `*-retest*.md` or `*-handoff*.md` file | Intake Q4 |
 
