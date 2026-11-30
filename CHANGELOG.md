@@ -15,6 +15,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — `claude-rules/cross-project-findings.md` + `skills/d-focus-tasks`: no duplicate rows, owner told, backups out of the ledger folder
+
+- A cross-project finding is checked against the target's live ledger before a row is added, and the owning project's live session is told. Ledger backups go into `ledger-backups/` (20 newest kept, older ones deleted only with the operator's go, none younger than ~1 h touched); previously they sat beside the ledger, where searches counted them.
+
 ### Changed — `claude-rules/heavy-runs-quiet-machine.md`: pre-approved short solo slots, stale-window timeout, slot coordinator
 
 - Solo slots under an operator-agreed limit need no ask (longer ones still wait); notice well ahead; heavy operator use makes timing runs wait; past ETA + ~25 % without DONE, ping the holder, then the operator; an optional slot coordinator schedules but never authorises; at most ~3 shared heavy runs machine-wide; install block re-synced.
