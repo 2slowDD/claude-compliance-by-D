@@ -15,6 +15,11 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — dispatch-checklist triggers are whole-word phrases; session names
+
+- `hooks/dispatch-checklist-reminder.mjs` + `claude-rules/dispatch-checklist.md`: trigger keywords now match whole words (a trailing `*` makes one a prefix), and the sample rows use specific phrases — single words over-matched ("spec" hit "specific", "plan" hit "planning", "flag" hit "flag it").
+- `claude-rules/live-agent-coordination.md`: peers see the session name `ListAgents` shows, not the editor tab title; automatic names can change on restart, so re-list instead of reusing a remembered one.
+
 ### Added — Dispatch Checklist rule + hook, and the drift-check hook
 
 - `claude-rules/dispatch-checklist.md` + `hooks/dispatch-checklist-reminder.mjs`: the lines subagent prompts must carry live in one CLAUDE.md table; a non-blocking Agent/Workflow hook reads it at dispatch time and lists only the missing lines. `hooks/check-skill-drift.mjs` is now published and also compares `hooks/`.
