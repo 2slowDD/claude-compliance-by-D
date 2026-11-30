@@ -15,7 +15,7 @@ Run this skill after:
 - A successful local commit.
 - A remote-only commit/push if its SHA is not already logged.
 - Every handover, before writing the handover prompt.
-- Approval of a plan or spec — **the revision that CLEARS external d-review** (`ready-to-plan` / operator go) — or an architectural change or material followup (see definition in the Focus Tasks Ledger Rule). **NOT every revision:** an intermediate fold round (rN `needs-revision` → Rev N+1 → external re-review) does NOT write the ledger — neither the folding agent nor the d-review agent. The round chain is already recoverable from the spec header's chain line (`r1 4C/6M/7m · r2 …`) and the sibling `…-review-rN.md` files; a per-round ledger paragraph is exactly the top-row bloat the Read/Write Protocol below forbids. Two cases still write, because they are OTHER triggers: a **handover** mid-chain records the current Rev / pending round once (handover trigger); a fold that surfaces a **material followup** (a new live-product finding, a new spec or lane) files THAT followup's row — not the revision.
+- Approval of a plan or spec — **the revision that CLEARS external d-review** — or an architectural change or material followup. Intermediate d-review rounds do NOT write the ledger (the round chain lives in the spec header and the `…-review-rN.md` files). **CLAUDE.md P11 is authoritative** for what counts as approved, what is a material followup, and the mid-chain cases that still write.
 - Fresh-agent start when the user points to this skill or ledger.
 - Invocation from another participating skill (e.g., `d-handover` without a no-ledger flag).
 
@@ -66,6 +66,7 @@ Warning, ledger changes are active!
 
 I'll use this ledger file as default in this session:
 <default-path-or-"(none found)">
+  top row: "<first ~100 chars of its top active row>"
 
 Options:
 1. Accept default
@@ -74,10 +75,12 @@ Options:
 4. Do NOT use ledger file in this session
 
 Other candidates found this session:
-- <path-1> (last modified <date>)
-- <path-2> (last modified <date>)
+- <path-1> (last modified <date>) — top row: "<first ~100 chars>"
+- <path-2> (last modified <date>) — top row: "<first ~100 chars>"
 [...or "(none)"]
 ```
+
+The top-row preview is read from each file when the prompt is built, so the operator picks by what the ledger is about, not by path alone. A file whose top row cannot be found shows `top row: (not found)`.
 
 The operator may respond with `1`, `2`, `3`, `4`, a free-text path (treated as Option 2 with that path), or a bare no-ledger phrase like `no ledger` / `no-ledger` (treated as Option 4 — context disambiguates because the operator is answering this prompt). Bare Enter / empty response also counts as Option 1 (accept default).
 
@@ -217,10 +220,23 @@ If the subagent prompt contains BOTH `ledger=<path>` AND a no-ledger token, **no
 
 If neither token is present, the subagent runs the session-start prompt on its first qualifying trigger.
 
+## Cross-project rows (CLAUDE.md P21) — outside the session ledger
+
+P21 pre-authorizes one kind of write to ANOTHER project's ledger: a `FU-POSSIBLE-IMPROVEMENTS-FROM-<origin>-<n>` row recording findings for that project. That write is **not** a session-ledger event:
+
+- It goes straight to the target project's ledger, whatever this session's state is — `active(<other path>)`, `off`, or `unset`.
+- It does **not** change `ledger_session_state`, emit a `[focus-tasks-session — …]` anchor, or trigger the session-start prompt. Never use `/d-focus-tasks <path>` to make that write.
+- It follows P21's own write discipline (backup first, one additive row, asserts before the write, re-read just before writing) plus the concurrent-write rule in Update rules below.
+- Emit `[focus-tasks — cross-project row — <id> — <target path>]` after it.
+
 ## Update rules
 
 When state is `active(<path>)` and a trigger fires:
 
+- **Assume another session may be writing the same ledger** — several lanes of one project share one ledger, and other sessions run alongside (CLAUDE.md P23). So:
+  - **Re-read the part you will change immediately before writing it** — never write from an earlier read in the session.
+  - **A scripted write first asserts that the exact text it replaces is still there** (abort, re-read and redo on a mismatch); it never rewrites the whole file from a stale copy.
+  - **After writing, tell any other live session that uses this ledger** (`ListAgents`) in one line what you wrote and where.
 - Deduplicate by full commit SHA first, then linked plan/spec path.
 - Local commit: add/update the matching task with date, short SHA, purpose, status, next action.
 - Remote-only commit: check the ledger first; add only if no matching SHA exists.
@@ -251,24 +267,41 @@ Keep lightweight: summarize each row in one sentence, link details. A large-proj
 
 ## Ledger Shape
 
-Base sections, expanded via Scope Calibration:
-
-1. Fresh-agent start: project root, how to use the file, current next step.
-2. Active / next tasks.
-3. Approved plans/specs awaiting implementation.
-4. Followups and pending decisions.
-5. Completed / committed progression.
-6. Deferred / canceled.
-7. Commit ledger.
-8. Handover notes.
-
-Compact rows:
+A new ledger (Option 3 / Locate or Create) starts in the structure the Read/Write Protocol below reads, so it never needs reorganising later. Expand it via Scope Calibration; small projects may leave sections empty but keep the headings.
 
 ```markdown
+# <Project> — Master Tasks
+
+> **TOP ACTIVE ROW** — <status · current gate or blocker · single next action · pointers to the register> (2–4 lines)
+
+**Last updated:** <YYYY-MM-DD> — <one line; newest entry only>
+
+## How To Use This Ledger
+<the Read order and Write rules from the Read/Write Protocol below, in a few lines>
+
+## Current Work Queue
 | Status | Date | Task | Source | Commit | Purpose | Next |
 |---|---:|---|---|---|---|---|
 | active | 2026-05-12 | Example | `docs/...plan.md` | none yet | One sentence. | Next action. |
+
+## Follow-up Register
+| ID | Status | Priority | Trigger / blocks | One-line state |
+|---|---|---|---|---|
+
+## Pending Decisions
+
+## Plan / Spec Register (newest first)
+
+## Milestone Spine (newest first)
+
+## Recent Commit Ledger
+
+## Deferred / Canceled
+
+## Superseded Top-Active-Row History (newest first)
 ```
+
+Rows stay compact: one sentence of purpose, details linked.
 
 ## Handover Rule
 
