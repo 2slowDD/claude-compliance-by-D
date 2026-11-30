@@ -21,13 +21,13 @@ Subagents do not read this file, so a dispatch prompt (Agent tool, Workflow `age
 | id | applies when the prompt mentions | present if the prompt contains | line to carry |
 |---|---|---|---|
 | XPROJ | (always) | For <project> | Report anything relevant to another project — a defect, a security gap or a significant improvement possibility — under a heading 'For <project>', one line each, no exploration. |
-| SCOPE | test, jest, tier, suite, mutation, playwright, phpunit, pytest, vitest, node --test, npm run | [SCOPE | Before any test run, classify the change and run only the tests it can reach; 0 tests selected for a code change is not a pass. |
-| BOUND | test, jest, tier, suite, mutation, baseline, bench, long run | forceExit | Bound every long run (Jest --forceExit inside timeout ≈ 2× expected); judge it from its results artifact, never from the exit code. |
-| HEAVY | tier, suite, integration, e2e, browser, baseline, bench, mutation, long run | solo / | Classify heavy runs 🔇 solo / 🔀 shared before starting; no 🔇 run without the controller's go. |
-| WIRE | flag, config, env var, schema, wire field, telemetry | activation path | A flag / config / schema change needs at least one test through the real production activation path, not an injected override. |
+| SCOPE | test, tests, test run*, test suite*, jest, vitest, pytest, phpunit, playwright, node --test, npm test, mutation* | [SCOPE | Before any test run, classify the change and run only the tests it can reach; 0 tests selected for a code change is not a pass. |
+| BOUND | tier, tiers, full suite, slow tier*, e2e, baseline*, bench*, long run*, mutation replay* | forceExit | Bound every long run (Jest --forceExit inside timeout ≈ 2× expected); judge it from its results artifact, never from the exit code. |
+| HEAVY | tier, tiers, full suite, slow tier*, e2e, browser suite*, baseline*, bench*, timing run*, long run* | solo / | Classify heavy runs 🔇 solo / 🔀 shared before starting; no 🔇 run without the controller's go. |
+| WIRE | feature flag*, config key*, env var*, environment variable*, schema, wire field*, telemetry | activation path | A flag / config / schema change needs at least one test through the real production activation path, not an injected override. |
 ```
 
-Columns: **id** (a short label), **applies when** (comma-separated keywords, matched case-insensitively at a word start, or `(always)`), **present if** (a token the line itself contains, so a pasted line is recognised), **line** (the text to paste).
+Columns: **id** (a short label), **applies when** (comma-separated keywords or phrases, each matched case-insensitively as a **whole word**; a trailing `*` makes one a prefix, e.g. `bench*`; or `(always)`), **present if** (a token the line itself contains, so a pasted line is recognised), **line** (the text to paste).
 
 ## The hook
 
@@ -46,6 +46,6 @@ It reads the table from `~/.claude/CLAUDE.md` on every dispatch — no copy of t
 
 ## Notes
 
-- Keyword triggers over-match sometimes ("plan" appears in many prompts). The reminder says "skip any that truly do not apply"; the cost is a line of noise, the benefit is that the lines that matter stop going missing.
+- Pick specific triggers. Single common words over-match badly under prefix matching ("spec" hits "specific", "plan" hits "planning", "flag" hits "flag it to the operator") — that is why matching is whole-word and the rows use phrases such as `feature flag*` and `implementation plan*`. Some noise remains; The reminder says "skip any that truly do not apply"; the cost is a line of noise, the benefit is that the lines that matter stop going missing.
 - Handovers are different: a fresh main session loads CLAUDE.md itself, so it does not need the table pasted — it needs the rules carried (see the `d-handover` skill).
 - Pairs with [test-scope-by-blast-radius](test-scope-by-blast-radius.md) (whose own hook reminds before a test command) and [cross-project-findings](cross-project-findings.md).

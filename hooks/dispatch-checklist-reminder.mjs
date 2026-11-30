@@ -28,10 +28,14 @@ function loadRows() {
   return rows;
 }
 
+// A keyword matches a whole word or phrase; a trailing * makes it a prefix ("bench*" → bench, benches, benchmark).
 function applies(row, prompt) {
   if (/^\(always\)$/i.test(row.when)) return true;
-  return row.when.split(',').map((k) => k.trim()).filter(Boolean)
-    .some((k) => new RegExp('(^|[^A-Za-z0-9])' + esc(k), 'i').test(prompt));
+  return row.when.split(',').map((k) => k.trim()).filter(Boolean).some((k) => {
+    const prefix = k.endsWith('*');
+    const body = esc(prefix ? k.slice(0, -1) : k);
+    return new RegExp('(^|[^A-Za-z0-9])' + body + (prefix ? '' : '(?=$|[^A-Za-z0-9])'), 'i').test(prompt);
+  });
 }
 
 let raw = '';
