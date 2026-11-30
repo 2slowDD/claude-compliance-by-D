@@ -35,6 +35,12 @@ you ran a check or are reading from memory or someone else's report.
   A scripted, additive write only: a backup first, one new row, every assert before the write, re-read the
   file just before writing (another session may be editing it), nothing else in that ledger touched. Each
   item carries its basis and says "not explored". The row does not replace the notice in chat.
+- **Check for an existing row first.** Grep the target ledger — the live file, not its backups — for the finding's
+  `file › symbol`. Already filed → cite that row's id in chat instead of adding a new one; two sessions that find the
+  same thing must not file it twice.
+- **Tell the owning project's live session too.** If that project has a session running (see
+  [live-agent-coordination](live-agent-coordination.md)), send it the finding in one line — what, where, basis, the
+  row id. A peer notice never replaces the notice to the operator.
 - Beyond that one row, never write the other project's code, ledger or folders without the operator's go.
 - An unfixed security gap is never described in a public repo, CHANGELOG or issue — it goes in the row
   only when that ledger is private; otherwise chat only.
