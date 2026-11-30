@@ -15,6 +15,14 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Added — `hooks/p20-test-scope-reminder.mjs`: a reminder before every test run, for every agent
+
+- Non-blocking `PreToolUse` hook; matches Jest binaries, npm/pnpm/yarn test scripts, `node --test`, phpunit, pytest, vitest, mocha, playwright test, go/cargo test; silent for `--listTests` and for commands that only mention a runner.
+
+### Changed — `claude-rules/test-scope-by-blast-radius.md`: every agent, every test run; empty selection is not a pass
+
+- New rule 0 (one-line P20 stamp before any test run); rule 2b (0 tests for a code change ⇒ full tier + coverage follow-up); rule 4 aligned with the solo/shared heavy-run rule; the derived slow set reads A/B/C; the pre-amendment example is labelled; private memory names removed; install step for the hook.
+
 ### Changed — `claude-rules/verify-before-amplify.md`: a 🟢 needs a check that could have come out the other way
 
 - New rule 6 lists the hollow checks (incomplete sweep, unequal comparison, wrong tree, never exercised, rival not ruled out); peer-session claims count as inherited; install block re-synced.
