@@ -1,0 +1,55 @@
+// PreToolUse hook — Dispatch Checklist reminder (never blocks).
+// Before an Agent / Workflow dispatch, read the "Dispatch Checklist" table from ~/.claude/CLAUDE.md
+// (the single source of the lines subagent prompts must carry) and remind the controller of every
+// row whose trigger matches the prompt but whose line is not in it yet.
+// Table row shape: | id | applies when the prompt mentions | present if the prompt contains | line to carry |
+// Any error → silent exit 0: a reminder must never break a dispatch.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function loadRows() {
+  const md = fs.readFileSync(path.join(os.homedir(), '.claude', 'CLAUDE.md'), 'utf8');
+  const start = md.search(/^## Dispatch Checklist/m);
+  if (start < 0) return [];
+  const rest = md.slice(start);
+  const next = rest.slice(3).search(/^## /m);
+  const section = next < 0 ? rest : rest.slice(0, next + 3);
+  const rows = [];
+  for (const line of section.split(/\r?\n/)) {
+    if (!line.startsWith('|')) continue;
+    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    if (cells.length !== 4 || cells[0] === 'id' || /^-+$/.test(cells[0])) continue;
+    const [id, when, present, text] = cells;
+    rows.push({ id, when, present, text });
+  }
+  return rows;
+}
+
+function applies(row, prompt) {
+  if (/^\(always\)$/i.test(row.when)) return true;
+  return row.when.split(',').map((k) => k.trim()).filter(Boolean)
+    .some((k) => new RegExp('(^|[^A-Za-z0-9])' + esc(k), 'i').test(prompt));
+}
+
+let raw = '';
+process.stdin.setEncoding('utf8');
+process.stdin.on('data', (c) => { raw += c; });
+process.stdin.on('end', () => {
+  try {
+    const input = JSON.parse(raw || '{}');
+    const ti = input.tool_input || {};
+    const prompt = String(ti.prompt || ti.script || '');
+    if (!prompt) return;
+    const missing = loadRows().filter((r) => applies(r, prompt) && !prompt.toLowerCase().includes(r.present.toLowerCase()));
+    if (!missing.length) return;
+    const msg = 'Dispatch Checklist (hook): this dispatch prompt is missing ' + missing.length +
+      ' line(s) the rules require subagents to carry (CLAUDE.md "Dispatch Checklist"). Paste the ones that apply; skip any that truly do not:\n' +
+      missing.map((r) => `- [${r.id}] ${r.text}`).join('\n');
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: msg } }));
+  } catch {
+    // never block, never fail loudly
+  }
+});
