@@ -15,6 +15,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — `claude-rules/heavy-runs-quiet-machine.md`: pre-approved short solo slots, stale-window timeout, slot coordinator
+
+- Solo slots under an operator-agreed limit need no ask (longer ones still wait); notice well ahead; heavy operator use makes timing runs wait; past ETA + ~25 % without DONE, ping the holder, then the operator; an optional slot coordinator schedules but never authorises; at most ~3 shared heavy runs machine-wide; install block re-synced.
+
 ### Added — `hooks/p20-test-scope-reminder.mjs`: a reminder before every test run, for every agent
 
 - Non-blocking `PreToolUse` hook; matches Jest binaries, npm/pnpm/yarn test scripts, `node --test`, phpunit, pytest, vitest, mocha, playwright test, go/cargo test; silent for `--listTests` and for commands that only mention a runner.
