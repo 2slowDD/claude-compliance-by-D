@@ -15,6 +15,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — live-agent coordination: mute unrelated peer messages
+
+- `claude-rules/live-agent-coordination.md`: a peer message that does not concern your own work is handled silently — act on it if it affects you, but do not relay it to the operator; surface it only when it touches your work or you see a problem in it. Adds the matching "noise that buries the signal" failure.
+
 ### Changed — dispatch-checklist triggers are whole-word phrases; session names
 
 - `hooks/dispatch-checklist-reminder.mjs` + `claude-rules/dispatch-checklist.md`: trigger keywords now match whole words (a trailing `*` makes one a prefix), and the sample rows use specific phrases — single words over-matched ("spec" hit "specific", "plan" hit "planning", "flag" hit "flag it").
