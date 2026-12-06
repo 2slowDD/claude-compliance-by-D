@@ -132,7 +132,7 @@ Before you start: a live session could answer it in one message → ask that ses
 
 Then, by what you find:
 
-- **It fits inside a session's current task** → send that session the finding: what, where, and the check you ran. It is information; the session decides what to do with it.
+- **It fits inside a session's current task** → send that session the finding: what, where, and the check you ran, and ask for one word back: `taken` or `not taken`. It is information; the session decides what to do with it. On the board it stands under "Findings" as `sent to <session>`. `taken` closes it. `not taken`, or no answer by that session's next `DONE` → the next line applies.
 - **It is a defect, a gap or a gain for a project, and no session took it up** → its ledger row is owed (A finding from your own work).
 - **Acting on it means new work** (a plan, a spec, a follow-up to pick up), **or the exploration is not minor, or stops being minor part-way** → stop where you are and put it before the operator: what you found so far, what going further would take, and your graded recommendation.
 - **Nothing there** → one line on the digest, so the operator sees where the time went.
@@ -175,9 +175,9 @@ A session that finished a spec and its self-review sends:
 
 - a finding's fix needs a decision that is the operator's — this includes any choice where one option shrinks what the product delivers or changes the spec's goal;
 - the next round upholds a disputed Critical or Major;
-- round 4 is still 🔴, or a finding marked Fixed opens again.
+- the spec's fourth review is still 🔴 — count reviews (the `-rN` of the review file), not Revs — or a finding marked Fixed opens again.
 
-Only the part that depends on the operator waits: the author folds the other findings meanwhile, and the next round starts when Rev N+1 holds the decision.
+For the first two, only the part that depends on the operator waits: the author folds the other findings meanwhile, and the next round starts when Rev N+1 holds the decision. For the third, the loop itself is what you put before the operator, because it is not converging: the author may go on folding, but you start no further review until the operator has answered. A `REVIEW?` that arrives meanwhile gets `REVIEW WAIT — operator decision`. A "continue" covers the number of rounds the operator names, or one more; still 🔴 when they are used up → the operator again.
 
 Toward the author you add nothing to a finding and take nothing away: the block and the review file speak. Toward the operator you explain the decision in your own plain words and point at the review file and finding for the detail. You never edit the spec or the review file, and never write a project ledger — the one row described under A finding from your own work is the only exception.
 
@@ -203,7 +203,7 @@ Collect items and present them together, the one blocking the most work first.
 | Roster | session name · project · lane · root · worktree · task · state (working / heavy run / waiting on operator / idle) |
 | Windows | each running, granted or waiting slot: kind, run, session, start–end |
 | Reviews | spec, round, last verdict, whose move, the reviewer's agent id and last reported token use |
-| Findings | each finding from your own work until it is closed: project, one line, `row owed — <who files, or ledger not found>`, then the row id or `no row — <why>` |
+| Findings | each finding from your own work until it is closed: project, one line, `sent to <session>` or `row owed — <who files, or ledger not found>`, then `taken`, the row id or `no row — <why>` |
 | Held for `<project>` | messages for a project with no live session; a finding carries its row id |
 | Waiting on you | which tab, what decision |
 | Digest | one line per finished task, cleared spec, security gap, significant error or exploration of yours since the operator last read it — a session's line in its own words, with its name, never marked 🟢 |

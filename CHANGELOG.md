@@ -15,6 +15,11 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Fixed — prime: two loose ends, in exploration findings and in the review loop
+
+- `skills/prime`: a finding prime sends a session as information now asks for one word back (`taken` / `not taken`); `not taken`, or no answer by that session's next `DONE`, means the ledger row is owed. Before, such a finding could end without a row.
+- `skills/prime`: the review loop's stop counts reviews (the `-rN` of the review file), not Revs, and says what it stops: after a fourth red review prime starts no further review until the operator has answered; the author may go on folding.
+
 ### Changed — prime: a finding from its own work gets its ledger row
 
 - `skills/prime` (new section "A finding from your own work") and `claude-rules/prime-orchestrator.md`: a cross-project finding raised by a reviewer prime ran, or by prime's own exploration, no longer waits on prime's board alone. The session whose work it came from files the row (`yours to file`); prime writes that one row itself only when no such session is live. It is the only thing prime writes outside its own folder. An unfixed security gap gets a row only in a private or untracked ledger; the owning session and the operator are told at once either way.
