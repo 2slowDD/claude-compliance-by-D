@@ -15,9 +15,9 @@ Honest limit: a genuinely new model must be ranked via a source (the `claude-api
 
 ## Scope — how the switch happens
 
-A CLAUDE.md rule can set a **subagent's** model per dispatch (the Agent tool's `model` parameter), but it **cannot** change the **main session's** model or reasoning effort — only the operator can, via `/model` and `/effort` — and there is no per-dispatch effort parameter. So:
+A CLAUDE.md rule can set a **subagent's** model per dispatch (the Agent tool's `model` parameter) and, where the dispatch tool offers one, its reasoning effort (the Agent tool's `effort` parameter), but it **cannot** change the **main session's** model or reasoning effort — only the operator can, via `/model` and `/effort`. So:
 
-- **Subagents auto-size** — the agent picks the tier's model at dispatch time and steers effort with a prompt cue (no effort parameter exists).
+- **Subagents auto-size** — the agent picks the tier's model at dispatch time. Effort: when a rule, a skill or the operator names a level, set the dispatch's `effort` parameter to it; otherwise leave it unset and steer depth with the prompt cue. A dispatch tool without an effort parameter has only the cue.
 - **The main session is nudged** — when the current task's tier exceeds the model the operator is running, the agent prints a one-line nudge to `/model` / `/effort` up; when a premium main model is being spent on grunt work, it notes the option to delegate down.
 
 ## Route by task type

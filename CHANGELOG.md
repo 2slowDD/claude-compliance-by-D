@@ -15,6 +15,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Fixed — elastic-model-routing: a subagent's effort can be set on the dispatch
+
+- `claude-rules/elastic-model-routing.md` and the README passage said no per-dispatch effort parameter exists. The Agent tool has one. The rule now says: set it when a rule, a skill or the operator names a level; otherwise leave it unset and steer depth with the prompt cue.
+
 ### Changed — doc-debt is closed automatically, before and after a push
 
 - `claude-rules/github-push-warning.md` Step 2: Claude no longer proposes doc edits and waits for `apply`. It decides itself — important debt (a reader would be misled or would miss something) is written and committed on top of the work; already-documented or unimportant debt is skipped — and shows the edits in the push warning message, so the one YES covers them. `[doc-debt: skipped — …]` now means "could not close it".

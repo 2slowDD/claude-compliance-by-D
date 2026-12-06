@@ -402,7 +402,7 @@ A CLAUDE.md instruction that applies to **every project**. It routes each unit o
 
 **Robust to model renames:** tiers are defined as **roles**, not fixed names. The current name is resolved **live each session** by ranking the Claude models actually available (via the Agent tool's `model` options and the `claude-api` skill) — so if a model is renamed (e.g. `fable`→`mythos`) or a new one appears, routing stays correct with zero edits, and the printed name table self-heals when drift is noticed.
 
-**How the switch happens:** a rule can set a subagent's model per dispatch (the Agent tool's `model` parameter) but cannot change the main session's model or reasoning effort — only `/model` and `/effort` can, and there is no per-dispatch effort parameter. So subagents auto-size at dispatch time (effort steered by a prompt cue), and the main session gets a one-line nudge when the current task's tier exceeds the model in use. Every model / effort switch emits a one-line message.
+**How the switch happens:** a rule can set a subagent's model per dispatch (the Agent tool's `model` parameter) and, where the dispatch tool offers one, its reasoning effort (the `effort` parameter), but cannot change the main session's model or reasoning effort — only `/model` and `/effort` can. So subagents auto-size at dispatch time (effort set on the dispatch when a rule, a skill or the operator names a level; otherwise steered by a prompt cue), and the main session gets a one-line nudge when the current task's tier exceeds the model in use. Every model / effort switch emits a one-line message.
 
 See [`claude-rules/elastic-model-routing.md`](claude-rules/elastic-model-routing.md) for the full rule text and install instructions.
 
