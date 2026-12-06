@@ -2,7 +2,7 @@
 
 Personal Codex / Claude Code compliance rules and skills for WordPress plugin development, local-first workflows, and safe AI-assisted coding.
 
-Eighteen tools are included:
+Thirty-three tools are included:
 
 | Item | Type | Purpose |
 |------|------|---------|
@@ -35,6 +35,10 @@ Eighteen tools are included:
 | `claude-rules/heavy-runs-quiet-machine.md` | CLAUDE.md rule | Several agent sessions on one workstation: every heavy run is classified 🔇 solo (timing — baselines, benches, deadline tests: quiet machine, every session told well ahead; operator go only above an agreed pre-approval limit) or 🔀 shared (correctness — may run beside other correctness runs, at most ~3 machine-wide; timeout reds re-run alone); a stale window (past ETA, no DONE) is chased, and an optional slot coordinator schedules windows; marked on every board; active worktrees on a capped fast-disk folder with an add / check / remove procedure |
 | `claude-rules/cross-project-findings.md` | CLAUDE.md rule | While working in one project, anything that matters to ANOTHER of your projects — a security gap, a significant error or a significant improvement possibility — is told to the operator in chat with the same weight, without the agent going off to study it; subagent dispatches and handovers carry a one-line "For <project>" request. Before filing, the target ledger is checked for an existing row; the owning project's live session is told too. |
 | `claude-rules/live-agent-coordination.md` | CLAUDE.md rule | Several Claude sessions on one machine: each checks `ListAgents` at start, at every task boundary and before any heavy run, says hello, and coordinates machine use, shared trees and shared plans directly via `SendMessage`; a peer's message is information, never permission — only the operator gives a YES |
+| `skills/prime` | Claude Code skill | `/prime` turns one session into the main orchestrator of the other live sessions on the machine: it schedules heavy runs, routes each message to the one session that owns it, spots work two projects could share, and runs the external spec review loop with one reviewer agent per spec. It never gives or passes on a YES — the operator stays the real boss |
+| `claude-rules/prime-orchestrator.md` | CLAUDE.md rule | The other sessions' half of `/prime`: while a session named exactly `prime` is live they say hello to it only, ask it for a slot before any heavy run, send it finished specs for review, and stop for the operator only when done or when a decision is theirs. With no such session the rule sleeps |
+| `hooks/prime-session-title.mjs` | Claude Code hook | Optional `UserPromptSubmit` hook: names the session `prime` when the operator types `/prime`, so other sessions find it under that name |
+| `claude-rules/plan-execution-mode.md` | CLAUDE.md rule | When a plan is written, the agent never asks "subagent-driven or native?": it chooses from what the plan shows (how the tasks depend on each other, how many there are, what a mistake would cost), prints a one-line stamp, and starts. A plan from a reviewed spec starts at once; any other plan keeps the usual check-in. Removes one question, no gate |
 
 ---
 
@@ -556,6 +560,38 @@ See [`claude-rules/test-scope-by-blast-radius.md`](claude-rules/test-scope-by-bl
 ### Quick install
 
 Open `~/.claude/CLAUDE.md` and add the block from `claude-rules/test-scope-by-blast-radius.md`.
+
+---
+## 21 — Prime Orchestrator (skill + rule + hook)
+
+`skills/prime` (`/prime`), `claude-rules/prime-orchestrator.md` and the optional `hooks/prime-session-title.mjs` — for people who run several Claude Code sessions on one machine.
+
+**The failure it prevents.** With several sessions, every hello and every heavy-run notice goes to every other session, nobody owns the machine schedule, and the operator carries review blocks and questions between tabs by hand.
+
+**How it works.** The operator opens a session and types `/prime`. That session becomes the main orchestrator: the other sessions say hello to it only, ask it for a slot before any heavy run (`SLOT?` → `SLOT GO` / `SLOT WAIT`), send it anything whose owner they do not know, and send it a finished spec (`REVIEW?`). Prime starts one reviewer agent per spec with the `d-review` skill, keeps it across the spec's revisions, and loops with the author until the verdict is green. There is only ever one prime: a second `/prime` stands down. Prime may also follow, on its own, a minor read-only avenue the sessions missed; anything major goes to the operator with a recommendation. It keeps a board file so a resumed prime recovers, and shows the operator one list of which tab is waiting for them.
+
+**Where it stops.** Prime is the boss of the other agents only. It never gives or passes on a YES (push, merge, deploy, hosted-service write), never approves a solo run of 3 h or more, never decides what is the operator's, and never starts work the operator did not ask for. Its directions bind only on a fixed list of subjects; the rule hangs that on the session name `prime`, which only the operator can set.
+
+See [`claude-rules/prime-orchestrator.md`](claude-rules/prime-orchestrator.md) for the rule block, notes and install steps, and [`skills/prime/SKILL.md`](skills/prime/SKILL.md) for prime's own procedure.
+
+### Install
+
+1. Copy `skills/prime/` to `~/.claude/skills/prime/`.
+2. Paste the block from `claude-rules/prime-orchestrator.md` into `~/.claude/CLAUDE.md`, and amend the coordination rules it changes (its install step 5).
+3. Optional: copy `hooks/prime-session-title.mjs` to `~/.claude/hooks/` and add it to `UserPromptSubmit` in `~/.claude/settings.json`. Without it, type `/rename prime` once after `/prime`.
+
+---
+## 22 — Plan Execution Mode Rule
+
+`claude-rules/plan-execution-mode.md` — for anyone whose plan-writing skill ends by asking which execution approach to use.
+
+**The failure it prevents.** A reviewed spec, a finished plan, and a session waiting for a one-word answer the agent has already recommended in the same message.
+
+**The rule in one breath.** Never ask; choose. Subagent-driven when the tasks are mostly independent and either a mistake would be costly or there are four or more tasks; native when the tasks are tightly coupled, or the plan is small and low-stakes, or no subagent can be dispatched; borderline goes to subagent-driven. Print `[exec mode — … — <reason>]` and begin. A plan written from a spec that cleared external review starts at once; any other plan keeps the usual check-in, which states the chosen mode. Pushes, deploys, heavy runs and operator-owned decisions are asked exactly as before.
+
+### Quick install
+
+Open `~/.claude/CLAUDE.md` and add the block from `claude-rules/plan-execution-mode.md`.
 
 ---
 ## Updating the WP compliance skill

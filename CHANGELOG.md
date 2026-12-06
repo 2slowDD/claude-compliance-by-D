@@ -15,6 +15,23 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Added — prime orchestrator: one session directs the others
+
+- `skills/prime` (`/prime`): makes one session the main orchestrator of the other live sessions — machine schedule for heavy runs, one-recipient message routing, cross-project reuse, the external spec review loop (one reviewer agent per spec, kept across its revisions; `d-review` unchanged), its own minor read-only exploration of avenues the sessions missed, a board file for recovery, and a plain graded format for anything it puts before the operator. It never gives or passes on a YES.
+- `claude-rules/prime-orchestrator.md`: the CLAUDE.md block every other session follows while a session named exactly `prime` is live; sleeps otherwise.
+- `hooks/prime-session-title.mjs`: optional `UserPromptSubmit` hook that names the session `prime` when the operator types `/prime`.
+
+### Added — plan execution mode: choose, don't ask
+
+- `claude-rules/plan-execution-mode.md`: after a plan is written the agent no longer asks "subagent-driven or native?" — it chooses from what the plan shows, prints a one-line `[exec mode — …]` stamp and starts. A plan from a spec that cleared external review starts at once; any other plan keeps the check-in. No gate is removed.
+- `skills/d-handover`: the hold chain and the carried rules follow it.
+
+### Changed — cross-project follow-up ids carry their subject; rules point at prime
+
+- `claude-rules/cross-project-findings.md` + `skills/d-focus-tasks`: the row id is now `FU-FROM-<origin>-<n>-<subject>` (2–5 lowercase words naming the set), replacing `FU-POSSIBLE-IMPROVEMENTS-FROM-<origin>-<n>`. Existing rows keep their ids; `<n>` counts across both forms.
+- `claude-rules/live-agent-coordination.md`, `claude-rules/heavy-runs-quiet-machine.md`, `claude-rules/cross-project-findings.md`: with a prime orchestrator live, the hello, the heavy-run notices and a finding's peer notice go to prime.
+- `skills/d-handover`: the prime rule joins the always-carried rules; both templates name it.
+
 ### Changed — live-agent coordination: mute unrelated peer messages
 
 - `claude-rules/live-agent-coordination.md`: a peer message that does not concern your own work is handled silently — act on it if it affects you, but do not relay it to the operator; surface it only when it touches your work or you see a problem in it. Adds the matching "noise that buries the signal" failure.

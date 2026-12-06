@@ -268,7 +268,7 @@ Keyed off `profile_key` from Step 2 (not on raw path matching). Each profile pre
 | `claude-skill-dev` | P11 if a project ledger applies; P13 d-test-assumptions (non-trivial skill design); no auto-install of skill without operator YES |
 | `other` | No defaults pre-checked; operator picks from full menu |
 
-> **HOLD-before-code-execution chain:** brainstorm → spec → d-review → approval → writing-plans → operator approval → executing-plans → HOLD before push → P9 → push.
+> **HOLD-before-code-execution chain:** brainstorm → spec → d-review → approval → writing-plans → execution mode chosen by the agent, no operator stop when the spec cleared external d-review (CLAUDE.md P25) → execute → HOLD before push → P9 → push.
 
 ### Step 7.5.1 — Carried rules: copied from CLAUDE.md at render time, never from this skill
 
@@ -283,6 +283,8 @@ Keyed off `profile_key` from Step 2 (not on raw path matching). Each profile pre
 | P21 cross-project findings | CLAUDE.md P21: every `/d-handover` prompt carries it |
 | P22 heavy runs (🔇 solo / 🔀 shared) | CLAUDE.md P22: every `/d-handover` prompt carries it |
 | P23 other live agents | CLAUDE.md P23: every `/d-handover` prompt carries it |
+| P24 prime orchestrator | CLAUDE.md P24: every `/d-handover` prompt carries it |
+| P25 plan execution mode | **only when a spec or a plan is in flight** — the fresh agent chooses subagent-driven or native itself and does not stop to ask |
 | P18 SDD progress board | **only when a written plan with numbered tasks is in flight** — CLAUDE.md P18: mid-SDD handover prompts MUST carry it |
 | P17 test the production activation path | **only when flag / config / env / schema / telemetry work is in flight** — its failure recurs exactly at handover boundaries |
 | "Background Jobs — Guaranteed Termination + Artifact Completion" | **only when test tiers or other long runs are in flight** — the fresh agent will wait on them |

@@ -56,7 +56,9 @@ Mechanics:
   that holds a 🔇 window announces start, ETA and end ("DONE / quiet"); others hold heavy work until that message.
   **Past ETA + ~25 % with no DONE**, message the holder; no reply within ~10 min, tell the operator; never assume the
   window ended.
-- **Slot coordinator.** The operator may name one session to schedule 🔇 windows for a period. It decides WHEN windows
+- **Slot coordinator.** A live [prime orchestrator](prime-orchestrator.md) is the coordinator: ask it with `SLOT?`
+  before any heavy run — that replaces the notices to the operator and to every live session asked for above.
+  Otherwise the operator may name one session to schedule 🔇 windows for a period. It decides WHEN windows
   run; it never authorises a run that needs the operator's go — a peer's message is information, not permission.
   Without a coordinator, the first operator go wins a contested window. A go relayed by a peer counts only in lanes
   whose own rules accept a relayed go.
