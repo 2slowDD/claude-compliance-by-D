@@ -18,7 +18,7 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 ### Fixed — prime: two loose ends, in exploration findings and in the review loop
 
 - `skills/prime`: a finding prime sends a session as information now asks for one word back (`taken` / `not taken`); `not taken`, or no answer by that session's next `DONE`, means the ledger row is owed. Before, such a finding could end without a row.
-- `skills/prime`: the review loop's stop counts reviews (the `-rN` of the review file), not Revs, and says what it stops: after a fourth red review prime starts no further review until the operator has answered; the author may go on folding.
+- `skills/prime`: the review loop's stop counts reviews (the `-rN` of the review file), not Revs, and says what it stops: after a fourth red review prime starts no further review until the operator has answered; the author may go on folding. Reviews run before the loop came to prime count too, and a review already running at the stop runs to its end.
 
 ### Changed — prime: a finding from its own work gets its ledger row
 

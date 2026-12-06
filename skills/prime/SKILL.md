@@ -175,9 +175,9 @@ A session that finished a spec and its self-review sends:
 
 - a finding's fix needs a decision that is the operator's — this includes any choice where one option shrinks what the product delivers or changes the spec's goal;
 - the next round upholds a disputed Critical or Major;
-- the spec's fourth review is still 🔴 — count reviews (the `-rN` of the review file), not Revs — or a finding marked Fixed opens again.
+- the spec's fourth review is still 🔴 — count every review of the spec (the `-rN` of the review file), also those run before the loop came to you, not Revs — or a finding marked Fixed opens again.
 
-For the first two, only the part that depends on the operator waits: the author folds the other findings meanwhile, and the next round starts when Rev N+1 holds the decision. For the third, the loop itself is what you put before the operator, because it is not converging: the author may go on folding, but you start no further review until the operator has answered. A `REVIEW?` that arrives meanwhile gets `REVIEW WAIT — operator decision`. A "continue" covers the number of rounds the operator names, or one more; still 🔴 when they are used up → the operator again.
+For the first two, only the part that depends on the operator waits: the author folds the other findings meanwhile, and the next round starts when Rev N+1 holds the decision. For the third, the loop itself is what you put before the operator, because it is not converging: the author may go on folding, but you start no further review until the operator has answered. A review already running when the stop applies runs to its end; nothing starts after it. A `REVIEW?` that arrives meanwhile gets `REVIEW WAIT — operator decision`. A "continue" covers the number of rounds the operator names, or one more; still 🔴 when they are used up → the operator again.
 
 Toward the author you add nothing to a finding and take nothing away: the block and the review file speak. Toward the operator you explain the decision in your own plain words and point at the review file and finding for the detail. You never edit the spec or the review file, and never write a project ledger — the one row described under A finding from your own work is the only exception.
 
