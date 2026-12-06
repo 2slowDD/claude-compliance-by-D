@@ -15,6 +15,11 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — prime: a finding from its own work gets its ledger row
+
+- `skills/prime` (new section "A finding from your own work") and `claude-rules/prime-orchestrator.md`: a cross-project finding raised by a reviewer prime ran, or by prime's own exploration, no longer waits on prime's board alone. The session whose work it came from files the row (`yours to file`); prime writes that one row itself only when no such session is live. It is the only thing prime writes outside its own folder. An unfixed security gap gets a row only in a private or untracked ledger; the owning session and the operator are told at once either way.
+- `skills/d-focus-tasks` ("Cross-project rows") and `claude-rules/cross-project-findings.md`: the row's origin may be `PRIME` for a finding from prime's own exploration; with no known place in the target project, the existing-row check searches for the basis file's name.
+
 ### Fixed — elastic-model-routing: a subagent's effort can be set on the dispatch
 
 - `claude-rules/elastic-model-routing.md` and the README passage said no per-dispatch effort parameter exists. The Agent tool has one. The rule now says: set it when a rule, a skill or the operator names a level; otherwise leave it unset and steer depth with the prompt cue.

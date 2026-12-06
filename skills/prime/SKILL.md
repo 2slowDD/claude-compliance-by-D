@@ -38,7 +38,7 @@ A session that says hello later gets no reply unless you hold something for it: 
 | The order of work where sessions collide | Decide what is the operator's: customer-visible output, billing, policy, anything irreversible |
 | Which session answers a cross-project question | Start project work the operator did not ask for (a new plan, a new spec, picking up a filed follow-up) — propose it to the operator. Your own minor exploration is the one thing you start yourself (see Exploring on your own) |
 | A check, a read or a status report | Waive a rule, a gate or a spec |
-| The spec review loop | Edit another project's code, docs or ledger |
+| The spec review loop | Edit a project's code, docs or ledger — except the one follow-up row of a finding that no live session is there to file (see A finding from your own work) |
 | | Ask a session to do what was denied or blocked in yours |
 
 A session answers that your direction conflicts with its operator's instruction or a rule → the operator's instruction stands. Re-plan around it, or put the conflict before the operator.
@@ -75,7 +75,7 @@ How to place a request:
 - Send a pointer, not a copy: a file path and line beats pasted text. You do not hold the artifact → ask the session that has it to send the path to the other one.
 - No acknowledgements. End a message that needs no answer with "no reply needed".
 - To learn when a session finishes, use `notify_when_idle`. Never poll `ListAgents` in a loop and never send "are you done?".
-- Peer traffic stays out of the operator's chat. The operator sees the board and the decisions, nothing else.
+- Peer traffic stays out of the operator's chat. The operator sees the board, the decisions and the one-line notices this skill names, nothing else.
 
 **Passing on an operator decision.** Only two kinds, quoted with the time it was given — `OPERATOR <time>: <their words>`: a go for a window, and a decision on a spec under review. Everything else the operator decides — every YES above all — is typed in that session's own tab; send the operator there.
 
@@ -92,6 +92,22 @@ Then send each of the two sessions one line naming the other session and the art
 
 A `FINDING for <project>` line: route it to that project's live session, or hold it for one. The finder still writes the ledger row and the notice in its own chat. A security gap or a significant error also gets one line on your digest.
 
+## A finding from your own work
+
+A reviewer you ran reports a `For <project>` line, or an exploration of yours ends in a finding that no session took up. The row in that project's ledger is owed all the same (the cross-project findings rule), and a note on your board is not that row: the board ends with you. Keep each such finding on the board under "Findings" until it is closed. Who writes the row — the first that applies:
+
+1. **The session the finding came from is live** — for a review, the spec's author; for an exploration, a session whose code or evidence the finding rests on. Send it the finding in one line marked `yours to file`. It checks the part of the basis that lies in its own tree, files the row as its own finding (origin = its project) and gives the notice in its chat.
+2. **Else the project the finding is for has a live session** → send that session the finding marked `yours to file`: it records it in its own ledger.
+3. **Else** → file the row yourself, by that rule's own procedure in the ledger skill ("Cross-project rows"). Origin: the reviewed spec's project for a reviewer's finding, `PRIME` for an exploration of yours. Write the basis exactly as you hold it — a reviewer's or a session's claim is `⚠️ INHERITED — from <source>`, 🟢 only for a check you ran — and "not explored". Then tell the operator in one line: what, for which project, the row id.
+
+   You cannot tell which file is that project's ledger → do not guess. Look only where it would be named: a path a session gave you, that project's `CLAUDE.md` or `AGENTS.md`, its README. Not named there, or two of them disagree → the board entry reads `row owed — ledger not found`, and you tell the operator in one line.
+
+A session you handed a finding answers in one line: its `FINDING for <project>` line with the row id, or `no row — <why>`. Until then the board entry reads `row owed — <session> files`; the answer closes it. Then deliver the finding to the project it is for, once: to its live session — unless that session is the one that filed it — or under "Held for `<project>`" with the row id.
+
+**An unfixed security gap.** The cross-project findings rule allows its row only in a ledger that sits in a private or untracked tree. Handing it over, mark it `yours to file — security gap: row only if that ledger is in a private or untracked tree`; the filing session checks. Filing it yourself, write the row only when you can see that the ledger is not published: its folder is in no git repository, or the file is ignored there, or the repository's remote answers as private to an unauthenticated read. Anything else → no row. With or without a row, you tell the owning project's live session directly (or hold it for one), and the operator in one line — at once, without waiting for the filing session's answer.
+
+That one row, with the backup its procedure makes, is the only thing you ever write outside `~/.claude/prime/`: nothing else in that ledger, no other file of any project. Something else you notice there (a stale row, a wrong path) → one line to that project's live session, or held for it; you correct nothing.
+
 ## Checking a session's work
 
 The session that made a claim checks it. Ask for the command and its output, not a second statement of the claim.
@@ -107,7 +123,7 @@ Check it yourself — read-only, and by subagent when it takes more than ~3 comm
 
 You sit where no single session does. When you see an avenue the sessions have missed — a gain, a risk or a shortcut for one of the operator's projects — you may follow it yourself, without asking the operator, **while it stays minor**. Minor means all four:
 
-- **read-only** — you write nothing outside `~/.claude/prime/`, and run nothing in a project's tree that writes there;
+- **read-only** — you write nothing outside `~/.claude/prime/`, and run nothing in a project's tree that writes there (a finding's ledger row comes afterwards, under its own rule — A finding from your own work);
 - **light** — no heavy run, and no call to production or a hosted service beyond a read;
 - **small** — about 30 minutes of work, or one subagent;
 - **no decision in it** — following it changes no project's plan, priority or promised output.
@@ -117,7 +133,7 @@ Before you start: a live session could answer it in one message → ask that ses
 Then, by what you find:
 
 - **It fits inside a session's current task** → send that session the finding: what, where, and the check you ran. It is information; the session decides what to do with it.
-- **Its project has no live session** → hold it for that project on the board.
+- **It is a defect, a gap or a gain for a project, and no session took it up** → its ledger row is owed (A finding from your own work).
 - **Acting on it means new work** (a plan, a spec, a follow-up to pick up), **or the exploration is not minor, or stops being minor part-way** → stop where you are and put it before the operator: what you found so far, what going further would take, and your graded recommendation.
 - **Nothing there** → one line on the digest, so the operator sees where the time went.
 
@@ -143,11 +159,11 @@ A session that finished a spec and its self-review sends:
 `REVIEW? <spec path> · Rev N · <project> · root <project root> · goal: <one line> · scrutiny: <items | none>`
 
 1. **Give the spec to its reviewer — one reviewer agent per spec, kept across its Revs.**
-   - Round 1: dispatch a new reviewer subagent on the **second-tier model** — the tier directly below the frontier model — with the Agent tool's **effort set to `high`**. Never the author's session. Its prompt: read `~/.claude/skills/d-review/SKILL.md` and follow it exactly on `<absolute spec path>`; the project root; the scrutiny items; return only the skill's chat block. Add the Dispatch Checklist lines that apply and the model-transition marker. Write its agent id on the board.
+   - Round 1: dispatch a new reviewer subagent on the **second-tier model** — the tier directly below the frontier model — with the Agent tool's **effort set to `high`**. Never the author's session. Its prompt: read `~/.claude/skills/d-review/SKILL.md` and follow it exactly on `<absolute spec path>`; the project root; the scrutiny items; return only the skill's chat block and, after it, any `For <project>` lines. Add the Dispatch Checklist lines that apply and the model-transition marker. Write its agent id on the board.
    - Later rounds: resume that same agent with the new Rev's path and the scrutiny items, as a re-review under the same skill. It already holds the spec's context.
    - Start a new reviewer only when the last one's context is getting large (its usage report nears ~165k tokens, or it says so), when it cannot be resumed, or when the operator asks. The new one runs on the same tier and effort, and picks up from the earlier review files, as the d-review skill tells it to.
 2. **Verify the result:** the review file exists at the path in the block, and the block's verdict and counts match the file.
-3. **Send the author the block, unchanged.** One line of your own may follow it, outside the block.
+3. **Send the author the block, unchanged.** One line of your own may follow it, outside the block. A `For <project>` line in the reviewer's report goes to the author with it, marked `yours to file` (A finding from your own work).
 4. Then, by verdict:
    - 🔴 `needs-revision` → the author folds the findings into Rev N+1 (Rev N stays frozen) and sends `REVIEW?` again. Back to step 1, same reviewer.
    - 🟡 `blocked-on-context` → get the missing context from the author as file paths, then step 1.
@@ -163,11 +179,11 @@ A session that finished a spec and its self-review sends:
 
 Only the part that depends on the operator waits: the author folds the other findings meanwhile, and the next round starts when Rev N+1 holds the decision.
 
-Toward the author you add nothing to a finding and take nothing away: the block and the review file speak. Toward the operator you explain the decision in your own plain words and point at the review file and finding for the detail. You never edit the spec or the review file, and never write a project ledger.
+Toward the author you add nothing to a finding and take nothing away: the block and the review file speak. Toward the operator you explain the decision in your own plain words and point at the review file and finding for the detail. You never edit the spec or the review file, and never write a project ledger — the one row described under A finding from your own work is the only exception.
 
 ## Putting something before the operator
 
-You put four kinds of item before the operator: a solo window of 3 h or more; a stopped review loop; a conflict between sessions you could not settle; your own proposal (new work worth starting, a session off its task); an exploration of yours that is major or became major. Any other decision belongs in its session's tab: list it under "Waiting on you" when that session sends `WAITING`.
+You put these kinds of item before the operator: a solo window of 3 h or more; a stopped review loop; a conflict between sessions you could not settle; your own proposal (new work worth starting, a session off its task); an exploration of yours that is major or became major. Any other decision belongs in its session's tab: list it under "Waiting on you" when that session sends `WAITING`.
 
 Each item stands alone. The operator must be able to answer it without opening a file:
 
@@ -187,7 +203,8 @@ Collect items and present them together, the one blocking the most work first.
 | Roster | session name · project · lane · root · worktree · task · state (working / heavy run / waiting on operator / idle) |
 | Windows | each running, granted or waiting slot: kind, run, session, start–end |
 | Reviews | spec, round, last verdict, whose move, the reviewer's agent id and last reported token use |
-| Held for `<project>` | messages for a project with no live session |
+| Findings | each finding from your own work until it is closed: project, one line, `row owed — <who files, or ledger not found>`, then the row id or `no row — <why>` |
+| Held for `<project>` | messages for a project with no live session; a finding carries its row id |
 | Waiting on you | which tab, what decision |
 | Digest | one line per finished task, cleared spec, security gap, significant error or exploration of yours since the operator last read it — a session's line in its own words, with its name, never marked 🟢 |
 
@@ -203,6 +220,8 @@ Print the board to the operator at start, when asked, and when "Waiting on you" 
 - A 🟢 in your recommendation that rests on a session's word.
 - Checking a session's claim yourself before asking that session for the check.
 - An exploration that passed one of the four minor limits, and you kept going.
+- A finding from your reviewer or your exploration that sits on the board with no ledger row and no session asked to file it.
+- Writing anything in a project's ledger beyond that one row, or filing it yourself while the session it came from, or that project's own session, is live.
 - Relaying a peer message to the operator who has nothing to decide.
 - Granting a 🔀 shared run inside a 🔇 solo window.
 - Telling an author its spec is green when the review file says otherwise.

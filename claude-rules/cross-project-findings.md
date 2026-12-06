@@ -30,7 +30,8 @@ you ran a check or are reading from memory or someone else's report.
 - **Do not go out of your way to explore it** — a separate agent in the owning project does that.
   One cheap check (≤ 1 command) is fine; a study is not.
 - **Record it in the ledger of the project it is FOR:** one row per SET of findings, id
-  `FU-FROM-<origin>-<n>-<subject>` — `<origin>` is the project the finding comes from, `<n>` counts that
+  `FU-FROM-<origin>-<n>-<subject>` — `<origin>` is the project the finding comes from (`PRIME` for a finding from the prime orchestrator's
+  own exploration), `<n>` counts that
   origin's sets in that ledger from 1 (grep the target ledger for the highest `<n>` first), `<subject>` is
   2–5 lowercase words joined by hyphens that say what the set is about (`FU-FROM-P4-20-font-preload-miss`).
   A scripted, additive write only: a backup first, one new row, every assert before the write, re-read the

@@ -222,13 +222,13 @@ If neither token is present, the subagent runs the session-start prompt on its f
 
 ## Cross-project rows (CLAUDE.md P21) — outside the session ledger
 
-P21 pre-authorizes one kind of write to ANOTHER project's ledger: a `FU-FROM-<origin>-<n>-<subject>` row recording findings for that project (`<subject>` = 2–5 lowercase words joined by hyphens that name the set, e.g. `FU-FROM-P4-20-font-preload-miss`; rows filed before 2026-12-06 are `FU-POSSIBLE-IMPROVEMENTS-FROM-<origin>-<n>` and keep their ids; `<n>` counts across both forms). That write is **not** a session-ledger event:
+P21 pre-authorizes one kind of write to ANOTHER project's ledger: a `FU-FROM-<origin>-<n>-<subject>` row recording findings for that project (`<subject>` = 2–5 lowercase words joined by hyphens that name the set, e.g. `FU-FROM-P4-20-font-preload-miss`; rows filed before 2026-12-06 are `FU-POSSIBLE-IMPROVEMENTS-FROM-<origin>-<n>` and keep their ids; `<n>` counts across both forms; `<origin>` is `PRIME` for a finding from prime's own exploration). That write is **not** a session-ledger event:
 
 - It goes straight to the target project's ledger, whatever this session's state is — `active(<other path>)`, `off`, or `unset`.
 - It does **not** change `ledger_session_state`, emit a `[focus-tasks-session — …]` anchor, or trigger the session-start prompt. Never use `/d-focus-tasks <path>` to make that write.
-- **Check for an existing row first:** grep the target's live ledger (not its backups) for the finding's `file › symbol`; already filed → cite that id, add nothing.
+- **Check for an existing row first:** grep the target's live ledger (not its backups) for the finding's `file › symbol`; already filed → cite that id, add nothing. No place in the target project is known → grep for the basis file's name instead.
 - It follows P21's own write discipline (backup first — into `ledger-backups/` — one additive row, asserts before the write, re-read just before writing) plus the concurrent-write and backup rules in Update rules below.
-- If the target project has a live session (`ListAgents`), send it the finding in one line too (P23). A session named `prime` is live ⇒ send the finding to prime instead (P24).
+- If the target project has a live session (`ListAgents`), send it the finding in one line too (P23). A session named `prime` is live ⇒ send the finding to prime instead (P24); prime writing the row itself skips this.
 - Emit `[focus-tasks — cross-project row — <id> — <target path>]` after it.
 
 ## Update rules
