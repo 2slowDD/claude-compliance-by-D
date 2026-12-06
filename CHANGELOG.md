@@ -15,11 +15,17 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — doc-debt is closed automatically, before and after a push
+
+- `claude-rules/github-push-warning.md` Step 2: Claude no longer proposes doc edits and waits for `apply`. It decides itself — important debt (a reader would be misled or would miss something) is written and committed on top of the work; already-documented or unimportant debt is skipped — and shows the edits in the push warning message, so the one YES covers them. `[doc-debt: skipped — …]` now means "could not close it".
+- `claude-rules/post-significant-push-audit.md` Step 1: the "Ratify project docs/plans … (y/n)" question is gone. Claude checks skipped debt, what only becomes true after the push, and what the pre-push step did not cover, fixes what is important, and prints one `[post-push docs: …]` line.
+
 ### Added — prime orchestrator: one session directs the others
 
 - `skills/prime` (`/prime`): makes one session the main orchestrator of the other live sessions — machine schedule for heavy runs, one-recipient message routing, cross-project reuse, the external spec review loop (one reviewer agent per spec, kept across its revisions; `d-review` unchanged), its own minor read-only exploration of avenues the sessions missed, a board file for recovery, and a plain graded format for anything it puts before the operator. It never gives or passes on a YES.
 - `claude-rules/prime-orchestrator.md`: the CLAUDE.md block every other session follows while a session named exactly `prime` is live; sleeps otherwise.
 - `hooks/prime-session-title.mjs`: optional `UserPromptSubmit` hook that names the session `prime` when the operator types `/prime`.
+- `skills/prime`: the spec reviewer runs on the second-tier model (the tier below the frontier) at high effort. Every other agent prime starts does too by default; prime may step up to the frontier model, and to extra-high effort in extraordinary cases, and says so each time.
 
 ### Added — plan execution mode: choose, don't ask
 

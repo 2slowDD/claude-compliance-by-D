@@ -20,22 +20,20 @@ Not gated by significance. Plain language: no jargon, and no codename without a 
 
 A trivial push gets one line per part.
 
-### Step 1 — Documentation debt (y/n gate)
+### Step 1 — Documentation debt (automatic, no question)
 
-**Skipped-debt sweep first.** Before asking the y/n question below, scan the current session transcript for any line matching `[doc-debt: skipped — <reason>]` emitted by a P9 Step 2 invocation in this session. If one or more such lines exist, the y/n question below is **not optional**: answer `y` and treat the named skipped debt as the explicit set of files to ratify. If no skipped-debt line is found, the y/n question runs as written (operator may answer `y`, `n`, or `n — closed pre-push by P9 Step 2`).
+Do not ask "(y/n)". Check it yourself, in this order:
 
-**Implementation assumption (transcript scan).** "Scan the current session transcript" assumes the agent can grep its own active session content. For agents where prior turns may be summarized away, the absence of a confirmed `[doc-debt: skipped — ...]` line is treated as "no skipped debt this session" and the existing y/n question runs as before — no regression vs. the pre-amend behavior.
+1. **Skipped debt:** a `[doc-debt: skipped — …]` line from the pre-push doc-debt step in this session ⇒ close that debt now. (If earlier turns were summarized away and no such line is visible, treat it as none.)
+2. **What only becomes true after the push:** the plan / `tasks/todo.md` task marked pushed with its SHA; a roadmap entry; a task-ledger row, if you keep one.
+3. **What the pre-push step did not cover:** design docs, `04-development/*-implementation-plan.md`, ADRs, README, CHANGELOG — against what actually shipped.
 
-Claude asks, verbatim:
+Decide as in the pre-push step (2d): important and not yet documented ⇒ write it now, in the file's own style, from the shipped diff; already documented or unimportant ⇒ leave it. Tracked files you change here are committed locally and ride with the next push — do not push again only for docs. Untracked docs are simply edited.
 
-> The push is on the wire. Before moving on:
->
-> Ratify project docs/plans against what we just shipped — `tasks/todo.md`, design docs, `04-development/*-implementation-plan.md`, roadmap entries, ADRs, README, CHANGELOG?
->
-> (y/n)
+Emit exactly one line, then go to Step 2 (Step 2 always runs):
 
-- `y` → propose specific files + sections; wait for confirmation before editing.
-- `n` → proceed to Step 2. **Declining Step 1 does not skip Step 2.**
+- `[post-push docs: ratified — <comma-separated file list>]`
+- `[post-push docs: none — <one-of: already documented / nothing a reader would miss / trivial push>]`
 
 ### Step 2 — Improvement-opportunity sweep (F-CHECK-EFF)
 
@@ -99,22 +97,20 @@ After **any** successful remote push (`git push`, `gh pr create`, etc.), open th
 
 Keep it short: a trivial push gets one line per part.
 
-**Step 1 — Doc-debt y/n gate.**
+**Step 1 — Docs ratified automatically — no question.**
 
-**Skipped-debt sweep first.** Before asking the y/n question below, scan the current session transcript for any line matching `[doc-debt: skipped — <reason>]` emitted by a P9 Step 2 invocation in this session. If one or more such lines exist, the y/n question below is **not optional**: answer `y` and treat the named skipped debt as the explicit set of files to ratify. If no skipped-debt line is found, the y/n question runs as written.
+Do not ask "(y/n)". Check it yourself, in this order:
 
-**Implementation assumption (transcript scan).** Assumes the agent can grep its own active session content. For context-managed agents where prior turns may be summarized away, the absence of a confirmed `[doc-debt: skipped — ...]` line is treated as "no skipped debt this session" and the existing y/n question runs as before — no regression vs. the pre-amend behavior.
+1. **Skipped debt:** a `[doc-debt: skipped — …]` line from the pre-push doc-debt step in this session ⇒ close that debt now. (If earlier turns were summarized away and no such line is visible, treat it as none.)
+2. **What only becomes true after the push:** the plan / `tasks/todo.md` task marked pushed with its SHA; a roadmap entry; a task-ledger row, if you keep one.
+3. **What the pre-push step did not cover:** design docs, `04-development/*-implementation-plan.md`, ADRs, README, CHANGELOG — against what actually shipped.
 
-Ask, verbatim:
+Decide as in the pre-push step (2d): important and not yet documented ⇒ write it now, in the file's own style, from the shipped diff; already documented or unimportant ⇒ leave it. Tracked files you change here are committed locally and ride with the next push — do not push again only for docs. Untracked docs are simply edited.
 
-> The push is on the wire. Before moving on:
->
-> Ratify project docs/plans against what we just shipped — `tasks/todo.md`, design docs, `04-development/*-implementation-plan.md`, roadmap entries, ADRs, README, CHANGELOG?
->
-> (y/n)
+Emit exactly one line, then go to Step 2 (Step 2 always runs):
 
-- `y` → propose specific files + sections; wait for confirmation before editing.
-- `n` → proceed to Step 2. **Declining Step 1 does NOT skip Step 2.**
+- `[post-push docs: ratified — <comma-separated file list>]`
+- `[post-push docs: none — <one-of: already documented / nothing a reader would miss / trivial push>]`
 
 **Step 2 — Improvement-opportunity sweep (F-CHECK-EFF):**
 
@@ -134,6 +130,6 @@ Bundle if same files/subsystem and < ~30 % LOC; defer if it adds a new failure s
 - Applies in every project directory where the global CLAUDE.md is loaded.
 - It is a **post-push** rule. Pre-push confirmation (P9 / `github-push-warning.md`) is a separate rule that runs **before** the push.
 - The improvement-opportunity step uses the same threshold as the global `F-CHECK-EFF` rule (`claude-rules/f-check-eff.md`): silently passing on a ≥ 20 % gain is the failure, not the bundle-vs-defer judgement call.
-- The Step 1 y/n is intentional. It forces an explicit operator decision and prevents Claude from drifting into uncontrolled doc edits. A `n` answer does NOT skip Step 2.
+- Step 1 used to be a y/n question. It is automatic now: the answer was almost always derivable from the diff, and the stop cost the operator a round trip per push. The one-line `[post-push docs: …]` anchor keeps the outcome visible. Step 2 always runs.
 - One-time authorizations ("skip audit this once") do not grant standing permission for future pushes.
-- **Composition with P9 (`github-push-warning.md`).** P9's Step 2 closes doc-debt **before** the push for `2slowDD/*`-style remotes. The "Skipped-debt sweep first." lead in Step 1 above is the backward-link: when P9 Step 2 was bypassed via `skip doc-debt: <reason>`, the skipped debt is named in this session as `[doc-debt: skipped — ...]` and gets closed at this gate instead. For non-`2slowDD` remotes (where P9 does not apply), Step 1 runs as the existing y/n gate. The "Skipped-debt sweep first." mechanism is documented in spec `docs/superpowers/specs/2026-05-18-p9-doc-debt-closure-design.md` §4.6.
+- **Composition with the pre-push rule (`github-push-warning.md`).** Its Step 2 closes doc-debt **before** the push. Step 1 above is the backward-link: debt that step recorded as `[doc-debt: skipped — ...]` in this session is closed here. For remotes where the pre-push rule does not apply, Step 1 is the only doc-debt closure path. The original mechanism is documented in spec `docs/superpowers/specs/2026-05-18-p9-doc-debt-closure-design.md` §4.6.

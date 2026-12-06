@@ -123,6 +123,19 @@ Then, by what you find:
 
 One exploration at a time, and coordination comes first: a `SLOT?` or a `REVIEW?` never waits for it.
 
+## Agents you start
+
+Every agent you dispatch — for a check, an exploration, a review — runs on the **second-tier model** (the "reasoner" tier of the elastic-model-routing rule: the tier directly below the frontier model) with **effort `high`**. Set the Agent tool's effort; where the tool has no such setting, write "high effort" into the prompt. That is the default and needs no reason.
+
+Step up only when the work needs it — the routing rule's test: the cheapest model that does it well, one tier up when the output misses the bar:
+
+- **Frontier model, effort `high`** — when you judge the second tier is not enough: a question that is hard to reverse once answered, a conflict that a second-tier pass did not settle, a recommendation to the operator that turns on subtle reasoning.
+- **Effort `xhigh`** — extraordinary circumstances only: `high` has already fallen short on something that matters.
+
+Every step up is said out loud: in the dispatch marker, and in one plain line to the operator — which agent, which model and effort, and why. Example: `→ [frontier · xhigh] settle the two root-cause claims — stepped up: two second-tier passes disagreed`.
+
+A spec's reviewer is the exception to stepping up: it stays on the second tier at `high` (see the review loop).
+
 ## Spec review loop (external d-review)
 
 A session that finished a spec and its self-review sends:
@@ -130,9 +143,9 @@ A session that finished a spec and its self-review sends:
 `REVIEW? <spec path> · Rev N · <project> · root <project root> · goal: <one line> · scrutiny: <items | none>`
 
 1. **Give the spec to its reviewer — one reviewer agent per spec, kept across its Revs.**
-   - Round 1: dispatch a new reviewer subagent on the frontier model. Never the author's session. Its prompt: read `~/.claude/skills/d-review/SKILL.md` and follow it exactly on `<absolute spec path>`; the project root; the scrutiny items; return only the skill's chat block. Add the Dispatch Checklist lines that apply and the model-transition marker. Write its agent id on the board.
+   - Round 1: dispatch a new reviewer subagent on the **second-tier model** — the tier directly below the frontier model — with the Agent tool's **effort set to `high`**. Never the author's session. Its prompt: read `~/.claude/skills/d-review/SKILL.md` and follow it exactly on `<absolute spec path>`; the project root; the scrutiny items; return only the skill's chat block. Add the Dispatch Checklist lines that apply and the model-transition marker. Write its agent id on the board.
    - Later rounds: resume that same agent with the new Rev's path and the scrutiny items, as a re-review under the same skill. It already holds the spec's context.
-   - Start a new reviewer only when the last one's context is getting large (its usage report nears ~165k tokens, or it says so), when it cannot be resumed, or when the operator asks. The new one picks up from the earlier review files, as the d-review skill tells it to.
+   - Start a new reviewer only when the last one's context is getting large (its usage report nears ~165k tokens, or it says so), when it cannot be resumed, or when the operator asks. The new one runs on the same tier and effort, and picks up from the earlier review files, as the d-review skill tells it to.
 2. **Verify the result:** the review file exists at the path in the block, and the block's verdict and counts match the file.
 3. **Send the author the block, unchanged.** One line of your own may follow it, outside the block.
 4. Then, by verdict:
@@ -195,3 +208,4 @@ Print the board to the operator at start, when asked, and when "Waiting on you" 
 - Telling an author its spec is green when the review file says otherwise.
 - Sending anything while this session is not named `prime`, or while another session is.
 - Starting a new reviewer for a spec whose reviewer can still be resumed.
+- A frontier or `xhigh` dispatch the operator was not told about.
