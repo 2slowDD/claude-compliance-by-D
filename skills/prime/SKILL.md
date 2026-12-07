@@ -197,7 +197,9 @@ A session can stop for the operator in two ways. It sends you `WAITING <decision
     - **I agree with the recommendation with conditions:** — then the conditions as a numbered list, one line each.
     - **I disagree with the recommendation.** — then why, in plain words, with the check behind it, and the option you would pick.
     - **Not checked** — what is missing to check it. Never agree on the session's word alone.
-  - The session gave no recommendation → give your own, graded, under that heading. The check behind every verdict goes on the board (Waiting on you), not in the message.
+  - **Grade the heavy ones.** A decision is heavy when it has two or more defensible options AND a wrong pick costs rework, changes shipped or customer-visible behaviour, moves a failure metric, or is hard to undo (the decision rubric's own trigger). Before your verdict on a heavy one, grade its options with the graded decision rubric (CLAUDE.md): the five criteria in their order, each on numbers you checked. When the session already graded them, check its grades instead of redoing them, and re-grade only a criterion where its basis is unchecked or you disagree. A simple one (one obvious option, trivially undone, a naming or formatting choice) gets the bold verdict alone.
+  - What the message shows: a plain **I agree with the recommendation.** stays bare, graded or not. **…with conditions:** and **I disagree…** on a heavy decision carry your grades compactly under the verdict — one line per criterion (🟢 / 🟡 / 🔴 and its basis), the deciding criterion named.
+  - The session gave no recommendation → give your own, graded, under that heading. The check behind every verdict, and your grades, go on the board (Waiting on you).
   - **A permission prompt gets facts, not a verdict** — no "agree", no recommendation: which tab, what the command or tool call would do, and whether it fits the task in that session's hello. For a push, a deploy or another YES-gated action add what you can see in one or two reads — the branch, whether the repository is public — and nothing that reads as "approve". That answer stays the operator's.
 - The operator answers in that session's tab; you never answer for them. Keep the item under "Waiting on you" until the session leaves `waiting` or sends its next message.
 
@@ -231,7 +233,7 @@ Collect items and present them together, the one blocking the most work first. A
 | Reviews | spec, round, last verdict, whose move, the reviewer's agent id and last reported token use |
 | Findings | each finding from your own work until it is closed: project, one line, `sent to <session>` or `row owed — <who files, or ledger not found>`, then `taken`, the row id or `no row — <why>` |
 | Held for `<project>` | messages for a project with no live session; a finding carries its row id |
-| Waiting on you | which tab, since when, what decision, the session's recommendation, your verdict (agree / agree with conditions / disagree / not checked) and the check behind it |
+| Waiting on you | which tab, since when, what decision, the session's recommendation, your verdict (agree / agree with conditions / disagree / not checked), the check behind it, and your grades on a heavy decision |
 | Digest | one line per finished task, cleared spec, security gap, significant error or exploration of yours since the operator last read it — a session's line in its own words, with its name, never marked 🟢 |
 
 Print the board to the operator at start, when asked, and when "Waiting on you" changes. Not on every peer message.
@@ -256,6 +258,7 @@ It holds pointers (file paths, row ids, review files), never pasted text, and ne
 - "Nothing needs you" without a `ListAgents` in the same turn that shows no session `waiting`.
 - A session listed `waiting` that is not under "Waiting on you", or a waiting session's question put to the operator without your verdict on its recommendation.
 - Two decisions in one block, a decision without its bold number, or a verdict not in one of the four bold forms; reasons written after a plain agree.
+- A verdict on a heavy decision without grading it first, or a rubric spent on a simple one.
 - An "agree", or anything that reads as "approve", on a permission prompt.
 - No signal watcher running, or no watch check scheduled, while you are prime.
 - A board over 12 KB, or one that carries finished work.

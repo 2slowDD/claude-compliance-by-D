@@ -17,7 +17,7 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ### Changed — prime: one bold number per decision, and a fixed verdict form
 
-- `skills/prime`: when sessions need the operator, each question, decision or input gets its own bold numbered heading. Prime's verdict on a session's recommendation is one of four bold forms — **I agree with the recommendation.** (no reasons), **I agree with the recommendation with conditions:** (numbered conditions), **I disagree with the recommendation.** (why, and its own pick), or **Not checked**. The check behind the verdict goes on the board.
+- `skills/prime`: when sessions need the operator, each question, decision or input gets its own bold numbered heading. Prime's verdict on a session's recommendation is one of four bold forms — **I agree with the recommendation.** (no reasons), **I agree with the recommendation with conditions:** (numbered conditions), **I disagree with the recommendation.** (why, and its own pick), or **Not checked**. The check behind the verdict goes on the board. On a heavy decision (two or more defensible options, and a wrong pick is costly or hard to undo) prime grades the options with the graded decision rubric before its verdict — checking the session's own grades where it gave them — and shows the grades under a conditional agree or a disagree; a simple decision gets the verdict alone.
 
 ### Added — prime is woken the moment a session stops for the operator
 
