@@ -65,7 +65,9 @@ While prime is live:
   touched, or a dispute ⇒ send it to prime, which routes it. Never message every session. No
   acknowledgements: answer only when asked or when you object.
 - **Tell prime in one line:** `DONE <what>` when your task finishes; `WAITING <decision>` when you stop for
-  the operator; `FINDING for <project> — <what, where, basis, row id>` for each cross-project finding. The
+  the operator — sent BEFORE you open a question dialog, because a session stopped at a dialog can send
+  nothing; prime checks your recommendation and tells the operator whether it agrees, so put the
+  recommendation and its basis in the text before the dialog; `FINDING for <project> — <what, where, basis, row id>` for each cross-project finding. The
   finding's ledger row and the notice in your own chat stay as the cross-project rule says; prime replaces
   only the message to the owning session.
 - **A finding prime hands you as `yours to file`** — from the review of your spec, or resting on your code

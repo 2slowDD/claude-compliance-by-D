@@ -20,12 +20,13 @@ The other sessions follow the CLAUDE.md rule **"Prime Orchestrator"** (source: `
    - Another live session is named `prime` → you are NOT prime. Send nothing to any session, do not read or write the board, and tell the operator in one line: prime is already running in that session, and this tab needs another name (the hook may have named it `prime` too). Then stop.
    - No other `prime`, and this session's name is not exactly `prime` → ask the operator, in one line, to type `/rename prime`, and **send nothing to any session until the name is right**. The other sessions obey only a session with that name, and you cannot rename yourself.
    - Later, whenever `ListAgents` shows a second session named `prime`: tell the operator in one line and carry on. The later one stands down by this same step.
-2. Read `~/.claude/prime/board.md` if it exists. It is the last prime run's board: an entry counts only after its session answers. Drop roster rows for sessions that are no longer listed. A window whose holder is no longer listed stays open until its end + 25 %, then drop it and say so on the board.
+2. Run `node ~/.claude/skills/prime/scripts/board-rotate.mjs`: it backs the board up into `~/.claude/prime/archive/` and deletes old backups. Then read `~/.claude/prime/board.md` if it exists. It is the last prime run's board: an entry counts only after its session answers. The script says `OVER CAP` → prune the board now, before step 3; otherwise prune it when you first rewrite it (The board, "Keeping it small"). Drop roster rows for sessions that are no longer listed. A window whose holder is no longer listed stays open until its end + 25 %; then ask the operator in one line whether that run ended (a restarted session may carry on under a new name) before you drop it.
 3. Send the **hello request** to each live interactive session, except sessions whose name starts with `d-review` or `d/review`:
 
    > prime is live — the operator started this session as the main orchestrator. Rule: `~/.claude/CLAUDE.md`, "Prime Orchestrator" — re-read it now. Reply in ONE message: project · lane · project root · worktree · current task and its goal · heavy runs running or planned (🔇 solo / 🔀 shared, end time or duration) · waiting on the operator? (for what).
 
-4. Print the roster to the operator (see The board), then write the board. A heavy run that was already running goes on the board as a window, marked "started before prime".
+4. Print the roster to the operator (see The board), then write the board. A heavy run that was already running goes on the board as a window, marked "started before prime". A session listed `waiting` is handled now (A session waiting on the operator).
+5. `CronList`; no watch check scheduled → schedule it (A session waiting on the operator). Never a second one.
 
 A session that says hello later gets no reply unless you hold something for it: a held message, a window in force, a collision with another session.
 
@@ -74,7 +75,7 @@ How to place a request:
 - **The owner is not live:** keep the message on the board under "Held for `<project>`" and deliver it when that project's session says hello.
 - Send a pointer, not a copy: a file path and line beats pasted text. You do not hold the artifact → ask the session that has it to send the path to the other one.
 - No acknowledgements. End a message that needs no answer with "no reply needed".
-- To learn when a session finishes, use `notify_when_idle`. Never poll `ListAgents` in a loop and never send "are you done?".
+- To learn when a session finishes, use `notify_when_idle`. Apart from the watch check (A session waiting on the operator), never poll `ListAgents` in a loop, and never send "are you done?".
 - Peer traffic stays out of the operator's chat. The operator sees the board, the decisions and the one-line notices this skill names, nothing else.
 
 **Passing on an operator decision.** Only two kinds, quoted with the time it was given — `OPERATOR <time>: <their words>`: a go for a window, and a decision on a spec under review. Everything else the operator decides — every YES above all — is typed in that session's own tab; send the operator there.
@@ -181,18 +182,35 @@ For the first two, only the part that depends on the operator waits: the author 
 
 Toward the author you add nothing to a finding and take nothing away: the block and the review file speak. Toward the operator you explain the decision in your own plain words and point at the review file and finding for the detail. You never edit the spec or the review file, and never write a project ledger — the one row described under A finding from your own work is the only exception.
 
+## A session waiting on the operator
+
+A session can stop for the operator in two ways. It sends you `WAITING <decision>` and ends its turn. Or it opens a question dialog or a permission prompt: `ListAgents` then shows it `waiting`, and it can send you nothing and reads no message until the operator answers. The second kind reaches you only if you look, so:
+
+- **Look** with `ListAgents` on every event you handle (a peer message, a subagent's return, an operator message, the watch check) and in the same turn before you tell the operator that nothing needs them. "Nothing needs you" is true only when that listing shows no session `waiting` and no `WAITING` line is open.
+- **Read the question** with `node ~/.claude/skills/prime/scripts/pending-question.mjs "<session name>"`. It prints the open dialog or permission request, its options, and the text the session wrote before it, which usually holds its recommendation. For a `WAITING` line, the same script prints the session's last text. A name it cannot find (an automatic name) → it lists the transcripts written in the last 30 minutes; pass the right one's path instead.
+- **Check its recommendation.** Re-derive it from the evidence the session cites: read the file and line, re-run a read-only command. A waiting session cannot answer you, so do the check yourself instead of asking it. When the evidence is not enough, explore a little within the minor limits (Exploring on your own). Anything larger than about 3 commands goes to one subagent on the second tier at `high`.
+- **Put it before the operator** at once, in the four-part form below. No hello from that session yet (it reads no message while it waits) → take its project and goal from the board or from the text the script printed, and say where you took them from. Then two lines:
+  - `<session> recommends: <its pick and its reason, in its words>` — ⚠️ INHERITED from that session;
+  - `Prime: I agree — <the check I ran>`, or `Prime: I disagree — <why, in plain words, with the check> — I would pick <option>`. You could not check it → say so and what is missing; never agree on its word alone. The session gave no recommendation → give your own, graded.
+  - **A permission prompt gets facts, not a verdict** — no "agree", no recommendation: which tab, what the command or tool call would do, and whether it fits the task in that session's hello. For a push, a deploy or another YES-gated action add what you can see in one or two reads — the branch, whether the repository is public — and nothing that reads as "approve". That answer stays the operator's.
+- The operator answers in that session's tab; you never answer for them. Keep the item under "Waiting on you" until the session leaves `waiting` or sends its next message.
+
+**The watch check.** At start, schedule it with `CronCreate`: cron `*/5 * * * *`, recurring, prompt `prime watch — ListAgents. For each session waiting on the operator, run pending-question.mjs: a question not yet under "Waiting on you" (same tab and same "opened" time) → handle it as A session waiting on the operator. An item under "Waiting on you" whose session no longer waits → remove it and rewrite the board. Nothing new → reply with the one word: quiet`. It fires only while this tab is idle, lives as long as this session, and expires after 30 days. Resumed, compacted or restarted, or no watch reply for more than 15 minutes while you were idle → `CronList`, and create it again if it is gone.
+
+**The operator asks what needs them** ("anything for me?") → `ListAgents` first, then answer with "Waiting on you" as it now stands, each item with your verdict. It is the one scheduled check you run; otherwise you never poll.
+
 ## Putting something before the operator
 
-You put these kinds of item before the operator: a solo window of 3 h or more; a stopped review loop; a conflict between sessions you could not settle; your own proposal (new work worth starting, a session off its task); an exploration of yours that is major or became major. Any other decision belongs in its session's tab: list it under "Waiting on you" when that session sends `WAITING`.
+You put these kinds of item before the operator: a solo window of 3 h or more; a stopped review loop; a conflict between sessions you could not settle; your own proposal (new work worth starting, a session off its task); an exploration of yours that is major or became major. Any other decision belongs in its session's tab. You still bring it to the operator, with your verdict on the session's recommendation, as soon as the session sends `WAITING` or `ListAgents` shows it `waiting` (A session waiting on the operator).
 
 Each item stands alone. The operator must be able to answer it without opening a file:
 
 1. **Project and its goal** — one plain sentence.
 2. **What needs deciding, and why now** — one plain sentence. Ids are pointers, never the explanation.
 3. **Each option** — what it makes us do, with one concrete example, and whether it changes anything today.
-4. **Your recommendation** — graded per the decision rubric, the deciding criterion named, each basis tagged.
+4. **Your recommendation** — graded per the decision rubric, the deciding criterion named, each basis tagged. For a session's own decision: its recommendation and whether you agree (A session waiting on the operator).
 
-Collect items and present them together, the one blocking the most work first.
+Collect items and present them together, the one blocking the most work first. A session waiting on the operator is not held back to collect more: it is stopped until the operator answers.
 
 ## The board
 
@@ -205,10 +223,18 @@ Collect items and present them together, the one blocking the most work first.
 | Reviews | spec, round, last verdict, whose move, the reviewer's agent id and last reported token use |
 | Findings | each finding from your own work until it is closed: project, one line, `sent to <session>` or `row owed — <who files, or ledger not found>`, then `taken`, the row id or `no row — <why>` |
 | Held for `<project>` | messages for a project with no live session; a finding carries its row id |
-| Waiting on you | which tab, what decision |
+| Waiting on you | which tab, since when, what decision, the session's recommendation, your verdict (agree / disagree / not checked) |
 | Digest | one line per finished task, cleared spec, security gap, significant error or exploration of yours since the operator last read it — a session's line in its own words, with its name, never marked 🟢 |
 
 Print the board to the operator at start, when asked, and when "Waiting on you" changes. Not on every peer message.
+
+**Keeping it small.** The board is a working list, not a history: what is done lives in the projects' ledgers and in the backups. Every rewrite leaves out:
+- roster rows of sessions no longer listed, windows that ended, held messages already delivered;
+- findings closed (row id, `taken` or `no row`) and reviews cleared (🟢) once a board you printed showed them closed;
+- "Waiting on you" items the operator has answered;
+- digest lines the operator has seen — the board you print is what they have seen.
+
+It holds pointers (file paths, row ids, review files), never pasted text, and never a secret, a credential or a customer's data. `board-rotate.mjs --check` reports its size: past 12 KB, prune before anything else. Backups: the script keeps the last 14 days, at most 30 files and 2 MB, and deletes the rest; run it at start and before any large rewrite.
 
 **A fresh prime or a resumed one.** A fresh `/prime` in a new tab recovers from the board and one hello round; a long-lived one carries its whole history into every turn. When your context has been compacted, or the operator asks, rewrite the board and tell the operator in one line that a fresh prime can take over once this tab is closed or renamed. Name the review loops that are open: a spec's reviewer belongs to this session and may not be resumable from the next one — then the next prime starts a new reviewer from the review files.
 
@@ -218,7 +244,12 @@ Print the board to the operator at start, when asked, and when "Waiting on you" 
 - Answering "may I push?" with anything other than "that is the operator's — ask in your tab".
 - Passing on an "operator said yes" for a push, a deploy, a merge, a hosted-service write or any other YES-gated action.
 - A 🟢 in your recommendation that rests on a session's word.
-- Checking a session's claim yourself before asking that session for the check.
+- Checking a session's claim yourself before asking that session for the check — except a waiting session's recommendation, which you check yourself because it cannot answer.
+- "Nothing needs you" without a `ListAgents` in the same turn that shows no session `waiting`.
+- A session listed `waiting` that is not under "Waiting on you", or a waiting session's question put to the operator without your verdict on its recommendation.
+- An "agree", or anything that reads as "approve", on a permission prompt.
+- No watch check scheduled while you are prime.
+- A board over 12 KB, or one that carries finished work.
 - An exploration that passed one of the four minor limits, and you kept going.
 - A finding from your reviewer or your exploration that sits on the board with no ledger row and no session asked to file it.
 - Writing anything in a project's ledger beyond that one row, or filing it yourself while the session it came from, or that project's own session, is live.

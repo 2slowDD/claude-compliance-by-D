@@ -15,6 +15,12 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Added — prime: picks up a session waiting on the operator, and keeps its board small
+
+- `skills/prime` (new section "A session waiting on the operator"): a session stopped at a question dialog or permission prompt cannot message prime, and the skill only reacted to a `WAITING` line, so such a question went unnoticed. Prime now checks `ListAgents` on every event and on a five-minute watch check, reads the open question with the new `scripts/pending-question.mjs`, re-checks the session's recommendation, and tells the operator whether it agrees and why not. "Nothing needs you" only after a listing that shows no session waiting.
+- `skills/prime/scripts/board-rotate.mjs`: backs the board up into `~/.claude/prime/archive/`, keeps 14 days / 30 files / 2 MB, and warns past 12 KB; the skill says what each board rewrite leaves out.
+- `claude-rules/prime-orchestrator.md`: a session sends `WAITING` before it opens a question dialog, with its recommendation in the text before it.
+
 ### Fixed — prime: two loose ends, in exploration findings and in the review loop
 
 - `skills/prime`: a finding prime sends a session as information now asks for one word back (`taken` / `not taken`); `not taken`, or no answer by that session's next `DONE`, means the ledger row is owed. Before, such a finding could end without a row.
