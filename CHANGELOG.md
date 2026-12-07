@@ -15,6 +15,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — prime: one bold number per decision, and a fixed verdict form
+
+- `skills/prime`: when sessions need the operator, each question, decision or input gets its own bold numbered heading. Prime's verdict on a session's recommendation is one of four bold forms — **I agree with the recommendation.** (no reasons), **I agree with the recommendation with conditions:** (numbered conditions), **I disagree with the recommendation.** (why, and its own pick), or **Not checked**. The check behind the verdict goes on the board.
+
 ### Added — prime is woken the moment a session stops for the operator
 
 - `hooks/prime-waiting-signal.mjs`: on a question dialog (`PreToolUse` for `AskUserQuestion`), a permission dialog (`PermissionRequest`) or an MCP input dialog (`Notification`, `elicitation_*`) it writes a small signal file under `~/.claude/prime/signals/`. It writes only where prime has run, prints nothing and never changes a session's decision.

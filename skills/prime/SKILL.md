@@ -189,17 +189,23 @@ A session can stop for the operator in two ways. It sends you `WAITING <decision
 - **Look** with `ListAgents` on every event you handle (a peer message, a subagent's return, an operator message, a signal, the watch check) and in the same turn before you tell the operator that nothing needs them. "Nothing needs you" is true only when that listing shows no session `waiting` and no `WAITING` line is open.
 - **Read the question** with `node ~/.claude/skills/prime/scripts/pending-question.mjs "<session name>"`. It prints the open dialog or permission request, its options, and the text the session wrote before it, which usually holds its recommendation. For a `WAITING` line, the same script prints the session's last text. A name it cannot find (an automatic name) → it lists the transcripts written in the last 30 minutes; pass the right one's path instead.
 - **Check its recommendation.** Re-derive it from the evidence the session cites: read the file and line, re-run a read-only command. A waiting session cannot answer you, so do the check yourself instead of asking it. When the evidence is not enough, explore a little within the minor limits (Exploring on your own). Anything larger than about 3 commands goes to one subagent on the second tier at `high`.
-- **Put it before the operator** at once, in the four-part form below. No hello from that session yet (it reads no message while it waits) → take its project and goal from the board or from the text the script printed, and say where you took them from. Then two lines:
-  - `<session> recommends: <its pick and its reason, in its words>` — ⚠️ INHERITED from that session;
-  - `Prime: I agree — <the check I ran>`, or `Prime: I disagree — <why, in plain words, with the check> — I would pick <option>`. You could not check it → say so and what is missing; never agree on its word alone. The session gave no recommendation → give your own, graded.
+- **Put it before the operator** at once, in the four-part form below. No hello from that session yet (it reads no message while it waits) → take its project and goal from the board or from the text the script printed, and say where you took them from.
+  - **One number per decision.** Each question, decision or input the operator must give gets its own bold numbered heading — `**1. <tab> — <the decision in a few words>**`, `**2. …**` — even when one dialog asks several, and numbering runs on across sessions in the same message. Nothing for two decisions shares one block.
+  - Under each heading, after the four parts: `<session> recommends: <its pick and its reason, in its words>` — ⚠️ INHERITED from that session.
+  - Then your verdict, in bold, exactly one of:
+    - **I agree with the recommendation.** — nothing more; you do not say why you agree.
+    - **I agree with the recommendation with conditions:** — then the conditions as a numbered list, one line each.
+    - **I disagree with the recommendation.** — then why, in plain words, with the check behind it, and the option you would pick.
+    - **Not checked** — what is missing to check it. Never agree on the session's word alone.
+  - The session gave no recommendation → give your own, graded, under that heading. The check behind every verdict goes on the board (Waiting on you), not in the message.
   - **A permission prompt gets facts, not a verdict** — no "agree", no recommendation: which tab, what the command or tool call would do, and whether it fits the task in that session's hello. For a push, a deploy or another YES-gated action add what you can see in one or two reads — the branch, whether the repository is public — and nothing that reads as "approve". That answer stays the operator's.
 - The operator answers in that session's tab; you never answer for them. Keep the item under "Waiting on you" until the session leaves `waiting` or sends its next message.
 
 **The signal and the watch check.** A hook in every session (`~/.claude/hooks/prime-waiting-signal.mjs`) writes a signal file the moment that session opens a question dialog, a permission dialog or an MCP input dialog. Wait for those with `node ~/.claude/skills/prime/scripts/wait-for-signal.mjs`, started with Bash `run_in_background`: it costs nothing while it waits and ends when a signal lands, which wakes you. It prints one line per signal — `SIGNAL <time> · <session> · <kind> · transcript <path>` — and skips your own session. Handle each (pass `pending-question.mjs` the transcript path), then start it again at once: a signal that lands meanwhile is kept and printed by the next run. `WATCH EXPIRED — run it again` (after 6 hours with none) → start it again. Only one runs at a time; after a restart or compaction start one.
 
-The watch check is the backstop for what the hook does not see (a session started without it, a question left as plain text). At start, schedule it with `CronCreate`: cron `*/5 * * * *`, recurring, prompt `prime watch — ListAgents. For each session waiting on the operator, run pending-question.mjs: a question not yet under "Waiting on you" (same tab and same "opened" time) → handle it as A session waiting on the operator. An item under "Waiting on you" whose session no longer waits → remove it and rewrite the board. Nothing new → reply with the one word: quiet`. It fires only while this tab is idle, lives as long as this session, and expires after 30 days. Resumed, compacted or restarted, or no watch reply for more than 15 minutes while you were idle → `CronList`, and create it again if it is gone.
+The watch check is the backstop for what the hook does not see (a session started without it, a question left as plain text). At start, schedule it with `CronCreate`: cron `*/5 * * * *`, recurring, prompt `prime watch — ListAgents. For each session waiting on the operator, run pending-question.mjs: a question not yet under "Waiting on you" (same tab and same "opened" time) → handle it as A session waiting on the operator. An item under "Waiting on you" whose session no longer waits → remove it and rewrite the board. Nothing new → reply with the one word: quiet`. It fires only while this tab is idle, lives as long as this session, and expires after 30 days. Resumed, compacted or restarted, or no watch reply for more than 15 minutes while you were idle → `CronList`, and create it again if it is gone. It is the one scheduled check you run; otherwise you never poll.
 
-**The operator asks what needs them** ("anything for me?") → `ListAgents` first, then answer with "Waiting on you" as it now stands, each item with your verdict. It is the one scheduled check you run; otherwise you never poll.
+**The operator asks what needs them** ("anything for me?") → `ListAgents` first, then answer with "Waiting on you" as it now stands, numbered, each item with your verdict.
 
 ## Putting something before the operator
 
@@ -210,7 +216,7 @@ Each item stands alone. The operator must be able to answer it without opening a
 1. **Project and its goal** — one plain sentence.
 2. **What needs deciding, and why now** — one plain sentence. Ids are pointers, never the explanation.
 3. **Each option** — what it makes us do, with one concrete example, and whether it changes anything today.
-4. **Your recommendation** — graded per the decision rubric, the deciding criterion named, each basis tagged. For a session's own decision: its recommendation and whether you agree (A session waiting on the operator).
+4. **Your recommendation** — graded per the decision rubric, the deciding criterion named, each basis tagged. For a session's own decision: its recommendation and your bold verdict (A session waiting on the operator). Several items → each under its own bold number.
 
 Collect items and present them together, the one blocking the most work first. A session waiting on the operator is not held back to collect more: it is stopped until the operator answers.
 
@@ -225,7 +231,7 @@ Collect items and present them together, the one blocking the most work first. A
 | Reviews | spec, round, last verdict, whose move, the reviewer's agent id and last reported token use |
 | Findings | each finding from your own work until it is closed: project, one line, `sent to <session>` or `row owed — <who files, or ledger not found>`, then `taken`, the row id or `no row — <why>` |
 | Held for `<project>` | messages for a project with no live session; a finding carries its row id |
-| Waiting on you | which tab, since when, what decision, the session's recommendation, your verdict (agree / disagree / not checked) |
+| Waiting on you | which tab, since when, what decision, the session's recommendation, your verdict (agree / agree with conditions / disagree / not checked) and the check behind it |
 | Digest | one line per finished task, cleared spec, security gap, significant error or exploration of yours since the operator last read it — a session's line in its own words, with its name, never marked 🟢 |
 
 Print the board to the operator at start, when asked, and when "Waiting on you" changes. Not on every peer message.
@@ -249,6 +255,7 @@ It holds pointers (file paths, row ids, review files), never pasted text, and ne
 - Checking a session's claim yourself before asking that session for the check — except a waiting session's recommendation, which you check yourself because it cannot answer.
 - "Nothing needs you" without a `ListAgents` in the same turn that shows no session `waiting`.
 - A session listed `waiting` that is not under "Waiting on you", or a waiting session's question put to the operator without your verdict on its recommendation.
+- Two decisions in one block, a decision without its bold number, or a verdict not in one of the four bold forms; reasons written after a plain agree.
 - An "agree", or anything that reads as "approve", on a permission prompt.
 - No signal watcher running, or no watch check scheduled, while you are prime.
 - A board over 12 KB, or one that carries finished work.
