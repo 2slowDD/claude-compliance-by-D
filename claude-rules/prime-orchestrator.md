@@ -115,5 +115,15 @@ While prime is live:
    ```
 
    Without it, type `/rename prime` once after `/prime`.
-4. Add the rule to your handover template's carried rules.
-5. Amend the rules this one changes, so they do not contradict it: the hello goes to prime ([live-agent-coordination](live-agent-coordination.md)); prime is the slot coordinator and its `SLOT?` replaces the announcements ([heavy-runs-quiet-machine](heavy-runs-quiet-machine.md)); a finding's peer notice goes to prime ([cross-project-findings](cross-project-findings.md)); and, if you have a rule that spec review is done by the operator, a finished spec goes to prime instead.
+4. Install `hooks/prime-waiting-signal.mjs` into `~/.claude/hooks/` and add it to three events in
+   `~/.claude/settings.json`, so prime is woken the moment a session stops for the operator:
+
+   ```json
+   "PreToolUse":        [ { "matcher": "AskUserQuestion", "hooks": [ { "type": "command", "command": "node ~/.claude/hooks/prime-waiting-signal.mjs", "timeout": 5 } ] } ],
+   "PermissionRequest": [ { "hooks": [ { "type": "command", "command": "node ~/.claude/hooks/prime-waiting-signal.mjs", "timeout": 5 } ] } ],
+   "Notification":      [ { "matcher": "elicitation_dialog|elicitation_url_dialog", "hooks": [ { "type": "command", "command": "node ~/.claude/hooks/prime-waiting-signal.mjs", "timeout": 5 } ] } ]
+   ```
+
+   Add these entries next to any you already have for those events. The hook writes only when `~/.claude/prime/` exists, prints nothing, and never changes a session's decision. Without it, prime still finds waiting sessions through its five-minute watch check, only later.
+5. Add the rule to your handover template's carried rules.
+6. Amend the rules this one changes, so they do not contradict it: the hello goes to prime ([live-agent-coordination](live-agent-coordination.md)); prime is the slot coordinator and its `SLOT?` replaces the announcements ([heavy-runs-quiet-machine](heavy-runs-quiet-machine.md)); a finding's peer notice goes to prime ([cross-project-findings](cross-project-findings.md)); and, if you have a rule that spec review is done by the operator, a finished spec goes to prime instead.

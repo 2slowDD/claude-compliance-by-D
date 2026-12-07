@@ -2,7 +2,7 @@
 
 Personal Codex / Claude Code compliance rules and skills for WordPress plugin development, local-first workflows, and safe AI-assisted coding.
 
-Thirty-three tools are included:
+Thirty-four tools are included:
 
 | Item | Type | Purpose |
 |------|------|---------|
@@ -38,6 +38,7 @@ Thirty-three tools are included:
 | `skills/prime` | Claude Code skill | `/prime` turns one session into the main orchestrator of the other live sessions on the machine: it schedules heavy runs, routes each message to the one session that owns it, spots work two projects could share, and runs the external spec review loop with one reviewer agent per spec. It never gives or passes on a YES — the operator stays the real boss |
 | `claude-rules/prime-orchestrator.md` | CLAUDE.md rule | The other sessions' half of `/prime`: while a session named exactly `prime` is live they say hello to it only, ask it for a slot before any heavy run, send it finished specs for review, and stop for the operator only when done or when a decision is theirs. With no such session the rule sleeps |
 | `hooks/prime-session-title.mjs` | Claude Code hook | Optional `UserPromptSubmit` hook: names the session `prime` when the operator types `/prime`, so other sessions find it under that name |
+| `hooks/prime-waiting-signal.mjs` | Claude Code hook | `PreToolUse` / `PermissionRequest` / `Notification` hook: when a session opens a question, permission or input dialog, it leaves a signal file that wakes prime, so a question for the operator is picked up at once. Writes only where prime has run; prints nothing |
 | `claude-rules/plan-execution-mode.md` | CLAUDE.md rule | When a plan is written, the agent never asks "subagent-driven or native?": it chooses from what the plan shows (how the tasks depend on each other, how many there are, what a mistake would cost), prints a one-line stamp, and starts. A plan from a reviewed spec starts at once; any other plan keeps the usual check-in. Removes one question, no gate |
 
 ---
@@ -562,7 +563,7 @@ See [`claude-rules/test-scope-by-blast-radius.md`](claude-rules/test-scope-by-bl
 Open `~/.claude/CLAUDE.md` and add the block from `claude-rules/test-scope-by-blast-radius.md`.
 
 ---
-## 21 — Prime Orchestrator (skill + rule + hook)
+## 21 — Prime Orchestrator (skill + rule + hooks)
 
 `skills/prime` (`/prime`), `claude-rules/prime-orchestrator.md` and the optional `hooks/prime-session-title.mjs` — for people who run several Claude Code sessions on one machine.
 
@@ -579,6 +580,7 @@ See [`claude-rules/prime-orchestrator.md`](claude-rules/prime-orchestrator.md) f
 1. Copy `skills/prime/` to `~/.claude/skills/prime/`.
 2. Paste the block from `claude-rules/prime-orchestrator.md` into `~/.claude/CLAUDE.md`, and amend the coordination rules it changes (its install step 5).
 3. Optional: copy `hooks/prime-session-title.mjs` to `~/.claude/hooks/` and add it to `UserPromptSubmit` in `~/.claude/settings.json`. Without it, type `/rename prime` once after `/prime`.
+4. Recommended: copy `hooks/prime-waiting-signal.mjs` to `~/.claude/hooks/` and add it to `PreToolUse` (matcher `AskUserQuestion`), `PermissionRequest` and `Notification` (matcher `elicitation_dialog|elicitation_url_dialog`); the rule file shows the JSON. Prime is then woken the moment a session stops for the operator.
 
 ---
 ## 22 — Plan Execution Mode Rule

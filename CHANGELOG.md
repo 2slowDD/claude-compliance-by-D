@@ -15,6 +15,11 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Added — prime is woken the moment a session stops for the operator
+
+- `hooks/prime-waiting-signal.mjs`: on a question dialog (`PreToolUse` for `AskUserQuestion`), a permission dialog (`PermissionRequest`) or an MCP input dialog (`Notification`, `elicitation_*`) it writes a small signal file under `~/.claude/prime/signals/`. It writes only where prime has run, prints nothing and never changes a session's decision.
+- `skills/prime/scripts/wait-for-signal.mjs`: prime waits on those files in the background, at no cost, and is woken when one lands; a signal that arrives while prime is busy is kept for the next run. The five-minute watch check stays as the backstop. `board-rotate.mjs` deletes signals older than two days.
+
 ### Added — prime: picks up a session waiting on the operator, and keeps its board small
 
 - `skills/prime` (new section "A session waiting on the operator"): a session stopped at a question dialog or permission prompt cannot message prime, and the skill only reacted to a `WAITING` line, so such a question went unnoticed. Prime now checks `ListAgents` on every event and on a five-minute watch check, reads the open question with the new `scripts/pending-question.mjs`, re-checks the session's recommendation, and tells the operator whether it agrees and why not. "Nothing needs you" only after a listing that shows no session waiting.
