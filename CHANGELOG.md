@@ -15,6 +15,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Added — wp-compliance: Rule 41, target the current WordPress release (7.2)
+
+- `skills/wp-compliance`: new Rule 41. Code targets the current WordPress release (7.2 as of 2026-12-08) and a test result counts only when the stack it ran on is on that release: read the core version and write it beside the result, check deprecations against the release itself, keep the `Requires at least` floor (Rule 39), and raise `Tested up to` only after the run passed. Added to the pre-code checklist, the subagent compliance block and the quick release checklist; banner and README now say 41 rules.
+
 ### Changed — prime: a light on every verdict, and a paste block for the session
 
 - `skills/prime`: prime's verdict on a waiting session's recommendation now leads with a light — 🟢 agree, 🟡 agree with conditions, 🔴 disagree. Under every 🟡 and 🔴 prime adds one paste-ready block: the operator's answer to that session, with the chosen option, each condition or the reason, and the next step. It never carries a YES for a push or deploy. A 🟢 needs no block.

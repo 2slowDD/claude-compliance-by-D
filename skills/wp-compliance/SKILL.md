@@ -4,7 +4,7 @@ description: WordPress plugin security compliance. Invoke before writing, editin
 type: rigid
 ---
 
-> **[WP Code Compliance applied — 40 rules active]**
+> **[WP Code Compliance applied — 41 rules active]**
 
 This skill is rigid. Follow every rule exactly. Do not skip or relax any item.
 
@@ -47,6 +47,7 @@ Run through this checklist before writing any code:
 - One prefix of five or more characters on every global name: namespace, functions, classes, constants, options, transients, hooks, AJAX actions, REST namespace, handles, JS objects, page slugs (Rule 37)
 - `is_plugin_active()`/`get_plugins()`/`get_plugin_data()` and other `wp-admin/includes/` functions: require the include first when the code can run outside wp-admin (Rule 38)
 - Every screen fits every viewport width without a horizontal scrollbar or clipped content; wide tables become labelled rows on narrow cards (Rule 40)
+- Target the current WordPress release (7.2): read the core version of the stack you test on and state it with the result; a run on an older core is reported as "tested on <version>", not as compatible (Rule 41)
 - Release files have consistent line endings (no Plugin Check `Internal.LineEndings.Mixed`)
 
 Safe order: validate input → sanitize when needed → check capability → verify nonce → perform action safely → escape output late
@@ -76,6 +77,7 @@ Run through this before writing any code. Every item must be addressed:
 - [ ] Every global name uses the plugin's one prefix of five or more characters (Rule 37)
 - [ ] Admin-only functions outside wp-admin are preceded by loading their `wp-admin/includes/` file (Rule 38)
 - [ ] Layouts reflow instead of scrolling sideways: no fixed table `min-width`, no `nowrap` + fixed-width buttons, component breakpoints via container queries (Rule 40)
+- [ ] The code targets the current WordPress release (7.2), and the stack it will be tested on runs that release — version read, not assumed (Rule 41)
 - [ ] Release files have consistent line endings (no Plugin Check `Internal.LineEndings.Mixed`)
 
 ---
@@ -578,6 +580,16 @@ Every screen the plugin renders, in every state it can be in (empty, typical, lo
   - percentage nudges such as `position: relative; left: 10%` used for alignment: they ignore neighbours; use margins or flex/grid alignment.
 - **Wide tables:** fit by wrapping first. Below a card-width threshold, switch each row to a compact labelled card: `data-label` on every cell, shown by `::before` above the value, the row itself a `repeat(auto-fill, minmax(…))` grid so values sit side by side (one value per full-width line wastes the card on tablets), the primary cell (URL, name) spanning the full width, and wide values spanning two tracks. A test can assert every cell carries a label. *(flagged 2026-09-29 after a responsive audit of a plugin's admin screens)*
 
+**41. Target the current WordPress release — 7.2 as of 2026-12-08 — and test on it before a result counts.**
+New and changed code must work on the current WordPress major release. A green run on an older core proves nothing about the release your users have already updated to: a test stack left on the version it was built with keeps passing while production moves on.
+- **Read the version, do not assume it.** Before a gate, a release check or a compatibility claim, read the core version of every stack you test on (`wp core version`, or `$wp_version` in `wp-includes/version.php`) and write it next to the result. A stack that is not on the current release is updated first, or its result is reported as "tested on <version>", never as compatible with the current one.
+- **Check against the release itself.** What a new release deprecates, removes or changes is read from its source or its field guide, not from memory: `https://downloads.wordpress.org/release/wordpress-7.2-new-bundled.zip`. Run with `WP_DEBUG` and `WP_DEBUG_LOG` on; a deprecation notice from the plugin in `debug.log` is a finding.
+- **Keep the old floor.** Targeting the current release does not raise `Requires at least`: Rule 39 still needs the pass on the oldest supported version, so a release is tested on both ends.
+- **Headers follow the test.** Set `Tested up to` to the new major (Rule 34: `7.2`, no patch number) only after the run on that version passed.
+- **Server-side code counts too.** A plugin that runs only on your own site (a service or SaaS plugin) follows the same rule: it is live on whatever core that site runs.
+
+*(flagged 2026-12-08: WordPress 7.2 was released, a site moved to it, and the test stacks behind a release made the same day were found on 6.8.3 and 7.1.4)*
+
 ---
 
 ## Safe Default Order
@@ -619,6 +631,7 @@ Before releasing or committing, confirm you are NOT:
 - [ ] Calling an admin-only function on a front-end, REST, cron or token request without loading its include (Rule 38)
 - [ ] Submitting without a WP_DEBUG pass on a clean install of the oldest supported WordPress through every entry point, with an empty plugin section in debug.log (Rule 39)
 - [ ] Submitting without a responsive audit of every screen and state across the width ladder, with automated overflow, inner-scroll and clipped-button checks plus a look at the screenshots (Rule 40)
+- [ ] Calling a result green without reading the WordPress version of the test stack, or testing only on a core older than the current release — 7.2 (Rule 41)
 
 ---
 

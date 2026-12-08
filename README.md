@@ -56,7 +56,7 @@ A rigid Claude Code skill based on official WordPress security guidance and Plug
 - Plugin Check / PHPCS compliance expectations
 
 Each time the skill is applied, Claude outputs a visible confirmation line:
-> `[WP Code Compliance applied — 40 rules active]`
+> `[WP Code Compliance applied — 41 rules active]`
 
 The skill is designed to grow: when you find a new issue, ask Claude to append it and it will slot into the right category automatically.
 
