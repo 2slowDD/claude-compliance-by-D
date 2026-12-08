@@ -15,6 +15,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — prime: a light on every verdict, and a paste block for the session
+
+- `skills/prime`: prime's verdict on a waiting session's recommendation now leads with a light — 🟢 agree, 🟡 agree with conditions, 🔴 disagree. Under every 🟡 and 🔴 prime adds one paste-ready block: the operator's answer to that session, with the chosen option, each condition or the reason, and the next step. It never carries a YES for a push or deploy. A 🟢 needs no block.
+
 ### Changed — prime: no five-minute watch check
 
 - `skills/prime`: prime no longer schedules a recurring `ListAgents` check. Each run showed in prime's chat as a visible message and a "quiet" reply every five minutes. The signal hook still wakes prime the moment a session opens a question, permission or MCP input dialog; a question left as plain text reaches prime with that session's next message or on prime's next event.

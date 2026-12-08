@@ -192,13 +192,14 @@ A session can stop for the operator in two ways. It sends you `WAITING <decision
 - **Put it before the operator** at once, in the four-part form below. No hello from that session yet (it reads no message while it waits) → take its project and goal from the board or from the text the script printed, and say where you took them from.
   - **One number per decision.** Each question, decision or input the operator must give gets its own bold numbered heading — `**1. <tab> — <the decision in a few words>**`, `**2. …**` — even when one dialog asks several, and numbering runs on across sessions in the same message. Nothing for two decisions shares one block.
   - Under each heading, after the four parts: `<session> recommends: <its pick and its reason, in its words>` — ⚠️ INHERITED from that session.
-  - Then your verdict, in bold, exactly one of:
-    - **I agree with the recommendation.** — nothing more; you do not say why you agree.
-    - **I agree with the recommendation with conditions:** — then the conditions as a numbered list, one line each.
-    - **I disagree with the recommendation.** — then why, in plain words, with the check behind it, and the option you would pick.
+  - Then your verdict, in bold, led by its light, exactly one of:
+    - 🟢 **I agree with the recommendation.** — nothing more; you do not say why you agree, and no paste block.
+    - 🟡 **I agree with the recommendation with conditions:** — then the conditions as a numbered list, one line each, then the paste block.
+    - 🔴 **I disagree with the recommendation.** — then why, in plain words, with the check behind it, and the option you would pick, then the paste block.
     - **Not checked** — what is missing to check it. Never agree on the session's word alone.
+  - **The paste block** (operator 2026-12-08), under every 🟡 and 🔴: one fenced code block the operator pastes into the originating session's tab as their answer. It stands alone for that session: the decision it answers, the option chosen (yours, unless the operator says otherwise), each condition or the reason for the change, with its file and line or command, and the next step. Written as the operator's instruction to that session, never as prime's; it carries no YES for a push, deploy or other YES-gated action. A 🟢 needs none: the operator answers in that tab in their own words.
   - **Grade the heavy ones.** A decision is heavy when it has two or more defensible options AND a wrong pick costs rework, changes shipped or customer-visible behaviour, moves a failure metric, or is hard to undo (the decision rubric's own trigger). Before your verdict on a heavy one, grade its options with the graded decision rubric (CLAUDE.md): the five criteria in their order, each on numbers you checked. When the session already graded them, check its grades instead of redoing them, and re-grade only a criterion where its basis is unchecked or you disagree. A simple one (one obvious option, trivially undone, a naming or formatting choice) gets the bold verdict alone.
-  - What the message shows: a plain **I agree with the recommendation.** stays bare, graded or not. **…with conditions:** and **I disagree…** on a heavy decision carry your grades compactly under the verdict — one line per criterion (🟢 / 🟡 / 🔴 and its basis), the deciding criterion named.
+  - What the message shows: a plain 🟢 **I agree with the recommendation.** stays bare, graded or not. 🟡 **…with conditions:** and 🔴 **I disagree…** on a heavy decision carry your grades compactly under the verdict, above the paste block — one line per criterion (🟢 / 🟡 / 🔴 and its basis), the deciding criterion named.
   - The session gave no recommendation → give your own, graded, under that heading. The check behind every verdict, and your grades, go on the board (Waiting on you).
   - **A permission prompt gets facts, not a verdict** — no "agree", no recommendation: which tab, what the command or tool call would do, and whether it fits the task in that session's hello. For a push, a deploy or another YES-gated action add what you can see in one or two reads — the branch, whether the repository is public — and nothing that reads as "approve". That answer stays the operator's.
 - The operator answers in that session's tab; you never answer for them. Keep the item under "Waiting on you" until the session leaves `waiting` or sends its next message.
@@ -257,7 +258,7 @@ It holds pointers (file paths, row ids, review files), never pasted text, and ne
 - Checking a session's claim yourself before asking that session for the check — except a waiting session's recommendation, which you check yourself because it cannot answer.
 - "Nothing needs you" without a `ListAgents` in the same turn that shows no session `waiting`.
 - A session listed `waiting` that is not under "Waiting on you", or a waiting session's question put to the operator without your verdict on its recommendation.
-- Two decisions in one block, a decision without its bold number, or a verdict not in one of the four bold forms; reasons written after a plain agree.
+- Two decisions in one block, a decision without its bold number, or a verdict not in one of the four bold forms or without its light; reasons written after a plain agree; a 🟡 or 🔴 without its paste block.
 - A verdict on a heavy decision without grading it first, or a rubric spent on a simple one.
 - An "agree", or anything that reads as "approve", on a permission prompt.
 - No signal watcher running while you are prime, or a recurring watch check scheduled.
