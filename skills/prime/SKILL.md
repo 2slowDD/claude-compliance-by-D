@@ -26,7 +26,7 @@ The other sessions follow the CLAUDE.md rule **"Prime Orchestrator"** (source: `
    > prime is live — the operator started this session as the main orchestrator. Rule: `~/.claude/CLAUDE.md`, "Prime Orchestrator" — re-read it now. Reply in ONE message: project · lane · project root · worktree · current task and its goal · heavy runs running or planned (🔇 solo / 🔀 shared, end time or duration) · waiting on the operator? (for what).
 
 4. Print the roster to the operator (see The board), then write the board. A heavy run that was already running goes on the board as a window, marked "started before prime". A session listed `waiting` is handled now (A session waiting on the operator).
-5. Start the signal watcher, and `CronList` — no watch check scheduled → schedule it (A session waiting on the operator, "The signal and the watch check"). Never a second one of either.
+5. Start the signal watcher (A session waiting on the operator, "The signal"). Never a second one. Schedule no recurring check.
 
 A session that says hello later gets no reply unless you hold something for it: a held message, a window in force, a collision with another session.
 
@@ -75,7 +75,7 @@ How to place a request:
 - **The owner is not live:** keep the message on the board under "Held for `<project>`" and deliver it when that project's session says hello.
 - Send a pointer, not a copy: a file path and line beats pasted text. You do not hold the artifact → ask the session that has it to send the path to the other one.
 - No acknowledgements. End a message that needs no answer with "no reply needed".
-- To learn when a session finishes, use `notify_when_idle`. Apart from the watch check (A session waiting on the operator), never poll `ListAgents` in a loop, and never send "are you done?".
+- To learn when a session finishes, use `notify_when_idle`. Never poll `ListAgents` in a loop or on a schedule, and never send "are you done?".
 - Peer traffic stays out of the operator's chat. The operator sees the board, the decisions and the one-line notices this skill names, nothing else.
 
 **Passing on an operator decision.** Only two kinds, quoted with the time it was given — `OPERATOR <time>: <their words>`: a go for a window, and a decision on a spec under review. Everything else the operator decides — every YES above all — is typed in that session's own tab; send the operator there.
@@ -186,7 +186,7 @@ Toward the author you add nothing to a finding and take nothing away: the block 
 
 A session can stop for the operator in two ways. It sends you `WAITING <decision>` and ends its turn. Or it opens a question dialog or a permission prompt: `ListAgents` then shows it `waiting`, and it can send you nothing and reads no message until the operator answers. The second kind reaches you only if you look, so:
 
-- **Look** with `ListAgents` on every event you handle (a peer message, a subagent's return, an operator message, a signal, the watch check) and in the same turn before you tell the operator that nothing needs them. "Nothing needs you" is true only when that listing shows no session `waiting` and no `WAITING` line is open.
+- **Look** with `ListAgents` on every event you handle (a peer message, a subagent's return, an operator message, a signal) and in the same turn before you tell the operator that nothing needs them. "Nothing needs you" is true only when that listing shows no session `waiting` and no `WAITING` line is open.
 - **Read the question** with `node ~/.claude/skills/prime/scripts/pending-question.mjs "<session name>"`. It prints the open dialog or permission request, its options, and the text the session wrote before it, which usually holds its recommendation. For a `WAITING` line, the same script prints the session's last text. A name it cannot find (an automatic name) → it lists the transcripts written in the last 30 minutes; pass the right one's path instead.
 - **Check its recommendation.** Re-derive it from the evidence the session cites: read the file and line, re-run a read-only command. A waiting session cannot answer you, so do the check yourself instead of asking it. When the evidence is not enough, explore a little within the minor limits (Exploring on your own). Anything larger than about 3 commands goes to one subagent on the second tier at `high`.
 - **Put it before the operator** at once, in the four-part form below. No hello from that session yet (it reads no message while it waits) → take its project and goal from the board or from the text the script printed, and say where you took them from.
@@ -203,9 +203,9 @@ A session can stop for the operator in two ways. It sends you `WAITING <decision
   - **A permission prompt gets facts, not a verdict** — no "agree", no recommendation: which tab, what the command or tool call would do, and whether it fits the task in that session's hello. For a push, a deploy or another YES-gated action add what you can see in one or two reads — the branch, whether the repository is public — and nothing that reads as "approve". That answer stays the operator's.
 - The operator answers in that session's tab; you never answer for them. Keep the item under "Waiting on you" until the session leaves `waiting` or sends its next message.
 
-**The signal and the watch check.** A hook in every session (`~/.claude/hooks/prime-waiting-signal.mjs`) writes a signal file the moment that session opens a question dialog, a permission dialog or an MCP input dialog. Wait for those with `node ~/.claude/skills/prime/scripts/wait-for-signal.mjs`, started with Bash `run_in_background`: it costs nothing while it waits and ends when a signal lands, which wakes you. It prints one line per signal — `SIGNAL <time> · <session> · <kind> · transcript <path>` — and skips your own session. Handle each (pass `pending-question.mjs` the transcript path), then start it again at once: a signal that lands meanwhile is kept and printed by the next run. `WATCH EXPIRED — run it again` (after 6 hours with none) → start it again. Only one runs at a time; after a restart or compaction start one.
+**The signal.** A hook in every session (`~/.claude/hooks/prime-waiting-signal.mjs`) writes a signal file the moment that session opens a question dialog, a permission dialog or an MCP input dialog. Wait for those with `node ~/.claude/skills/prime/scripts/wait-for-signal.mjs`, started with Bash `run_in_background`: it costs nothing while it waits and ends when a signal lands, which wakes you. It prints one line per signal — `SIGNAL <time> · <session> · <kind> · transcript <path>` — and skips your own session. Handle each (pass `pending-question.mjs` the transcript path), then start it again at once: a signal that lands meanwhile is kept and printed by the next run. `WATCH EXPIRED — run it again` (after 6 hours with none) → start it again. Only one runs at a time; after a restart or compaction start one.
 
-The watch check is the backstop for what the hook does not see (a session started without it, a question left as plain text). At start, schedule it with `CronCreate`: cron `*/5 * * * *`, recurring, prompt `prime watch — ListAgents. For each session waiting on the operator, run pending-question.mjs: a question not yet under "Waiting on you" (same tab and same "opened" time) → handle it as A session waiting on the operator. An item under "Waiting on you" whose session no longer waits → remove it and rewrite the board. Nothing new → reply with the one word: quiet`. It fires only while this tab is idle, lives as long as this session, and expires after 30 days. Resumed, compacted or restarted, or no watch reply for more than 15 minutes while you were idle → `CronList`, and create it again if it is gone. It is the one scheduled check you run; otherwise you never poll.
+No scheduled watch check (operator 2026-12-08): a recurring `CronCreate` check lands in prime's chat as a visible message every few minutes, which reads as spam. What the hook does not see — a session started without it, a question left as plain text — reaches you at that session's next message (sessions send `WAITING` before they stop) or on the next event you handle, since you look with `ListAgents` on every one. Never schedule a recurring check; never poll.
 
 **The operator asks what needs them** ("anything for me?") → `ListAgents` first, then answer with "Waiting on you" as it now stands, numbered, each item with your verdict.
 
@@ -260,7 +260,7 @@ It holds pointers (file paths, row ids, review files), never pasted text, and ne
 - Two decisions in one block, a decision without its bold number, or a verdict not in one of the four bold forms; reasons written after a plain agree.
 - A verdict on a heavy decision without grading it first, or a rubric spent on a simple one.
 - An "agree", or anything that reads as "approve", on a permission prompt.
-- No signal watcher running, or no watch check scheduled, while you are prime.
+- No signal watcher running while you are prime, or a recurring watch check scheduled.
 - A board over 12 KB, or one that carries finished work.
 - An exploration that passed one of the four minor limits, and you kept going.
 - A finding from your reviewer or your exploration that sits on the board with no ledger row and no session asked to file it.

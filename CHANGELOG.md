@@ -15,6 +15,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — prime: no five-minute watch check
+
+- `skills/prime`: prime no longer schedules a recurring `ListAgents` check. Each run showed in prime's chat as a visible message and a "quiet" reply every five minutes. The signal hook still wakes prime the moment a session opens a question, permission or MCP input dialog; a question left as plain text reaches prime with that session's next message or on prime's next event.
+
 ### Changed — prime: one bold number per decision, and a fixed verdict form
 
 - `skills/prime`: when sessions need the operator, each question, decision or input gets its own bold numbered heading. Prime's verdict on a session's recommendation is one of four bold forms — **I agree with the recommendation.** (no reasons), **I agree with the recommendation with conditions:** (numbered conditions), **I disagree with the recommendation.** (why, and its own pick), or **Not checked**. The check behind the verdict goes on the board. On a heavy decision (two or more defensible options, and a wrong pick is costly or hard to undo) prime grades the options with the graded decision rubric before its verdict — checking the session's own grades where it gave them — and shows the grades under a conditional agree or a disagree; a simple decision gets the verdict alone.
