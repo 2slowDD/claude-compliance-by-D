@@ -17,14 +17,14 @@ Honest limit: a genuinely new model must be ranked via a source (the `claude-api
 
 A CLAUDE.md rule can set a **subagent's** model per dispatch (the Agent tool's `model` parameter) and, where the dispatch tool offers one, its reasoning effort (the Agent tool's `effort` parameter), but it **cannot** change the **main session's** model or reasoning effort — only the operator can, via `/model` and `/effort`. So:
 
-- **Subagents auto-size** — the agent picks the tier's model at dispatch time. Effort: when a rule, a skill or the operator names a level, set the dispatch's `effort` parameter to it; otherwise leave it unset and steer depth with the prompt cue. A dispatch tool without an effort parameter has only the cue.
+- **Subagents auto-size** — the agent picks the tier's model at dispatch time. Effort: set depth with the dispatch's `effort` parameter, not with prose — the level under "Route by task type", or the level a rule, a skill or the operator names. A dispatch tool without an effort parameter has only the prompt cue.
 - **The main session is nudged** — when the current task's tier exceeds the model the operator is running, the agent prints a one-line nudge to `/model` / `/effort` up; when a premium main model is being spent on grunt work, it notes the option to delegate down.
 
 ## Route by task type
 
-- **worker** — mechanical / clear-spec: coding from an agreed plan, boilerplate, tests, formatting, migrations, data munging, simple edits. Dispatch cue: *"Execute efficiently."*
-- **reasoner** — judgment: complex debugging, algorithm design, architecture within an agreed design, non-trivial implementation, plan / impl reviews. Cue: *"Think thoroughly; return a concise conclusion I can act on."*
-- **frontier** — one-way doors (data model, API contracts, core abstractions), planning (architecture / PRD / spec), fleet-governing artifacts (eval suites, grading rubrics, subagent system prompts), highest-stakes reviews.
+- **worker** — mechanical / clear-spec: coding from an agreed plan, boilerplate, tests, formatting, migrations, data munging, simple edits. Effort: the default.
+- **reasoner** — judgment: complex debugging, algorithm design, architecture within an agreed design, non-trivial implementation, plan / impl reviews. Effort: `high`; ask for *"a concise conclusion I can act on."*
+- **frontier** — one-way doors (data model, API contracts, core abstractions), planning (architecture / PRD / spec), fleet-governing artifacts (eval suites, grading rubrics, subagent system prompts), highest-stakes reviews. Effort: `high` (`xhigh` only where a gain was measured).
 
 ## Principles
 
@@ -61,7 +61,7 @@ Route every unit of work to the **cheapest Claude model that does it well**, esc
 
 **Name resolution (before routing, every session):** trust the models actually available *now* over the names above — the Agent tool's `model` options and the `claude-api` skill are ground truth. Rank available Claude models by capability: top → frontier, strong generalist → reasoner, fast/cheap-but-not-smallest-class → worker. If a name above is stale (renamed or a new model appeared), **use the live name AND update this table** so it self-heals.
 
-**Dispatch cues:** worker → *"Execute efficiently."*  reasoner → *"Think thoroughly; return a concise conclusion I can act on."*  frontier → full-depth reasoning.
+**Dispatch depth:** set it with the Agent tool's `effort` field, not prose — reasoner → `high`; frontier → `high` (`xhigh` only where a gain was measured); worker → default. Ask a reasoner for *"a concise conclusion I can act on."*
 
 **Principles:**
 - Defaults, not limits — if a cheaper tier misses the bar, **rerun one tier up without asking**; judge output, not price.
