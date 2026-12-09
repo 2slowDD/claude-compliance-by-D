@@ -43,10 +43,10 @@ function main() {
 
     if (!fs.existsSync(dst)) { drift.push({ name, state: 'NOT INSTALLED' }); continue; }
 
-    checked++;
     let a, b;
     try { a = norm(fs.readFileSync(src, 'utf8')); b = norm(fs.readFileSync(dst, 'utf8')); }
-    catch { continue; }
+    catch { drift.push({ name, state: 'could not be read — NOT compared' }); continue; }
+    checked++;
 
     if (a === b) continue;
 
@@ -67,9 +67,10 @@ function main() {
       if (!/\.(mjs|js|cjs)$/.test(file)) continue;
       const src = path.join(REPO_HOOKS, file), dst = path.join(LIVE_HOOKS, file);
       if (!fs.existsSync(dst)) { drift.push({ name: `hooks/${file}`, state: 'NOT INSTALLED' }); continue; }
-      checked++;
       let a, b;
-      try { a = norm(fs.readFileSync(src, 'utf8')); b = norm(fs.readFileSync(dst, 'utf8')); } catch { continue; }
+      try { a = norm(fs.readFileSync(src, 'utf8')); b = norm(fs.readFileSync(dst, 'utf8')); }
+      catch { drift.push({ name: `hooks/${file}`, state: 'could not be read — NOT compared' }); continue; }
+      checked++;
       if (a !== b) drift.push({ name: `hooks/${file}`, state: 'content differs (repo vs installed)' });
     }
   }

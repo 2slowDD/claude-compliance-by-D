@@ -47,12 +47,26 @@ process.stdin.on('end', () => {
     const ti = input.tool_input || {};
     const prompt = String(ti.prompt || ti.script || '');
     if (!prompt) return;
-    const missing = loadRows().filter((r) => applies(r, prompt) && !prompt.toLowerCase().includes(r.present.toLowerCase()));
+    const say = (text) => process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: text } }));
+    // An unreadable file, a renamed heading or a table with no rows used to look the same as "nothing missing".
+    let rows = [];
+    try { rows = loadRows(); } catch { /* reported just below */ }
+    if (!rows.length) {
+      say('Dispatch Checklist (hook): the "Dispatch Checklist" table in ~/.claude/CLAUDE.md could not be read or has no rows, so this dispatch was not checked against it.');
+      return;
+    }
+    const missing = rows.filter((r) => applies(r, prompt) && !prompt.toLowerCase().includes(r.present.toLowerCase()));
     if (!missing.length) return;
-    const msg = 'Dispatch Checklist (hook): this dispatch prompt is missing ' + missing.length +
-      ' line(s) the rules require subagents to carry (CLAUDE.md "Dispatch Checklist"). Paste the ones that apply; skip any that truly do not:\n' +
+    // PreToolUse additionalContext reaches the model with the tool result: after this dispatch has
+    // started (a foreground one: after it has finished). The text says so and names what is still possible.
+    const msg = 'Dispatch Checklist (hook): this dispatch went out without ' + missing.length +
+      ' line(s) of the CLAUDE.md "Dispatch Checklist" whose trigger words appear in its prompt. ' +
+      'This note arrives with the dispatch\'s result, so the prompt can no longer be changed: ' +
+      'a running agent can be sent the lines that apply (SendMessage), a finished agent\'s report can be read against them, ' +
+      'and a second dispatch only to add them repeats the work. ' +
+      'Lines not found (skip any whose trigger matched by accident):\n' +
       missing.map((r) => `- [${r.id}] ${r.text}`).join('\n');
-    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: msg } }));
+    say(msg);
   } catch {
     // never block, never fail loudly
   }

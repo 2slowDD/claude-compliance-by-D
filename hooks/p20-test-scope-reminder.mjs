@@ -20,12 +20,16 @@ process.stdin.on('end', () => {
     // Commands that only mention a runner name (searching, reading, git) are not runs.
     if (/^\s*(grep|rg|git|cat|ls|find|echo|printf|sed|awk|head|tail|wc|type|which|code)\b/i.test(cmd)) return;
 
+    // PreToolUse additionalContext reaches the model with the command's result: after this test
+    // command has run. The text says so, so it is not read as "print the line, then run it again".
     const msg =
-      'P20 reminder (hook): this looks like a test run. Before running it, print the P20 line — ' +
-      '[P20 — class <A|B|C|D> · fast: <related N of M | full | —> · slow: <derived N of M | full | —> · selector: <command>] — ' +
-      'and size the run by what the change can reach (CLAUDE.md P20; a code change that selects 0 tests is not a pass). ' +
-      'Already printed for this task, or a TDD inner-loop re-run? Carry on. ' +
-      'Expected > ~10 min? Classify it 🔇 solo / 🔀 shared first (P22).';
+      'P20 note (hook): this command looks like a test run and has already run — the note arrives with its result. ' +
+      'P20 (CLAUDE.md) asks for one line before a task\'s first test run: ' +
+      '[P20 — class <A|B|C|D> · fast: <related N of M | full | —> · slow: <derived N of M | full | —> · selector: <command>], ' +
+      'the run sized by what the change can reach (0 tests selected for a code change is not a pass). ' +
+      'Printed already, or a TDD inner-loop re-run: nothing to do. ' +
+      'Otherwise it belongs before the next run; a re-run only to print it repeats the run. ' +
+      'Runs over ~10 min are classified 🔇 solo / 🔀 shared first (P22).';
 
     process.stdout.write(JSON.stringify({
       hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: msg },
