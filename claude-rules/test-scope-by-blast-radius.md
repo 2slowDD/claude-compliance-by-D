@@ -182,7 +182,9 @@ CLAUDE.md or were handed it in their prompt. A `PreToolUse` hook reaches every a
 
 When a command looks like a test run — a Jest binary (`npx jest`, `node … node_modules/jest/bin/jest.js`), `npm` /
 `pnpm` / `yarn` `test` scripts, `node --test`, `phpunit`, `pytest`, `vitest`, `mocha`, `playwright test`,
-`go test`, `cargo test` — it injects a one-paragraph reminder to print the P20 line first. It **never blocks**: any
-error exits silently. It stays quiet for the selector itself (`--listTests`) and for commands that only mention a
+`go test`, `cargo test` — it adds a one-paragraph note to the agent's context. Claude Code delivers that note together
+with the command's result, so the agent reads it after the run: the note says the command has already run, what the
+P20 line is, that it belongs before the next run, and that running again only to print it repeats the run. It
+**never blocks**: any error exits silently. It stays quiet for the selector itself (`--listTests`) and for commands that only mention a
 runner (`grep`, `cat`, `git`, `ls`, …). The third matcher entry covers a context-saving plugin's shell tool; drop it if
 you do not use that plugin. A command that names a runner only in a comment still triggers the reminder.

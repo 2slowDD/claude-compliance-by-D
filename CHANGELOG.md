@@ -15,6 +15,13 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Fixed — hooks: two reminders say when they are read, and two silent failures are reported
+
+- `hooks/p20-test-scope-reminder.mjs` and `hooks/dispatch-checklist-reminder.mjs`: both notes were worded as if the agent read them before the tool call ("Before running it, print the P20 line", "Paste the ones that apply"). Claude Code delivers a non-blocking `PreToolUse` hook's text together with the tool's result, so by then the test command has run and the subagent has started. The notes now say that, and say what is still possible: print the P20 line before the next run, send a running agent the missing lines or read a finished agent's report against them, and do not repeat the run or the dispatch only to comply.
+- `hooks/dispatch-checklist-reminder.mjs`: when the Dispatch Checklist table cannot be read (file missing, heading renamed, no row parses) the hook now says the dispatch was not checked. Before, that case was silent, the same as a prompt with nothing missing.
+- `hooks/check-skill-drift.mjs`: a skill or hook file that exists but cannot be read is now listed as "could not be read — NOT compared" and no longer counted as compared. Before, it was skipped silently and still counted.
+- `README.md`, `claude-rules/dispatch-checklist.md`, `claude-rules/test-scope-by-blast-radius.md`: the hook descriptions updated to match.
+
 ### Changed — elastic-model-routing: set dispatch depth with `effort`, not a prose cue
 
 - `claude-rules/elastic-model-routing.md`: each tier now names its dispatch effort — reasoner `high`, frontier `high` (`xhigh` only where a gain was measured), worker the default — in place of the "Execute efficiently" / "Think thoroughly" prompt cues. On current models, effort sets thinking depth more reliably than prose; the prompt cue remains only for a dispatch tool with no effort parameter. README section 14 updated to match.

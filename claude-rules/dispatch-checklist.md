@@ -42,10 +42,14 @@ Copy [`hooks/dispatch-checklist-reminder.mjs`](../hooks/dispatch-checklist-remin
 }
 ```
 
-It reads the table from `~/.claude/CLAUDE.md` on every dispatch — no copy of the lines lives in the hook — and injects one reminder listing only the missing lines. A prompt that already carries them gets nothing. Any error exits silently.
+It reads the table from `~/.claude/CLAUDE.md` on every dispatch — no copy of the lines lives in the hook — and adds one note listing only the missing lines. A prompt that already carries them gets nothing.
+
+The note is not read before the dispatch. Claude Code delivers a non-blocking `PreToolUse` hook's text together with the tool's result, so the controller reads it once the subagent has started (a foreground one: once it has finished). The note says so, and names what is still possible: send a running agent the lines that apply, read a finished agent's report against them, and do not dispatch the same task again only to add them.
+
+If the table cannot be read (the file is missing, the heading was renamed, or no row parses), the hook says that the dispatch was not checked. Any other error exits silently.
 
 ## Notes
 
-- Pick specific triggers. Single common words over-match badly under prefix matching ("spec" hits "specific", "plan" hits "planning", "flag" hits "flag it to the operator") — that is why matching is whole-word and the rows use phrases such as `feature flag*` and `implementation plan*`. Some noise remains; The reminder says "skip any that truly do not apply"; the cost is a line of noise, the benefit is that the lines that matter stop going missing.
+- Pick specific triggers. Single common words over-match badly under prefix matching ("spec" hits "specific", "plan" hits "planning", "flag" hits "flag it to the operator") — that is why matching is whole-word and the rows use phrases such as `feature flag*` and `implementation plan*`. Some noise remains; The note says "skip any whose trigger matched by accident"; the cost is a line of noise, the benefit is that the lines that matter stop going missing.
 - Handovers are different: a fresh main session loads CLAUDE.md itself, so it does not need the table pasted — it needs the rules carried (see the `d-handover` skill).
 - Pairs with [test-scope-by-blast-radius](test-scope-by-blast-radius.md) (whose own hook reminds before a test command) and [cross-project-findings](cross-project-findings.md).
