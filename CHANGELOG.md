@@ -15,6 +15,18 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — elastic-model-routing: set dispatch depth with `effort`, not a prose cue
+
+- `claude-rules/elastic-model-routing.md`: each tier now names its dispatch effort — reasoner `high`, frontier `high` (`xhigh` only where a gain was measured), worker the default — in place of the "Execute efficiently" / "Think thoroughly" prompt cues. On current models, effort sets thinking depth more reliably than prose; the prompt cue remains only for a dispatch tool with no effort parameter. README section 14 updated to match.
+
+### Changed — d-handover: shorter trigger description
+
+- `skills/d-handover`: the frontmatter description names the intent (handing work to a fresh agent or session, or a near-full context window) instead of listing eleven trigger phrases. Skill descriptions are sent with every request, and one intent covers what the phrase list did.
+
+### Fixed — README: wp-compliance rule count
+
+- `README.md`: the skills table now says 41 rules, matching the skill's banner and the Rule 41 entry below.
+
 ### Added — wp-compliance: Rule 41, target the current WordPress release (7.2)
 
 - `skills/wp-compliance`: new Rule 41. Code targets the current WordPress release (7.2 as of 2026-12-08) and a test result counts only when the stack it ran on is on that release: read the core version and write it beside the result, check deprecations against the release itself, keep the `Requires at least` floor (Rule 39), and raise `Tested up to` only after the run passed. Added to the pre-code checklist, the subagent compliance block and the quick release checklist; banner and README now say 41 rules.

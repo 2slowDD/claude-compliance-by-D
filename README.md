@@ -6,7 +6,7 @@ Thirty-four tools are included:
 
 | Item | Type | Purpose |
 |------|------|---------|
-| `skills/wp-compliance` | Claude Code skill | Enforces 40 WordPress security rules + Plugin Check review workflow + PHPCS suppression playbook before any WP coding task |
+| `skills/wp-compliance` | Claude Code skill | Enforces 41 WordPress security rules + Plugin Check review workflow + PHPCS suppression playbook before any WP coding task |
 | `skills/d-review` | Claude Code skill | Staff-engineer review of a spec or design doc — flags gaps, inconsistencies, ambiguity, errors, risks, testability issues, and missing acceptance criteria, ending with a go/no-go verdict |
 | `skills/d-security` | Claude Code skill | Generic web-app security checklist — auth, API, DB, infra, code hygiene, plus OWASP Top 10 coverage for XSS, SSRF, IDOR, deserialization, and file upload |
 | `skills/d-focus-tasks` | Codex / Claude Code skill | Keeps a lightweight project task ledger current across commits, handovers, plans, specs, and followups |
@@ -403,7 +403,7 @@ A CLAUDE.md instruction that applies to **every project**. It routes each unit o
 
 **Robust to model renames:** tiers are defined as **roles**, not fixed names. The current name is resolved **live each session** by ranking the Claude models actually available (via the Agent tool's `model` options and the `claude-api` skill) — so if a model is renamed (e.g. `fable`→`mythos`) or a new one appears, routing stays correct with zero edits, and the printed name table self-heals when drift is noticed.
 
-**How the switch happens:** a rule can set a subagent's model per dispatch (the Agent tool's `model` parameter) and, where the dispatch tool offers one, its reasoning effort (the `effort` parameter), but cannot change the main session's model or reasoning effort — only `/model` and `/effort` can. So subagents auto-size at dispatch time (effort set on the dispatch when a rule, a skill or the operator names a level; otherwise steered by a prompt cue), and the main session gets a one-line nudge when the current task's tier exceeds the model in use. Every model / effort switch emits a one-line message.
+**How the switch happens:** a rule can set a subagent's model per dispatch (the Agent tool's `model` parameter) and, where the dispatch tool offers one, its reasoning effort (the `effort` parameter), but cannot change the main session's model or reasoning effort — only `/model` and `/effort` can. So subagents auto-size at dispatch time (effort set on the dispatch per tier — `high` for reasoner and frontier, the default for worker — or to the level a rule, a skill or the operator names; a prompt cue only where the dispatch tool has no effort parameter), and the main session gets a one-line nudge when the current task's tier exceeds the model in use. Every model / effort switch emits a one-line message.
 
 See [`claude-rules/elastic-model-routing.md`](claude-rules/elastic-model-routing.md) for the full rule text and install instructions.
 
