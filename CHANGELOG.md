@@ -15,6 +15,12 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — prime: a paste-ready answer invites disagreement, and prime and the session work it out
+
+- `skills/prime`: every paste-ready answer prime writes for a session now opens with "The prime suggests the following, lmk if you don't agree on something and tell the prime what you disagree on:", so the session sees it is prime's suggestion, not the operator's own words. New part "Working out a disagreement": the session sends `DISAGREE <decision> — <which part, why, evidence>`, prime checks the evidence and they go round until they agree; undisputed parts go ahead meanwhile. A change inside the operator's chosen option goes ahead with a one-line note to the operator; a change of the option, or of anything the operator owns, goes back to the operator, as does a disagreement still open after three exchanges.
+- `claude-rules/prime-orchestrator.md`: new line "A paste block from prime" — the sessions' half of the same loop.
+- `README.md`: the prime section describes the loop.
+
 ### Fixed — hooks: two reminders say when they are read, and two silent failures are reported
 
 - `hooks/p20-test-scope-reminder.mjs` and `hooks/dispatch-checklist-reminder.mjs`: both notes were worded as if the agent read them before the tool call ("Before running it, print the P20 line", "Paste the ones that apply"). Claude Code delivers a non-blocking `PreToolUse` hook's text together with the tool's result, so by then the test command has run and the subagent has started. The notes now say that, and say what is still possible: print the P20 line before the next run, send a running agent the missing lines or read a finished agent's report against them, and do not repeat the run or the dispatch only to comply.
