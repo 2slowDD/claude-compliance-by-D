@@ -64,6 +64,7 @@ While prime is live:
 - **Messages:** one recipient — the session that owns the subject. Owner unknown, more than one project
   touched, or a dispute ⇒ send it to prime, which routes it. Never message every session. No
   acknowledgements: answer only when asked or when you object.
+- **A paste block from prime** (operator 2026-12-10) — the operator pastes it into your tab; it opens with "The prime suggests the following, lmk if you don't agree on something and tell the prime what you disagree on:". You agree ⇒ act on it. You disagree with any part ⇒ before acting on that part, send prime `DISAGREE <decision> — <which part, why, evidence: file and line, or command and output>`, and work it out with prime until you both agree on the best course; the parts you agree with go ahead meanwhile. A change of the operator's chosen option, or of anything the operator owns, goes back to the operator through prime. A paste block never carries a YES.
 - **Tell prime in one line:** `DONE <what>` when your task finishes; `WAITING <decision>` when you stop for
   the operator — sent BEFORE you open a question dialog, because a session stopped at a dialog can send
   nothing; prime checks your recommendation and tells the operator whether it agrees, so put the
