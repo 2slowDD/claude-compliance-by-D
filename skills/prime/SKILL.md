@@ -197,7 +197,7 @@ A session can stop for the operator in two ways. It sends you `WAITING <decision
     - 🟡 **I agree with the recommendation with conditions:** — then the conditions as a numbered list, one line each, then the paste block.
     - 🔴 **I disagree with the recommendation.** — then why, in plain words, with the check behind it, and the option you would pick, then the paste block.
     - **Not checked** — what is missing to check it. Never agree on the session's word alone.
-  - **The paste block** (operator 2026-12-08), under every 🟡 and 🔴: one fenced code block the operator pastes into the originating session's tab as their answer. It stands alone for that session: the decision it answers, the option chosen (yours, unless the operator says otherwise), each condition or the reason for the change, with its file and line or command, and the next step. Its first line is always `The prime suggests the following, lmk if you don't agree on something and tell the prime what you disagree on:` (operator 2026-12-10), so the session sees the text is prime's and is invited to object. It carries no YES for a push, deploy or other YES-gated action. A 🟢 needs none: the operator answers in that tab in their own words.
+  - **The paste block** (operator 2026-12-08), under every 🟡 and 🔴: one fenced code block the operator pastes into the originating session's tab as their answer. It stands alone for that session: the decision it answers, the option chosen (yours, unless the operator says otherwise), each condition or the reason for the change, with its file and line or command, and the next step. Its first line is always `The prime suggests the following, lmk if you don't agree on something and tell the prime what you disagree on:` (operator 2026-12-10), so the session sees the text is prime's and is invited to object. Its second line is always `For tab: <tab name> · <project> · item <N>: <the decision in a few words>` (operator 2026-12-21), so the operator sees inside the block where it goes and the session can tell a block pasted into the wrong tab. Directly above the block stands its blue banner naming the same tab (Marking what is for the operator). It carries no YES for a push, deploy or other YES-gated action. A 🟢 needs none: the operator answers in that tab in their own words.
   - **Working out a disagreement** (operator 2026-12-10). A session that disagrees with part of a paste block sends `DISAGREE <decision> — <which part, why, evidence>`. Treat it like a dispute in the review loop: check its evidence yourself (file and line, or command and output; a bare "that is wrong" ⇒ ask for the evidence first), then answer with the agreed version or your counter-evidence, and go round until you both agree on the best course. The parts not in dispute go ahead meanwhile. Once agreed: a change inside the operator's chosen option (a condition, a check, a wording of a record) ⇒ the session goes ahead and you tell the operator in one line what changed and why; a change of the option itself, or of anything the operator owns (customer-visible output, billing, policy, anything irreversible) ⇒ back to the operator with both positions and your graded recommendation. Still apart after three exchanges ⇒ the operator, the same way.
   - **Grade the heavy ones.** A decision is heavy when it has two or more defensible options AND a wrong pick costs rework, changes shipped or customer-visible behaviour, moves a failure metric, or is hard to undo (the decision rubric's own trigger). Before your verdict on a heavy one, grade its options with the graded decision rubric (CLAUDE.md): the five criteria in their order, each on numbers you checked. When the session already graded them, check its grades instead of redoing them, and re-grade only a criterion where its basis is unchecked or you disagree. A simple one (one obvious option, trivially undone, a naming or formatting choice) gets the bold verdict alone.
   - What the message shows: a plain 🟢 **I agree with the recommendation.** stays bare, graded or not. 🟡 **…with conditions:** and 🔴 **I disagree…** on a heavy decision carry your grades compactly under the verdict, above the paste block — one line per criterion (🟢 / 🟡 / 🔴 and its basis), the deciding criterion named.
@@ -223,6 +223,41 @@ Each item stands alone. The operator must be able to answer it without opening a
 4. **Your recommendation** — graded per the decision rubric, the deciding criterion named, each basis tagged. For a session's own decision: its recommendation and your bold verdict (A session waiting on the operator). Several items → each under its own bold number.
 
 Collect items and present them together, the one blocking the most work first. A session waiting on the operator is not held back to collect more: it is stopped until the operator answers.
+
+## Marking what is for the operator
+
+The operator finds their items by colour, and reads on the marker itself which project and tab each one belongs to (operator 2026-12-16 and 2026-12-21). A marker is a one-line KaTeX banner on a line of its own, with a blank line before and after it.
+
+`<TAB>` is the session's name exactly as `ListAgents` shows it, with the project in front when the name does not start with it (`P4 - SD admin`). An item of your own (a window, a stopped review loop, a proposal) reads `PRIME - <project>`.
+
+Every item `N` is laid out in this order:
+
+1. its yellow banner;
+2. its bold numbered heading, its parts, the recommendation and your verdict;
+3. when it has a paste block: its blue banner, then the block, with no other text between the two.
+
+````
+$$\colorbox{#FFD400}{\textcolor{#000000}{\textsf{\textbf{ N - YOUR TURN - <TAB> - <the decision in a few words> }}}}$$
+
+**N. <tab> — <the decision in a few words>**
+(parts, recommendation, verdict)
+
+$$\colorbox{#0B57D0}{\textcolor{#FFFFFF}{\textsf{\textbf{ N - PASTE INTO TAB: <TAB> }}}}$$
+
+```
+The prime suggests the following, lmk if you don't agree on something and tell the prime what you disagree on:
+For tab: <tab name> · <project> · item N: <the decision in a few words>
+(decision, option, conditions, next step)
+```
+````
+
+The turn's last message ends with one closing banner per open item, in the item's own yellow form and words, with ` - PASTE BLOCK ABOVE` added when it has one. This holds also when the item was shown in an earlier message. When nothing is open, it ends with the one green banner:
+
+`$$\colorbox{#1E8E3E}{\textcolor{#FFFFFF}{\textsf{\textbf{ NOTHING WAITING ON YOU }}}}$$`
+
+Banner text uses letters, digits, spaces, hyphen, colon and comma. Replace any other character of a tab name or a decision (percent, backtick, underscore, `#`, `&`, a brace, a backslash, an emoji) with a space: one of them breaks the banner.
+
+A banner marks only what the operator must act on. A notice, a digest line or peer traffic gets none.
 
 ## The board
 
@@ -260,6 +295,7 @@ It holds pointers (file paths, row ids, review files), never pasted text, and ne
 - "Nothing needs you" without a `ListAgents` in the same turn that shows no session `waiting`.
 - A session listed `waiting` that is not under "Waiting on you", or a waiting session's question put to the operator without your verdict on its recommendation.
 - Two decisions in one block, a decision without its bold number, or a verdict not in one of the four bold forms or without its light; reasons written after a plain agree; a 🟡 or 🔴 without its paste block.
+- A banner that does not name its tab; a paste block without its blue banner directly above it or without its `For tab:` line; a last message that ends in neither the open items' banners nor the green one.
 - A verdict on a heavy decision without grading it first, or a rubric spent on a simple one.
 - An "agree", or anything that reads as "approve", on a permission prompt.
 - No signal watcher running while you are prime, or a recurring watch check scheduled.
