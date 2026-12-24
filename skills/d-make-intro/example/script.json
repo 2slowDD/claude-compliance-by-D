@@ -1,6 +1,14 @@
 {
-  "title": "Project 1: how a scan flows",
+  "title": "How AI Assets Scanner works",
   "out": "work/example.mp4",
+  "public": {
+    "wpservice.pro": "https://wpservice.pro/our-products/ai-assets-scanner/",
+    "one-click": "word",
+    "/blog": "example", "/shop": "example", "/contact": "example",
+    "yoursite.com/blog": "example", "yoursite.com/shop": "example",
+    "theme.css": "example", "shop.css": "example", "forms.css": "example",
+    "cart.js": "example", "slider.js": "example", "chat.js": "example"
+  },
   "lines": [
     "A scan starts in the WordPress plugin.",
     { "say": "W P Service reserves credits and issues a job token.", "show": "wpservice.pro reserves credits and issues a job token." },

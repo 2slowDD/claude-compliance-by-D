@@ -3,11 +3,12 @@
 
   python intro.py setup            once: private environment, voice model, fonts (about 1.6 GB on disk, takes a minute or two)
   python intro.py voice  DIR       script.json -> narration, word times (cues.js), subtitles
-  python intro.py stills DIR [T..] contact sheet at the key moments and camera moves (or at T seconds) + picture warnings
-  python intro.py render DIR       all frames, final mp4, checks on the finished file
+  python intro.py stills DIR [T..] contact sheet at the key moments and camera moves (or at T seconds) + picture warnings + private names
+  python intro.py render DIR       all frames, final mp4, checks on the finished file; refuses while anything private is in it
       --replace                    allow render to overwrite an existing video
 
 DIR holds script.json and scene.js; working files go to DIR/work.
+Every video is public: "public" in script.json clears each name from code or host with the public page that shows it.
 """
 import base64, hashlib, json, os, pathlib, re, shutil, subprocess, sys, time, urllib.request
 
@@ -145,10 +146,126 @@ def load(d):
     return s
 
 
+# ---------------------------------------------------------------- nothing private in a public video
+MINE, REPOS = HOME / "private-terms.txt", HOME / "private-repos.txt"      # on this computer only, never in a repository
+GENERIC = set("admin api app backend blog client config demo docs example frontend home notes plugin private root sandbox scripts server shop site test tests theme tools user web website".split())
+KNOWN = set("wordpress woocommerce javascript typescript github youtube css/js js/css html/css".split())
+NEVER = {                                     # no entry in "public" clears these
+    "an e-mail address": r"[\w.+-]+@(?!example\.)[\w-]+\.\w+",
+    "a key or token": r"\b(?:sk|pk|rk|ghp|gho|ghs|ghu|xox[a-z]|AKIA|AIza|eyJ)[-_]?[\w-]{10,}|\bgithub_pat_\w+|\b[A-Za-z]{2,8}_(?=\w*\d)[A-Za-z0-9]{12,}|\b[0-9a-fA-F]{20,}\b|\b(?=\w*\d)(?=\w*[a-z])(?=\w*[A-Z])\w{24,}\b|-----BEGIN",
+    "a password or key in an address": r"://[^/\s]+:[^/\s]+@|[?&](?:key|token|sig|signature|secret|pass|password|auth|nonce)=",
+    "a path on this computer": r"\b[A-Za-z]:[\\/]|(?<!\w)~[\\/]|(?<![\w.])/(?:home|Users|root|etc|var|srv|opt|mnt)/|\\\\\w",
+    "an internal address": r"\blocalhost\b|\b[\w-]+\.(?:local|internal|lan|intranet|corp)\b|\b(?!192\.0\.2\.|198\.51\.100\.|203\.0\.113\.)(?:\d{1,3}\.){3}\d{1,3}\b",
+}
+
+
+def private_terms():
+    """private repositories, this computer, its user, and the user's own list; {name: where it comes from}"""
+    import getpass, platform
+    got = None
+    if shutil.which("gh"):
+        try:
+            r = subprocess.run(["gh", "api", "--paginate", "user/repos?visibility=private&per_page=100", "--jq", ".[].name"], capture_output=True, text=True, encoding="utf-8", timeout=40)
+            got = r.stdout.split("\n") if r.returncode == 0 else None
+        except subprocess.TimeoutExpired:
+            pass
+    if got is not None:
+        REPOS.write_text("\n".join(got), encoding="utf-8")
+    elif REPOS.exists():
+        got = REPOS.read_text(encoding="utf-8").split("\n")
+        print("GitHub did not answer; private repositories are from the list saved", time.strftime("%Y-%m-%d", time.localtime(REPOS.stat().st_mtime)))
+    elif MINE.exists():
+        got = []
+        print(f"private repositories unknown (gh is not logged in); only {MINE} is used")
+    else:
+        die(f"cannot tell which names are private. Run `gh auth login`, or ask the user for the names and write them to {MINE}, one per line")
+    who = run(["git", "config", "--global", "--default", "", "user.name"]).stdout if shutil.which("git") else ""
+    own = [x.strip() for x in MINE.read_text(encoding="utf-8").splitlines()] if MINE.exists() else []
+    terms = {n.strip(): "a private repository" for n in got}
+    terms |= {getpass.getuser(): "this computer's user", platform.node(): "this computer's name", who.strip(): "the user's own name"}
+    terms = {n: w for n, w in terms.items() if len(n) > 2 and n.lower() not in GENERIC}
+    terms |= {n: "on the user's private list" for n in own if n and n[0] not in "#!"}
+    allowed = {n[1:].strip().lower() for n in own if n.startswith("!")}
+    return {n: w for n, w in terms.items() if n.lower() not in allowed}
+
+
+def codelike(text):
+    """words that look like a name from code or a host: a.b, a-b, a_b, a/b, camelCase, $x, ?x"""
+    for w in text.split():
+        w = re.sub(r"['’]s$", "", w.strip("\"'“”‘’()[]{}<>,;:!…·•→←=+*|").rstrip(".?"))
+        if not re.search(r"[^\W\d_]", w) or w.lower() in KNOWN or re.fullmatch(r"(https?://)?([\w-]+\.)*example\.(com|org|net)(/[\w/.-]*)?", w):
+            continue
+        if re.search(r"\w[-_./\\:@#$&?=]+\w|^[/.~@#$?_-]+\w|\w_$|[a-z][A-Z]", w):
+            yield w
+
+
+def shown_on(name, url):
+    """None if that public page, read without a login, contains the name; else the reason"""
+    import html, urllib.parse
+    u = urllib.parse.urlsplit(url)
+    if u.scheme != "https" or name.lower() in urllib.parse.unquote_plus(u.query).lower():
+        return "needs the https address of a page that shows the name, not a search for it"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r:
+            page = html.unescape(r.read(4_000_000).decode("utf-8", "replace"))
+    except Exception as e:
+        return f"{url} cannot be read without a login ({e})"
+    return None if name.lower() in page.lower() else f"{url} does not contain it"
+
+
+def leaks(s, drawn=None):
+    """(what blocks a render, the names that were cleared). Everything a viewer can read or hear is checked; drawn = result of K._.texts()"""
+    from concurrent.futures import ThreadPoolExecutor
+    texts = [s["title"], *(l[k] for l in s["lines"] for k in ("say", "show"))]
+    drawn = drawn or {"texts": [], "frames": [], "pictures": 0}
+    whole = drawn["texts"]                                                 # typed-out text: only the finished word counts
+    whole = [x for x in whole if not any(y != x and y.startswith(x) and len(x) > 1 for y in whole)]
+    everything = dict.fromkeys(texts + [pathlib.Path(s["out"]).stem] + drawn["texts"] + drawn["frames"])
+    bad, cleared = {}, []
+    for what, rx in NEVER.items():
+        for x in everything:
+            for m in re.finditer(rx, x):
+                bad[f'"{m.group(0)}" is {what}'] = 1
+    for n, where in private_terms().items():                               # any case, any separator, also spelled out for the voice
+        rx = r"(?<![^\W_])" + r"[\W_]*".join(map(re.escape, re.sub(r"[\W_]", "", n))) + r"(?![^\W_])"
+        if any(re.search(rx, x, re.I) for x in everything):
+            bad[f'"{n}" is {where}'] = 1
+    if drawn["pictures"]:
+        bad["the scene draws a picture (drawImage); text inside it cannot be checked, so draw it with the kit"] = 1
+    told = " ".join(bad).lower()
+    public, seen = {k.lower(): (k, v) for k, v in s.get("public", {}).items()}, {}
+    for x in texts + whole:
+        for w in codelike(x):
+            if w.lower() not in told:
+                seen.setdefault(w.lower(), w)
+    pages = []
+    for low, w in seen.items():
+        v = public.get(low, (w, ""))[1]
+        if v == "example" or v == "word" and re.fullmatch(r"[^\W\d_]+([-/][^\W\d_]+)+", w):
+            cleared.append(f"{w}: {v}")
+        elif v.startswith("http"):
+            pages.append((w, v))
+        else:
+            bad[f'"{w}" looks like a name from code or a host and has no entry in "public"'] = 1
+    with ThreadPoolExecutor(8) as ex:
+        for (w, v), why in zip(pages, ex.map(lambda p: shown_on(*p), pages)):
+            if why:
+                bad[f'"{w}": {why}'] = 1
+            else:
+                cleared.append(f"{w}: public on {v}")
+    return list(bad), cleared, [x for x in whole if re.search(r"[^\W\d_]", x)]
+
+
+def ask(d, what, limit=30):
+    return worker(["_ask", d, what], limit)
+
+
 def voice(d):
     import numpy as np, soundfile as sf
     from kokoro_onnx import Kokoro
     s, work = load(d), d / "work"
+    never = [x for x in leaks(s)[0] if '"public"' not in x]
+    never and die("private, not for a public video:\n  " + "\n  ".join(never))
     work.mkdir(exist_ok=True)
     k, model = Kokoro(str(HOME / "kokoro.onnx"), str(HOME / "voices.bin")), whisper()
     parts, t, lines, diffs, words = [], LEAD, [], [], 0
@@ -189,16 +306,16 @@ def voice(d):
 
 # ---------------------------------------------------------------- picture
 def player(d):
-    cues = d / "work" / "cues.js"
-    cues.exists() or die("run the voice step first")
-    cues.stat().st_mtime >= (d / "script.json").stat().st_mtime or die("script.json changed after the voice step; run voice again")
+    said = d / "work" / "cues.js"
+    said.exists() or die("run the voice step first")
+    [(" ".join(w["w"] for w in l["words"]), l["show"]) for l in cues(d)["lines"]] == [(" ".join(l["say"].split()), l["show"]) for l in load(d)["lines"]] or die("the lines changed after the voice step; run voice again")
     (d / "scene.js").exists() or die(f"no scene.js in {d}")
     u = lambda p: pathlib.Path(p).resolve().as_uri()
     html = f"""<!doctype html><meta charset="utf-8"><style>
 @font-face{{font-family:Inter;src:url({u(HOME / 'Inter.ttf')});font-weight:100 900}}
 @font-face{{font-family:JBM;src:url({u(HOME / 'JetBrainsMono.ttf')});font-weight:100 800}}
 body{{margin:0;background:#0b1a33}}canvas{{display:block}}</style><canvas id="c" width="{W}" height="{H}"></canvas>
-<script src="{u(cues)}"></script><script src="{u(HERE / 'kit.js')}"></script><script>(()=>{{</script>
+<script src="{u(said)}"></script><script src="{u(HERE / 'kit.js')}"></script><script>(()=>{{</script>
 """
     # the scene runs inside a function, so none of its names can replace a browser global
     html = html.replace("<script>(()=>{</script>\n", "<script>(()=>{\n" + (d / "scene.js").read_text(encoding="utf-8").replace("</script", "<\\/script") + "\n})()</script>\n")
@@ -278,7 +395,7 @@ def stills(d, times):
     if times:
         times = [float(t) for t in times]
     else:                                          # the key moments, plus the middle and end of every camera move
-        want = moments(c) + [x for a, b in json.loads(finish(worker(["_moves", d], 30))) for x in ((a + b) / 2, b)]
+        want = moments(c) + [x for a, b in json.loads(finish(ask(d, "moves"))) for x in ((a + b) / 2, b)]
         times = []
         for x in sorted(want):
             if not times or x - times[-1] > .12:
@@ -286,13 +403,18 @@ def stills(d, times):
     out = d / "work" / "stills"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir()
-    note = finish(worker(["_stills", d, *times], 30))
+    note, read = worker(["_stills", d, *times], 30), ask(d, "texts")
+    note, read = finish(note), json.loads(finish(read))
     files = [out / f"{t:05.2f}.jpg" for t in times]
     if len(files) > 1:
         sheet(files, d / "work" / "sheet.jpg")
         print("look at:", d / "work" / "sheet.jpg", " times, left to right:", " ".join(f"{t:.2f}" for t in times))
     print("full-size frames:", out)
     print(note)
+    bad, cleared, texts = leaks(load(d), read)
+    print("on screen:", " | ".join(texts))
+    print("cleared:", "; ".join(cleared) or "no names needed it")
+    print("PRIVATE OR NOT CLEARED, render will refuse:\n  " + "\n  ".join(bad) if bad else "nothing private found by the tool; now read the list above yourself")
 
 
 def render(d, replace):
@@ -302,6 +424,8 @@ def render(d, replace):
     if out.exists() and not replace:
         die(f"{out} exists; pass --replace to overwrite it")
     out.parent.is_dir() or die(f"output folder {out.parent} does not exist")
+    bad, cleared, _ = leaks(s, json.loads(finish(ask(d, "texts"))))
+    bad and die("not fit for a public video:\n  " + "\n  ".join(bad))
     frames, dur = work / "frames", c["duration"]
     shutil.rmtree(frames, ignore_errors=True)
     frames.mkdir()
@@ -314,6 +438,7 @@ def render(d, replace):
          "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-threads", "6", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
          "-c:a", "aac", "-b:a", "192k", "-c:s", "mov_text", "-metadata:s:s:0", "language=eng", "-metadata:s:a:0", "language=eng", "-metadata", "title=" + s["title"], "-movflags", "+faststart", "-t", dur, out])
     check(d, out, c, s)
+    print("names shown and why they may be:", "; ".join(cleared) or "none from code")
     shutil.rmtree(frames, ignore_errors=True)
 
 
@@ -374,15 +499,18 @@ def main():
         w = grab(d / "work" / "player.html", [(float(t), d / "work" / "stills" / f"{float(t):05.2f}.jpg") for t in a[2:]], .92, lint=True)
         print("(checked: text while the camera rests, and the ticket; shapes, and labels passed over during a move, need your eyes)")
         print("\n".join(["picture warnings:"] + ["  " + x for x in w]) if w else "no picture warnings")
-    elif a[0] == "_moves":
+    elif a[0] == "_ask":
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             b = p.chromium.launch(args=["--allow-file-access-from-files"])
-            pg, errs = b.new_page(), []
+            pg, errs = b.new_page(viewport={"width": W, "height": H}), []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto((d / "work" / "player.html").as_uri())
             errs and die("scene.js: " + "; ".join(errs))
-            print(json.dumps(pg.evaluate("K._.moves()")))
+            try:
+                print(json.dumps(pg.evaluate({"moves": "K._.moves()", "texts": f"K._.texts({FPS})"}[a[2]])))
+            except Exception as e:
+                die("scene.js: " + str(e).split("\n")[0])
             b.close()
     elif a[0] == "_frames":
         total = round(cues(d)["duration"] * FPS)

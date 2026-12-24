@@ -1,4 +1,4 @@
-// Reference scene: the approved "Project 1" video. Copy its shape, not its content.
+// Reference scene: the approved first video of the series. Copy its shape, not its content.
 // One map, one travelling thing, five camera positions; every beat hangs on a spoken word.
 const { C, s, mix, along, cue, line } = K;
 
@@ -319,7 +319,7 @@ K.scene(
     K.lockup(t, T.home + 0.8, 1319, 232, {
       brand: 'Dr. Speed',
       product: 'AI Assets Scanner',
-      tagline: 'Project 1: how a scan flows',
+      tagline: 'How a scan works',
     });
   },
 );

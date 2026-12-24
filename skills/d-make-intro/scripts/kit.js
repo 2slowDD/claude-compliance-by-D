@@ -4,7 +4,7 @@
 // TIME     cue(line, 'word', nth=1)  line(n).start/.end  s(t, from, to, ease) -> 0..1   (lines count from 1)
 // EASE     inOut (default) | out (arrivals) | pop (a ticket appearing)     HELP  mix(a, b, p)  clamp(x)
 // SCENE    scene(shots, t => {...})   shot = { box:[x,y,w,h], pad:60, from, to } | { all:true, from, to }   (closest zoom 2.6)
-// MAP      site(x, y, w, h, title)   panel(x, y, w, h, title, nameInCode, role, headerAlpha)   wire(P, progress, colour)   tag(label, cx, cy, colour)
+// MAP      site(x, y, w, h, title)   panel(x, y, w, h, title, role, note, headerAlpha)   wire(P, progress, colour)   tag(label, cx, cy, colour)
 // TRAVELS  ticket(label, cx, cy, scale, alpha)   pill(label, cx, cy, size, textColour, fill)   along(P, u) -> [x, y] on a wire
 // LISTS    row(x, y, w, name, borderColour, label, labelColour)  39 high   bar(x, y, w, 0..1)   slot(x, y, w, h, label)  dashed, empty
 // CONTROLS button(t, cx, cy, w, [idle, running, done], pressTime, doneTime)   check(x, y, 0..1)   toggle(x, y, 0..1)
@@ -514,6 +514,27 @@ window.K = (() => {
       .filter(([, v]) => v.length * step >= 0.3)
       .map(([k, v]) => `${v[0].toFixed(1)}-${v.at(-1).toFixed(1)} s  ${k}`);
   }
+  /** every text drawn in any frame of the video, also faded or outside the picture: for the check on private names */
+  function texts(fps) {
+    const all = new Set(),
+      frames = new Set(),
+      P = CanvasRenderingContext2D.prototype,
+      idle = ['fill', 'stroke', 'fillRect', 'strokeRect', 'fillText', 'strokeText', 'drawImage'], // nothing is painted, only read
+      keep = idle.map(k => P[k]);
+    let now = [],
+      pictures = 0;
+    idle.forEach(k => (P[k] = () => {}));
+    P.fillText = P.strokeText = str => void now.push(String(str));
+    P.drawImage = () => void pictures++;
+    for (let i = 0; i < Math.round(CUES.duration * fps); i++) {
+      now = [];
+      paint(i / fps);
+      now.forEach(x => all.add(x));
+      frames.add(now.join(' '));
+    }
+    idle.forEach((k, i) => (P[k] = keep[i]));
+    return { texts: [...all], frames: [...frames], pictures };
+  }
   const ready = () =>
     Promise.all(['500 20px Inter', '650 20px Inter', '500 20px JBM'].map(f => document.fonts.load(f))).then(() => {
       paint(0);
@@ -565,6 +586,6 @@ window.K = (() => {
     phone,
     lockup,
     scene,
-    _: { ready, grab, lint, shots: () => shots.length, moves: () => shots.slice(1).map(q => [q.from, q.to]) },
+    _: { ready, grab, lint, texts, shots: () => shots.length, moves: () => shots.slice(1).map(q => [q.from, q.to]) },
   };
 })();
