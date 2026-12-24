@@ -15,6 +15,11 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — graded-decision-rubric: an end-goal block opens every recommendation
+
+- `claude-rules/graded-decision-rubric.md`: the end-goal gate becomes an **end-goal block**. It names the project's end goals (usually more than one: deliver, and stay safe) and says, per option and per goal, whether the option delivers more, the same or less than today on a checked case. Delivering less on any input is 🔴 on the goal, never amber, also for the "safe" option; when every safe option is 🔴 the agent says the current design cannot meet the goal and names the next design to test; an unmeasured fit is ⚠️ with its measurement and gate. Criterion 2 takes its grade from the block, one per goal. The block and the grades are mandatory and shown on every complex decision, also on a plain agreement. New tell: grades that never say what each option delivers against the end goal. Install block updated to match.
+- `README.md`: the rule's section describes the block.
+
 ### Changed — prime: a paste-ready answer invites disagreement, and prime and the session work it out
 
 - `skills/prime`: every paste-ready answer prime writes for a session now opens with "The prime suggests the following, lmk if you don't agree on something and tell the prime what you disagree on:", so the session sees it is prime's suggestion, not the operator's own words. New part "Working out a disagreement": the session sends `DISAGREE <decision> — <which part, why, evidence>`, prime checks the evidence and they go round until they agree; undisputed parts go ahead meanwhile. A change inside the operator's chosen option goes ahead with a one-line note to the operator; a change of the option, or of anything the operator owns, goes back to the operator, as does a disagreement still open after three exchanges.

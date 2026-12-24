@@ -27,7 +27,18 @@ It does **not** make you autonomous. You still ask. You just never ask empty-han
 
 ## Before ranking — the end-goal gate
 
-Name the task's end goal in the first line of the recommendation, and how each option fits it. **An option that shrinks what the product delivers** — a narrowed promise, an excluded class of inputs, a feature reported as unsupported — **is never your recommendation.** If the evidence seems to force it, say *"the current design cannot meet the goal"* and bring the next design to test, not the narrowing. An option inherited from a previous session or a handover is a hypothesis to test, not an approved option.
+The recommendation opens with an **end-goal block**, before any grade. It says what each option does to the thing the project exists to deliver.
+
+1. **Name the project's end goal(s)** — what the product delivers when it works, in its own outcome unit — and where you read them (the ledger's active row, else the spec or README). A project usually has more than one: deliver, AND stay safe. List each.
+2. **Per option, one line per goal:** does it deliver more, the same or less than today, on which inputs, counted on a case you checked (pages, files, runs, customers).
+3. **Safety is a condition on how the goal is met, never a replacement for it.** An option that is safe because it delivers nothing does not meet the goal.
+4. **Less than the goal on any input is 🔴 on the goal** — a narrowed promise, an excluded class of inputs, a feature reported as unsupported, a page the product leaves untouched. Never 🟡, never "missed savings", and **never your recommendation.** An option that buys one goal by giving up another is 🔴 on the one it gives up; say which.
+5. **Every safe option is 🔴 on a goal** → say *"the current design cannot meet the goal"*, name the next design to test and what the test takes. Do not recommend the narrowing.
+6. **A fit you have not measured is ⚠️**, not 🟢 (other inputs, the state after a switch is turned on). Say so, and name the measurement and the gate that stops it shipping unseen.
+
+An option inherited from a previous session or a handover is a hypothesis to test, not an approved option.
+
+**Real instance (2026-12-24).** An agent graded "keep the whole page" as amber, *missed savings*, and recommended it as the safe option. On a product whose purpose is to remove unused files from a page, a kept page delivers nothing. The operator had to ask the question the agent should have opened with: is there a way that is safe and still delivers? There was a candidate, and a measurement that would show whether the case occurs at all. Neither was in the recommendation.
 
 ## The rubric — five criteria, strictly ranked
 
@@ -36,7 +47,7 @@ Higher outranks everything below it. A criterion only decides the call when ever
 | # | Criterion | What you actually do |
 |---|---|---|
 | **1** | **F-\* impact** | Pros and cons of each approach against the project's failure metrics, resolved by the project's **F-priority order** — not by which metric is easiest to move. Name the metric and the direction. **Start at the top of the order: a metric left out is not a neutral one.** When the choice decides how data reaches an output (a page, a notice, a URL, a template, a payload), grade **security** explicitly — who can author the value, where it is printed, what binds it (nonce, capability, allow-list, signature) — even when the question looks like a wording question. Escaping stops markup, not spoofed meaning. |
-| **2** | **Goal alignment** | Read the ledger's active row / stated end goal and say whether each approach serves it. **No ledger on this project → use the project's stated goal (README, spec, or the task's own framing) and say which you used.** |
+| **2** | **Goal alignment** | The result of the end-goal block above, one grade per end goal. Read the ledger's active row / stated end goal and say whether each approach serves it. **No ledger on this project → use the project's stated goal (README, spec, or the task's own framing) and say which you used.** |
 | **3** | **New problems introduced** | What each approach adds: new failure surface, new call sites, clashes with existing functionality, conflict with the stated goal. Cons here routinely beat pros on 1–2. |
 | **4** | **Reuse** | Is something in the codebase already doing this, and can it be reused **without breaking its other callers**? This requires a grep, not a recollection. |
 | **5** | **Simplicity** | Tiebreak **only** — when 1–4 are genuinely level, take the simplest. It never overrides a criterion above it. |
@@ -50,6 +61,8 @@ Print a grade per criterion beside the recommendation, each with a basis note of
 - 🟡 — neutral, or level between the approaches
 
 **P16 governs the grades.** A 🟢 on criterion 4 means you ran the grep. A 🟢 on criterion 2 means you read the ledger row. Unchecked reasoning is **⚠️**, never 🟢 — otherwise the grades are decoration and the rubric is theatre.
+
+**Mandatory, and shown.** On every complex decision the end-goal block and the grades are in the message — also when you only agree with a recommendation someone else made. An agreement without grades is a label.
 
 Grade only the criteria that carry weight on this decision; a 🟡 row that does no work can be omitted, but never omit a criterion because it argues against your recommendation.
 
@@ -105,24 +118,31 @@ Add to your global `~/.claude/CLAUDE.md`:
 
 Before asking your human partner how to proceed on a **complex** choice, do the ranking yourself and lead with the answer. **Fires when BOTH:** ≥ 2 defensible approaches exist, AND picking wrong costs rework / touches shipped behaviour / is awkward to reverse. One obvious way, a trivially reversible pick, or a naming/formatting choice → just act (P8).
 
-**End goal first:** the recommendation's first line names the task's end goal and each option's fit to it. An option that shrinks what the product delivers (narrowed promise, excluded input class, "reported as unsupported") is never your recommendation — if the evidence seems to force it, say "the current design cannot meet the goal" and bring the next design to test. An option inherited from a handover or earlier session is a hypothesis, not an approved option.
+**End goal first:** the recommendation opens with an **end-goal block**, before any grade.
+- **Name the project's end goal(s)** — what the product delivers when it works, in its own outcome unit — and where you read them (the ledger's active row, else the spec / README). A project usually has more than one: deliver AND stay safe. List each.
+- **Per option, one line per goal:** does it deliver more, the same or less than today, on which inputs, counted on a case you checked. Safety is a condition on how the goal is met, never a replacement for it: an option that is safe because it delivers nothing does not meet the goal.
+- **Less than the goal on any input is 🔴 on the goal** — a narrowed promise, an excluded input class, "reported as unsupported", a page left untouched. Never 🟡, never "missed savings", never your recommendation. An option that buys one goal by giving up another is 🔴 on the one it gives up; say which.
+- **Every safe option is 🔴 on a goal ⇒** say "the current design cannot meet the goal", name the next design to test and what the test takes. Do not recommend the narrowing.
+- **A fit you have not measured is ⚠️** (other inputs, the state after a switch is turned on): say so, and name the measurement and the gate that stops it shipping unseen.
+- An option inherited from a handover or earlier session is a hypothesis, not an approved option.
 
 Rank the approaches against these five criteria, **strictly in this order** — each only decides the call when everything above it is level:
 
 1. **F-\* impact** — pros/cons against the project's failure metrics, resolved by the **F-priority order**. Name the metric and direction. Start at the TOP of the order — a metric left out is not a neutral one. When the choice decides how data reaches an output (page, notice, URL argument, template, payload), grade **security explicitly**: who can author the value, where it prints, what binds it (nonce / capability / allow-list / signature). Escaping stops markup, not spoofed meaning.
-2. **Goal alignment** — read the ledger's active row / end goal. No ledger → the project's stated goal (README / spec / task framing); say which you used.
+2. **Goal alignment** — the result of the end-goal block, one grade per end goal. Read the ledger's active row / end goal. No ledger → the project's stated goal (README / spec / task framing); say which you used.
 3. **New problems** — new failure surface, new call sites, clashes with existing functionality or the goal. Cons here routinely beat pros on 1–2.
 4. **Reuse** — is something already doing this, and can it be reused **without breaking its other callers**? Requires a grep, not a recollection.
 5. **Simplicity** — tiebreak ONLY, when 1–4 are level.
 
-**Output:** a recommendation with 🟢 / 🔴 / 🟡 per criterion, one line of basis each, and **name the criterion that decided it**. P16 governs the grades — a 🟢 on reuse means you ran the grep; unchecked is ⚠️, never 🟢.
+**Output:** the end-goal block, then a recommendation with 🟢 / 🔴 / 🟡 per criterion, one line of basis each, and **name the criterion that decided it**. P16 governs the grades — a 🟢 on reuse means you ran the grep; unchecked is ⚠️, never 🟢.
+- **Mandatory and shown:** on every complex decision the block and the grades are in the message — also when you only agree with a recommendation someone else made.
 - **One rubric per part** of a multi-part decision; one package-level grade is the same defect as a label.
 - **Grade on numbers you checked this session.** A handed-over table (spec, review, prior session) is the explanation, never the data — grades on it are ⚠️ INHERITED.
 - **Answer their first objection inside the question**, with a check you ran — usually "does this lose coverage / correctness on a real case?" and "what does it cost in time or budget?".
 
 ⚠️ **This does NOT override "ask decisions plainly".** Every operator-owned decision is still asked explicitly, explanation first — customer-visible output, billing/credits, policy, irreversible, or anything moving F-DEG. The rubric changes what the question looks like (never open, always led by a ranked recommendation); it is never permission to skip the question. 🔴 "The rubric was unambiguous, so I proceeded" is the abuse this clause blocks — a rubric result is an argument, not an authorisation. **"Plainly" = each decision stands alone:** (1) what it is, one plain sentence; (2) what each option makes us DO, one concrete example; (3) whether it changes anything today; (4) the recommendation + grades. Internal ids are pointers, never the explanation. Test before sending: could they answer from this message alone, without opening a doc?
 
-**The tell you skipped this rule:** a message ending in "want me to…?" / "say the word" / "if you'd like, I can…" with no recommendation attached — **or a "(Recommended)" label on a question-tool option standing in for the grades.** The rubric goes in the message text; the question tool only collects the answer.
+**The tell you skipped this rule:** a message ending in "want me to…?" / "say the word" / "if you'd like, I can…" with no recommendation attached — **or a "(Recommended)" label on a question-tool option standing in for the grades; or grades that never say what each option delivers against the end goal.** The rubric goes in the message text; the question tool only collects the answer.
 
 Load this rule at the start of any complex reasoning or coding session, and carry it into every `/d-handover` prompt.
 ```

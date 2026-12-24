@@ -450,7 +450,7 @@ It does **not** make Claude autonomous. It still asks. It just never asks empty-
 
 **When it fires — both conditions together:** ≥ 2 defensible approaches exist, **and** picking wrong costs rework, touches shipped behaviour, or is awkward to reverse. One obvious way, a trivially reversible pick, or a naming/formatting choice → Claude just acts. A graded table on a variable name is noise, and noise is how a rule gets ignored.
 
-**Before ranking — the end goal.** The first line names the task's end goal and each option's fit; an option that shrinks what the product delivers is never the recommendation — Claude says "the current design cannot meet the goal" and brings the next design instead.
+**Before ranking — the end-goal block.** The recommendation opens by naming the project's end goals (usually more than one: deliver, and stay safe) and, per option, whether it delivers more, the same or less than today on a case Claude checked. An option that delivers less on any input is 🔴 on the goal and never the recommendation — also when it is the "safe" one. If every safe option is 🔴, Claude says "the current design cannot meet the goal" and names the next design to test. A fit that was not measured is ⚠️, with the measurement and the gate named. The block and the grades are shown on every complex decision, also when Claude only agrees with someone else's recommendation.
 
 **The rubric — five criteria, strictly ranked.** Each only decides the call when everything above it is level:
 
