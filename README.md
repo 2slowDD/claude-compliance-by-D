@@ -608,10 +608,11 @@ What the tool does for you:
 - **Voice:** an open speech model (Kokoro) runs locally. The script is not sent to any speech service.
 - **Timing:** a local speech recogniser times every word, so the picture is tied to the words, and the finished file is transcribed again to check the narration.
 - **Picture checks:** labels cut off by the frame edge, labels covering each other, text too small on the closing map, the travelling ticket leaving the frame, and scenes that never finish drawing are reported before you render.
+- **Privacy check:** every video is treated as public. The tool reads every text in every frame, the narration, the subtitles, the title and the file name, and refuses to render while it finds an e-mail address, a key, a local path, an internal address, the name of one of your private GitHub repositories, or a name on your own private list (`~/.cache/d-make-intro/private-terms.txt`). Any other name that looks like code or a host needs a stated reason in `script.json`: the public page that shows it (the tool opens the page and looks), or that it is made up. A codename the tool was never told about still needs human eyes, so `stills` prints every text for you to read.
 
 `skills/d-make-intro/example/` holds the reference video's sources and a contact sheet (`look.jpg`).
 
-**Needs:** Python (tested with 3.14 on Windows), FFmpeg on the PATH, and about 1.6 GB of disk. The one-time `setup` downloads the voice model, a small recogniser, two open fonts and a headless Chromium; the model and font files are checked against fixed checksums.
+**Needs:** Python (tested with 3.14 on Windows), FFmpeg on the PATH, and about 1.6 GB of disk. For the list of private repository names it uses the GitHub CLI (`gh`, logged in); without it, write the names to the private list yourself. The one-time `setup` downloads the voice model, a small recogniser, two open fonts and a headless Chromium; the model and font files are checked against fixed checksums.
 
 ### Install
 
