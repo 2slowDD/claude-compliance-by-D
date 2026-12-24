@@ -1,0 +1,11 @@
+{
+  "title": "Project 1: how a scan flows",
+  "out": "work/example.mp4",
+  "lines": [
+    "A scan starts in the WordPress plugin.",
+    { "say": "W P Service reserves credits and issues a job token.", "show": "wpservice.pro reserves credits and issues a job token." },
+    "The worker queues the job, opens each page in Chromium, and finds unused CSS and scripts.",
+    "Then it blocks them, and keeps whatever the page needs.",
+    "The rest become rules for Code Unloader."
+  ]
+}
