@@ -15,6 +15,13 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Added — d-make-intro skill: narrated explainer videos in one house style
+
+- `skills/d-make-intro`: `/d-make-intro` makes a narrated video of about 15 to 18 seconds that explains a project or its architecture. Voice, speed, loudness, colours, fonts, camera feel and file format are fixed in the scripts, so videos made for different projects match. Everything runs on the user's machine; the script is not sent to a speech service.
+- `scripts/intro.py`: `setup`, `voice`, `stills`, `render`. Times every spoken word, reports cut-off, overlapping or too-small labels and a ticket that leaves the frame, stops a scene that never finishes drawing, refuses to overwrite a video without `--replace`, and checks the finished file (length, format, loudness, speech).
+- `scripts/kit.js`: the shared drawing kit. `example/`: the reference video's sources and contact sheet.
+- `README.md`: new section 23 and table row.
+
 ### Changed — graded-decision-rubric: safety is a gate, delivery is the score; reviews look both ways
 
 - `claude-rules/graded-decision-rubric.md`: new part "Find the way that gets both". With safety ranked first, "do nothing" wins or ties every decision, and many defensible decisions add up to a product that does nothing. Now: safety and security are a gate (a stated bar, pass or fail, no credit above it) and delivery is the score among the options that pass; a safety measure costs the least usefulness that still closes the risk; both sides get a checked number before a choice; a five-rung ladder (measure, shrink the keep, more proof, ship guarded, split the cases) comes before any keep or refusal and is shown; a narrowing that survives it is a debt with its cost and exit test; the floor is the bare minimum, never a declared number, compared on the same inputs; every question holds one option that aims at every goal. Criterion 1 is graded in two steps (gate, then score); a new-problem con must be sized. Install block updated to match.

@@ -2,7 +2,7 @@
 
 Personal Codex / Claude Code compliance rules and skills for WordPress plugin development, local-first workflows, and safe AI-assisted coding.
 
-Thirty-four tools are included:
+Thirty-five tools are included:
 
 | Item | Type | Purpose |
 |------|------|---------|
@@ -14,6 +14,7 @@ Thirty-four tools are included:
 | `skills/d-test-assumptions` | Claude Code skill | Drives assumption-based reasoning to a tested 🟢 CONFIRMED / 🔴 REFUTED verdict before an approach locks in, and quick-tests easily-verifiable code segments against spec after implementation |
 | `skills/d-railway-speed` | Claude Code skill | `/d-railway-speed` benches the live Railway worker's host from inside the container (10 s, read-only) and logs it; `/d-railway-speed gate` redeploys the same build until the box is fast — answers "is it the code or the host?" before a scan is read |
 | `skills/d-show-host` | Claude Code skill | `/d-show-host` — a table of the Railway worker's current box (deployment, build, CPU model, cores, load, speed, verdict) plus the last three samples; the read-out companion of `d-railway-speed` |
+| `skills/d-make-intro` | Claude Code skill | `/d-make-intro` — a narrated explainer video of about 15 to 18 seconds of a project or its architecture, in one fixed house style (voice, speed, colours, fonts, camera, file format), made entirely on your own machine |
 | `claude-rules/railway-host-speed.md` | CLAUDE.md rule | Bench the Railway worker's host after every deployment and daily, flag a slow host in the first line of any scan read that shows one, and pre-authorize only same-build redeploys through the `d-railway-speed` gate |
 | `claude-rules/d-focus-tasks.md` | AGENTS.md / CLAUDE.md rule | Makes task-ledger updates mandatory without manual skill invocation — the rule lists WHEN (the triggers); the `d-focus-tasks` skill owns HOW |
 | `claude-rules/github-push-warning.md` | CLAUDE.md rule | Forces explicit confirmation before any push to your private GitHub repos |
@@ -598,6 +599,39 @@ See [`claude-rules/prime-orchestrator.md`](claude-rules/prime-orchestrator.md) f
 Open `~/.claude/CLAUDE.md` and add the block from `claude-rules/plan-execution-mode.md`.
 
 ---
+## 23 — Make-intro Skill
+
+`/d-make-intro` turns "explain how this project works" into a short narrated MP4: one map of the system, and a camera that follows one thing through it. The choices that make a series look like a series are fixed in the scripts (voice, speaking speed, loudness, colours, fonts, camera feel, 1080p at 60 fps, a switchable subtitle track), so a video made for another project next month still matches the first one. Per project you write two files: the spoken lines (`script.json`) and the scene (`scene.js`).
+
+What the tool does for you:
+
+- **Voice:** an open speech model (Kokoro) runs locally. The script is not sent to any speech service.
+- **Timing:** a local speech recogniser times every word, so the picture is tied to the words, and the finished file is transcribed again to check the narration.
+- **Picture checks:** labels cut off by the frame edge, labels covering each other, text too small on the closing map, the travelling ticket leaving the frame, and scenes that never finish drawing are reported before you render.
+
+`skills/d-make-intro/example/` holds the reference video's sources and a contact sheet (`look.jpg`).
+
+**Needs:** Python (tested with 3.14 on Windows), FFmpeg on the PATH, and about 1.6 GB of disk. The one-time `setup` downloads the voice model, a small recogniser, two open fonts and a headless Chromium; the model and font files are checked against fixed checksums.
+
+### Install
+
+```bash
+mkdir -p ~/.claude/skills
+cp -r skills/d-make-intro ~/.claude/skills/
+python ~/.claude/skills/d-make-intro/scripts/intro.py setup
+```
+
+On Windows (PowerShell):
+```powershell
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills"
+Copy-Item -Recurse -Force "skills\d-make-intro" "$env:USERPROFILE\.claude\skills\"
+python "$env:USERPROFILE\.claude\skills\d-make-intro\scripts\intro.py" setup
+```
+
+Verify: in a new session say *"/d-make-intro explain how this project works"*; Claude should write the five lines, show you stills, and hand over an MP4 with a table of what is said and shown when.
+
+---
+
 ## Updating the WP compliance skill
 
 When you encounter a new WordPress security issue during a coding session, tell Claude:
