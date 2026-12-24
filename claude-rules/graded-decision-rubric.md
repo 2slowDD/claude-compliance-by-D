@@ -40,15 +40,37 @@ An option inherited from a previous session or a handover is a hypothesis to tes
 
 **Real instance (2026-12-24).** An agent graded "keep the whole page" as amber, *missed savings*, and recommended it as the safe option. On a product whose purpose is to remove unused files from a page, a kept page delivers nothing. The operator had to ask the question the agent should have opened with: is there a way that is safe and still delivers? There was a candidate, and a measurement that would show whether the case occurs at all. Neither was in the recommendation.
 
+## Find the way that gets both — safety is a gate, delivery is the score
+
+A strict ranking with safety on top has a flaw that only shows over many decisions. "Do nothing" is always on the table and is always the safest pick, so it wins or ties every time. Each decision is defensible on its own; the sum is a product that does nothing. Safety and security are the most important metrics, **and so are the others**: the job is the design that meets all of them, not giving up at the first obstacle.
+
+**Where the drift comes from.** The rubric ranks the options on the table and never asks for a better one. It treats safety as something to maximise, when it is a bar to clear. It weighs the two sides with different evidence: a harm nobody measured counts as certain, a certain loss counts as acceptable. And nobody sees the sum, because each narrowing is decided alone.
+
+1. **Safety and security are a gate; delivery is the score.** State the bar as a condition (*"only what a proven check cleared ships"*). An option passes it or fails it. Passing by a wider margin earns nothing. Among the options that pass, the one that delivers most wins. **Least sacrifice:** a safety or security measure costs the least usefulness that still closes the risk — of two measures that both clear the bar, the one that gives up less wins, and every such measure states what usefulness it costs.
+2. **Size both sides before choosing.** How often the dangerous case occurs, and what refusing costs (pages, files, customers) — each a number you checked. A danger nobody measured is not a certain danger: the next step is a measurement that ships nothing (a shadow or record mode), not a refusal.
+3. **The ladder.** Before any keep, bail, refusal, exclusion or "not supported" is proposed, try these in order and show each result in the message:
+   1. measure whether the obstacle occurs at all, and how often;
+   2. shrink the keep to the smallest unit in doubt — one file, one device, one pass, not the whole page;
+   3. get more proof instead of refusing — a repeat, a second independent check;
+   4. ship it guarded where the product has a guard — watched, and put back automatically;
+   5. split the cases — ship where proven, hold only the unproven class.
+
+   A rung skipped needs its reason.
+4. **A narrowing that survives the ladder is a debt, not a design.** It gets a ledger row with its measured cost, the design that would remove it and the test that ends it. Show the running total at each new one (*"the 7th keep rule on this path"*).
+5. **The floor is the bare minimum, never a declared number.** The share of inputs on which the product does nothing depends on which inputs you look at, so it is not a target figure. The standard is that every keep is one the ladder could not avoid, with its reason on record; an avoidable or unexplained keep is a defect. Compare like with like only: on the same inputs, a change that keeps more than before is a regression and blocks like one that causes damage.
+6. **Every question holds at least one option that aims at every goal**, with what testing it takes. None on the table means the question is not ready: design one first.
+
+Nothing below the safety bar ships under this. What changes is that staying far above the bar by delivering nothing no longer counts as winning.
+
 ## The rubric — five criteria, strictly ranked
 
 Higher outranks everything below it. A criterion only decides the call when every criterion above it is level.
 
 | # | Criterion | What you actually do |
 |---|---|---|
-| **1** | **F-\* impact** | Pros and cons of each approach against the project's failure metrics, resolved by the project's **F-priority order** — not by which metric is easiest to move. Name the metric and the direction. **Start at the top of the order: a metric left out is not a neutral one.** When the choice decides how data reaches an output (a page, a notice, a URL, a template, a payload), grade **security** explicitly — who can author the value, where it is printed, what binds it (nonce, capability, allow-list, signature) — even when the question looks like a wording question. Escaping stops markup, not spoofed meaning. |
+| **1** | **F-\* impact, in two steps** | **(a) Gate:** the safety and security metrics against the stated bar, pass or fail — no extra credit above it. **(b) Score:** among the options that pass, the other failure metrics, resolved by the project's **F-priority order** — not by which metric is easiest to move. A miss counts as much as any other metric. Name the metric and the direction. **A metric left out is not a neutral one.** When the choice decides how data reaches an output (a page, a notice, a URL, a template, a payload), grade **security** explicitly — who can author the value, where it is printed, what binds it (nonce, capability, allow-list, signature) — even when the question looks like a wording question. Escaping stops markup, not spoofed meaning. |
 | **2** | **Goal alignment** | The result of the end-goal block above, one grade per end goal. Read the ledger's active row / stated end goal and say whether each approach serves it. **No ledger on this project → use the project's stated goal (README, spec, or the task's own framing) and say which you used.** |
-| **3** | **New problems introduced** | What each approach adds: new failure surface, new call sites, clashes with existing functionality, conflict with the stated goal. Cons here routinely beat pros on 1–2. |
+| **3** | **New problems introduced** | What each approach adds: new failure surface, new call sites, clashes with existing functionality, conflict with the stated goal. Size them like any other claim: what breaks, how likely, which test catches it before it ships. New code is a cost to test, not a veto: a sized con here can beat a pro on 1–2, an unsized one (*"it adds code for a rare case"*) cannot. |
 | **4** | **Reuse** | Is something in the codebase already doing this, and can it be reused **without breaking its other callers**? This requires a grep, not a recollection. |
 | **5** | **Simplicity** | Tiebreak **only** — when 1–4 are genuinely level, take the simplest. It never overrides a criterion above it. |
 
@@ -126,11 +148,19 @@ Before asking your human partner how to proceed on a **complex** choice, do the 
 - **A fit you have not measured is ⚠️** (other inputs, the state after a switch is turned on): say so, and name the measurement and the gate that stops it shipping unseen.
 - An option inherited from a handover or earlier session is a hypothesis, not an approved option.
 
+**Find the way that gets both.** Ruling on the safe side is always available and always the safest pick; taken every time, it ends in a product that does nothing. Safety and security are the most important, and so are the other metrics: the job is the design that meets all of them, not giving up at the first obstacle.
+- **Safety and security are a gate; delivery is the score.** State the bar as a condition ("only what a proven check cleared ships"). An option passes it or fails it; passing by a wider margin earns nothing. Among the options that pass, the one that delivers most wins. **Least sacrifice:** a safety or security measure costs the least usefulness that still closes the risk — of two measures that both clear the bar, the one that gives up less wins, and every such measure states what usefulness it costs.
+- **Size both sides before choosing:** how often the dangerous case occurs, and what refusing costs (pages, files, customers) — each a number you checked. A danger nobody measured is not a certain danger: the next step is a measurement that ships nothing, not a refusal.
+- **The ladder — before ANY keep / bail / refuse / exclude / "not supported" is proposed, try these in order and show each result in the message:** (1) measure whether the obstacle occurs at all, and how often; (2) shrink the keep to the smallest unit in doubt (one file, one device, one pass — not the whole page); (3) get more proof instead of refusing (a repeat, a second independent check); (4) ship it guarded where the product has a guard (watched, put back automatically); (5) split the cases: ship where proven, hold only the unproven class. A rung skipped needs its reason.
+- **A narrowing that survives the ladder is a debt, not a design:** a ledger row with its measured cost, the design that would remove it and the test that ends it. Show the running total at each new one.
+- **The floor is the bare minimum, never a declared number.** The share of inputs on which the product does nothing depends on the inputs you look at, so it is not a target figure. Every keep is one the ladder could not avoid, with its reason on record; an avoidable or unexplained keep is a defect. Compare like with like only: on the same inputs, a change that keeps more than before is a regression and blocks like one that causes damage.
+- **Every question holds at least one option that aims at every goal**, with what testing it takes. None on the table ⇒ the question is not ready: design one first.
+
 Rank the approaches against these five criteria, **strictly in this order** — each only decides the call when everything above it is level:
 
-1. **F-\* impact** — pros/cons against the project's failure metrics, resolved by the **F-priority order**. Name the metric and direction. Start at the TOP of the order — a metric left out is not a neutral one. When the choice decides how data reaches an output (page, notice, URL argument, template, payload), grade **security explicitly**: who can author the value, where it prints, what binds it (nonce / capability / allow-list / signature). Escaping stops markup, not spoofed meaning.
+1. **F-\* impact, in two steps.** **(a) Gate:** the safety and security metrics against the stated bar, pass or fail — no extra credit above it. When the choice decides how data reaches an output (page, notice, URL argument, template, payload), grade **security explicitly**: who can author the value, where it prints, what binds it (nonce / capability / allow-list / signature). Escaping stops markup, not spoofed meaning. **(b) Score:** among the options that pass, the other failure metrics by the **F-priority order** (a miss counts as much as any). Name the metric and direction; a metric left out is not a neutral one.
 2. **Goal alignment** — the result of the end-goal block, one grade per end goal. Read the ledger's active row / end goal. No ledger → the project's stated goal (README / spec / task framing); say which you used.
-3. **New problems** — new failure surface, new call sites, clashes with existing functionality or the goal. Cons here routinely beat pros on 1–2.
+3. **New problems** — new failure surface, new call sites, clashes with existing functionality or the goal. Size them like any other claim: what breaks, how likely, which test catches it before it ships. New code is a cost to test, not a veto: a sized con here can beat a pro on 1–2, an unsized one ("it adds code for a rare case") cannot.
 4. **Reuse** — is something already doing this, and can it be reused **without breaking its other callers**? Requires a grep, not a recollection.
 5. **Simplicity** — tiebreak ONLY, when 1–4 are level.
 
@@ -142,7 +172,7 @@ Rank the approaches against these five criteria, **strictly in this order** — 
 
 ⚠️ **This does NOT override "ask decisions plainly".** Every operator-owned decision is still asked explicitly, explanation first — customer-visible output, billing/credits, policy, irreversible, or anything moving F-DEG. The rubric changes what the question looks like (never open, always led by a ranked recommendation); it is never permission to skip the question. 🔴 "The rubric was unambiguous, so I proceeded" is the abuse this clause blocks — a rubric result is an argument, not an authorisation. **"Plainly" = each decision stands alone:** (1) what it is, one plain sentence; (2) what each option makes us DO, one concrete example; (3) whether it changes anything today; (4) the recommendation + grades. Internal ids are pointers, never the explanation. Test before sending: could they answer from this message alone, without opening a doc?
 
-**The tell you skipped this rule:** a message ending in "want me to…?" / "say the word" / "if you'd like, I can…" with no recommendation attached — **or a "(Recommended)" label on a question-tool option standing in for the grades; or grades that never say what each option delivers against the end goal.** The rubric goes in the message text; the question tool only collects the answer.
+**The tell you skipped this rule:** a message ending in "want me to…?" / "say the word" / "if you'd like, I can…" with no recommendation attached — **or a "(Recommended)" label on a question-tool option standing in for the grades; or grades that never say what each option delivers against the end goal; or a keep / refusal proposed with no ladder shown.** The rubric goes in the message text; the question tool only collects the answer.
 
 Load this rule at the start of any complex reasoning or coding session, and carry it into every `/d-handover` prompt.
 ```

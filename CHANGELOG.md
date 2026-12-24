@@ -15,6 +15,13 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — graded-decision-rubric: safety is a gate, delivery is the score; reviews look both ways
+
+- `claude-rules/graded-decision-rubric.md`: new part "Find the way that gets both". With safety ranked first, "do nothing" wins or ties every decision, and many defensible decisions add up to a product that does nothing. Now: safety and security are a gate (a stated bar, pass or fail, no credit above it) and delivery is the score among the options that pass; a safety measure costs the least usefulness that still closes the risk; both sides get a checked number before a choice; a five-rung ladder (measure, shrink the keep, more proof, ship guarded, split the cases) comes before any keep or refusal and is shown; a narrowing that survives it is a debt with its cost and exit test; the floor is the bare minimum, never a declared number, compared on the same inputs; every question holds one option that aims at every goal. Criterion 1 is graded in two steps (gate, then score); a new-problem con must be sized. Install block updated to match.
+- `skills/d-review`: ninth dimension **Delivery** — a keep with no stated cost, a keep wider than the unit in doubt, a refusal chosen before a measurement or a narrower design was tried. Same weight as a safety gap; a risk finding names the narrowest cure; a fold that closed a risk by delivering less is a finding.
+- `skills/prime`: on a heavy decision every verdict, a plain agree included, carries the end-goal lines and the grades; an option that delivers less goes to the operator only with the ladder's result or the design that would avoid the loss.
+- `README.md`: the rule's section and the review skill's row describe the change.
+
 ### Changed — graded-decision-rubric: an end-goal block opens every recommendation
 
 - `claude-rules/graded-decision-rubric.md`: the end-goal gate becomes an **end-goal block**. It names the project's end goals (usually more than one: deliver, and stay safe) and says, per option and per goal, whether the option delivers more, the same or less than today on a checked case. Delivering less on any input is 🔴 on the goal, never amber, also for the "safe" option; when every safe option is 🔴 the agent says the current design cannot meet the goal and names the next design to test; an unmeasured fit is ⚠️ with its measurement and gate. Criterion 2 takes its grade from the block, one per goal. The block and the grades are mandatory and shown on every complex decision, also on a plain agreement. New tell: grades that never say what each option delivers against the end goal. Install block updated to match.

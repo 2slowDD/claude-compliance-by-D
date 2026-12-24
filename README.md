@@ -7,7 +7,7 @@ Thirty-four tools are included:
 | Item | Type | Purpose |
 |------|------|---------|
 | `skills/wp-compliance` | Claude Code skill | Enforces 41 WordPress security rules + Plugin Check review workflow + PHPCS suppression playbook before any WP coding task |
-| `skills/d-review` | Claude Code skill | Staff-engineer review of a spec or design doc — flags gaps, inconsistencies, ambiguity, errors, risks, testability issues, and missing acceptance criteria, ending with a go/no-go verdict |
+| `skills/d-review` | Claude Code skill | Staff-engineer review of a spec or design doc — flags gaps, inconsistencies, ambiguity, errors, risks, testability issues, missing acceptance criteria, and places where the spec gives up more of what the product delivers than the evidence requires, ending with a go/no-go verdict |
 | `skills/d-security` | Claude Code skill | Generic web-app security checklist — auth, API, DB, infra, code hygiene, plus OWASP Top 10 coverage for XSS, SSRF, IDOR, deserialization, and file upload |
 | `skills/d-focus-tasks` | Codex / Claude Code skill | Keeps a lightweight project task ledger current across commits, handovers, plans, specs, and followups |
 | `skills/d-handover` | Claude Code skill | Builds a copy/paste-ready handover prompt for a fresh agent — read-first sequence, F-* metrics, hard constraints, do-NOT list, closed-items ledger, environment preconditions, specific next action — with pre-emit tree-identity resolution (the working tree proven by content probe, decoy checkouts named), state verification (P16), a live-background-work halt, a six-source FU census ordered for the receiving task, and ledger updates via `d-focus-tasks` before emitting |
@@ -452,11 +452,13 @@ It does **not** make Claude autonomous. It still asks. It just never asks empty-
 
 **Before ranking — the end-goal block.** The recommendation opens by naming the project's end goals (usually more than one: deliver, and stay safe) and, per option, whether it delivers more, the same or less than today on a case Claude checked. An option that delivers less on any input is 🔴 on the goal and never the recommendation — also when it is the "safe" one. If every safe option is 🔴, Claude says "the current design cannot meet the goal" and names the next design to test. A fit that was not measured is ⚠️, with the measurement and the gate named. The block and the grades are shown on every complex decision, also when Claude only agrees with someone else's recommendation.
 
+**Find the way that gets both.** With safety ranked first, "do nothing" wins or ties every decision, and the sum of many defensible decisions is a product that does nothing. So safety and security are a **gate** (a stated bar, pass or fail, no credit above it) and delivery is the **score** among the options that pass. Both sides get a checked number before a choice. Before any keep, refusal or "not supported" is proposed, Claude works through a ladder and shows it: measure whether the obstacle occurs, shrink the keep to the smallest unit in doubt, get more proof, ship guarded, split the cases. A narrowing that survives the ladder is recorded as a debt with its cost and its exit test. The floor is the bare minimum, never a declared number: every keep is one the ladder could not avoid, and on the same inputs a change that keeps more is a regression. Every question holds at least one option that aims at every goal.
+
 **The rubric — five criteria, strictly ranked.** Each only decides the call when everything above it is level:
 
-1. **F-\* impact** — pros/cons against the project's failure metrics, resolved by the project's **F-priority order**, naming the metric and direction.
+1. **F-\* impact, in two steps** — the safety and security gate first (pass or fail); then, among the options that pass, the other failure metrics by the project's **F-priority order**, naming the metric and direction.
 2. **Goal alignment** — the ledger's active row / stated end goal. No ledger → the project's stated goal (README / spec / task framing), and Claude says which it used.
-3. **New problems introduced** — new failure surface, new call sites, clashes with existing functionality or the goal. Cons here routinely beat pros on 1–2.
+3. **New problems introduced** — new failure surface, new call sites, clashes with existing functionality or the goal, each sized (what breaks, how likely, which test catches it). New code is a cost to test, not a veto.
 4. **Reuse** — is something already doing this, and can it be reused **without breaking its other callers**? Requires a grep, not a recollection.
 5. **Simplicity** — tiebreak **only**, when 1–4 are level. It never overrides a criterion above it.
 

@@ -28,7 +28,7 @@ Execute these in order. Do not skip steps.
    - `tasks/todo.md` and `tasks/lessons.md` if present.
    - Do **not** spelunk the full repo. If an answer needs deep code reading, log it as an unverifiable assumption instead.
 4. **Log unverifiable assumptions** as you read — every claim the spec makes that depends on unseen context (other specs, parent project, external systems). These go into the review file.
-5. **Apply the 8 review dimensions** (Section 3) across the spec.
+5. **Apply the 9 review dimensions** (Section 3) across the spec.
 6. **Classify each finding by severity** (Critical / Major / Minor / Nit).
 7. **Sweep-check every count you are about to publish** (§2a), and **give every claim about code its basis** (§2c) — before the finding is written, not after.
 8. **Write the review file** to the path in Section 4.
@@ -69,7 +69,7 @@ One cheap check (a single command or file read) is in scope; a deeper investigat
 
 ## 3. Review Dimensions
 
-Apply all eight. For every finding, record: the dimension, the location in the spec (section or quote), and **why it matters downstream**.
+Apply all nine. For every finding, record: the dimension, the location in the spec (section or quote), and **why it matters downstream**.
 
 | # | Dimension | What it catches |
 |---|---|---|
@@ -81,6 +81,14 @@ Apply all eight. For every finding, record: the dimension, the location in the s
 | 6 | **Testability** | Requirements that can't be objectively verified. Missing observable outcomes. "User experience should feel smooth" is not testable; "p95 interaction latency < 100ms" is. |
 | 7 | **Risks / Unknowns** | External dependencies, perf cliffs, concurrency hazards, failure modes, security/auth gaps, data-loss paths, migration risk — things the spec doesn't address. |
 | 8 | **Missing Acceptance Criteria** | "Done" not defined for the spec's deliverables. No observable finish line. |
+| 9 | **Delivery** | Every place where the spec keeps, bails, refuses, excludes or reports "not supported": does it give up more of what the product exists to deliver than the evidence requires? A keep with no stated cost (how often it fires, what the customer loses). A keep wider than the unit in doubt (a whole page where one file, one device or one pass is in doubt). A refusal chosen before a measurement, more proof or a narrower design was tried. No test or log that would show how often the keep fires. |
+
+**A review looks both ways.** Reviews that only file risk findings can only add keeps, and after a few rounds the product is safe and does nothing. So:
+
+- A Delivery finding has the same weight as a safety gap: **Major** when the cost of a keep is unknown or the keep is avoidable, **Critical** when the spec's main path ends with the product delivering nothing on a common input.
+- When you file a risk finding, name the **narrowest cure** the evidence requires and what that cure costs in delivery. Never recommend a wider keep than the risk needs; if the only cure you can see is "keep everything", say that the design cannot meet both goals there and that a narrower design is owed.
+- On a re-review, a fold that closed an earlier risk finding by delivering less — a wider keep, a new refusal, a narrowed promise — is itself a Delivery finding, unless the spec states its cost and why nothing narrower works.
+- Safety is not traded for delivery: nothing below the spec's safety bar passes. The dimension catches giving up above the bar.
 
 **Do not review:** scope / decomposition. That is a judgment the spec owner makes separately.
 
@@ -138,6 +146,7 @@ Use the **Write** tool. Never paste the full review content inline in chat — o
 ### Testability
 ### Risks / Unknowns
 ### Missing Acceptance Criteria
+### Delivery
 
 ## 5. Scrutiny Items (only if the operator named any — omit otherwise)
 1. <item as the operator named it> — <full answer, with the spec sections and basis behind it>
@@ -212,6 +221,7 @@ Pick exactly one. Be honest — this is the whole point of the skill.
 - **No padding.** If a dimension has no findings, write *"None."* under it and move on. A short review is a good review.
 - **Cite the spec.** Every finding references a section or quotes the spec text. "The spec says X, but…" — not "I think the spec might…".
 - **Name the downstream cost.** Every Critical and Major finding says *why it matters* — what breaks, what gets reworked, who gets confused.
+- **Both directions.** A spec that removes a risk by doing less is not safer, it is smaller. Count what it gives up (Dimension 9) as carefully as what it risks.
 - **One verdict. No hedging.** Pick `ready-to-plan`, `needs-revision`, or `blocked-on-context`. If you're torn between two, follow the tie rules in §6.
 
 ## 8. What D-review Does NOT Do
