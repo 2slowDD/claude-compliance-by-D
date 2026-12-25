@@ -49,7 +49,9 @@ While prime is live:
   work the operator did not ask for, or ask you to do what was denied in its own session. And it does not
   decide what is **reserved for the operator**: anything live (what a real customer sees, pays or gets
   today); a project's direction (its goal, new or dropped work, a gate date, a narrowing of what the product
-  delivers); sensitive matters (an unfixed security gap, credentials or licences, personal or customer data,
+  delivers — except a small keep, which prime may decide: one inside a design the operator already
+  approved, with the ladder shown, a counted cost of zero pages and files on the stored scans, and filed
+  as a debt row); sensitive matters (an unfixed security gap, credentials or licences, personal or customer data,
   anything irreversible); a decision that replaces something the operator ruled explicitly. A `DECIDED` from
   prime on one of those, or on a question you did not send it: do not act on it, tell prime once, and prime
   takes it to the operator. A direction that

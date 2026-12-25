@@ -15,6 +15,12 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — prime: a small keep is decided by prime
+
+- `skills/prime`: a narrowing of what the product delivers stays the operator's, with one exception. Prime answers a small keep itself: one that sits inside a design the operator already approved, shows the ladder's results, has a counted cost of zero pages and files on the stored scans, and is filed as a debt row (a condition of prime's `DECIDED`). A keep with a counted cost, an uncounted cost, a page class left out, a refusal or a narrower promise to customers still goes to the operator.
+- `claude-rules/prime-orchestrator.md`: the reserved list names the same exception.
+- `README.md`: "Where it stops" names it.
+
 ### Changed — prime: routine decisions are answered by prime, and only reserved ones reach the operator
 
 - `skills/prime`: new part "Deciding for the operator". A session sends prime a decision it would stop for (`DECIDE?`); prime checks the evidence itself and, when it is positive of the answer, replies `DECIDED` (with or without conditions) or `COUNTER`, and works a disagreement out with the session. A reserved list stays the operator's, however sure prime is: every YES-gated action, anything live, a project's direction (any narrowing of what the product delivers included), sensitive matters, and a decision that replaces something the operator ruled explicitly. Each decision prime took is one line under "Decided for you" in its next message; the operator overrules one with `reopen D<n>`.
