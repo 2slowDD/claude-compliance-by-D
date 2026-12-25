@@ -15,6 +15,14 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — prime: routine decisions are answered by prime, and only reserved ones reach the operator
+
+- `skills/prime`: new part "Deciding for the operator". A session sends prime a decision it would stop for (`DECIDE?`); prime checks the evidence itself and, when it is positive of the answer, replies `DECIDED` (with or without conditions) or `COUNTER`, and works a disagreement out with the session. A reserved list stays the operator's, however sure prime is: every YES-gated action, anything live, a project's direction (any narrowing of what the product delivers included), sensitive matters, and a decision that replaces something the operator ruled explicitly. Each decision prime took is one line under "Decided for you" in its next message; the operator overrules one with `reopen D<n>`.
+- `skills/prime`: an answer the operator types in prime's tab is passed on to the session for every decision except a YES-gated action; a paste-ready answer is written only for a session stopped at a dialog. A YES-gated action and a permission prompt get facts from prime, never a verdict.
+- `skills/prime`: at a review loop's fourth red verdict prime may allow one more round itself when the last review has no Critical and fewer Major findings than the one before.
+- `claude-rules/prime-orchestrator.md`: the sessions' half — `DECIDE?` with no question dialog, what `DECIDED`, `COUNTER` and `TO OPERATOR` mean, when to answer `DISAGREE`, and that a `DECIDED` on a reserved matter or on a question the session did not send is not acted on.
+- `README.md`: the prime section describes the delegation and the reserved list.
+
 ### Added — d-make-intro skill: narrated explainer videos in one house style
 
 - `skills/d-make-intro`: `/d-make-intro` makes a narrated video of about 15 to 18 seconds that explains a project or its architecture. Voice, speed, loudness, colours, fonts, camera feel and file format are fixed in the scripts, so videos made for different projects match. Everything runs on the user's machine; the script is not sent to a speech service.
