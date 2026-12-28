@@ -37,7 +37,7 @@ Match the case-insensitive regex `(?:^|\s)--?no[-\s]ledger(?:$|\s)` against the 
   - `ledger pre-flight P11 line` → `skipped (no-ledger flag)`
   - `ledger post-emit P11 line` → `skipped (no-ledger flag)`
   - `ledger path` → `skipped (no-ledger flag)`
-- All other Execution Sequence steps (1, 2, 6, 7, 8, 9, 11) run normally; the handover prompt is still emitted in its single fenced code block followed by the audit footer.
+- All other Execution Sequence steps (1, 2, 6, 7, 8, 9, 11) run normally; the handover prompt is still emitted as in Step 9.3 (the rename block, then the prompt in its single fenced code block) followed by the audit footer.
 
 **If not matched**, proceed normally. `d-focus-tasks` handles the session-state decision per its own rules (it may itself decide to skip if the operator's session is in `off` state).
 
@@ -397,6 +397,24 @@ If a handover-critical fact exists ONLY in conversation — not in the ledger, a
 
 Load `templates/inline-prompt.md` and (if Step 8 classified load-bearing) `templates/handoff-doc.md`. Fill placeholders. Write outputs.
 
+### 9.0 Session name and the rename line (every handover)
+
+Every handover names the receiving session, so that `ListAgents`, an orchestrator's board and peer messages find it from its first turn instead of under an automatic name. Build `{{SESSION_NAME}}` = `<project tag> <task name>`:
+
+- **Project tag** — `P<n>`: the operator's number for the project the handed-over work belongs to, as CLAUDE.md lists the projects (the cross-project findings rule names them: Project 1 = `P1`, Project 2 = `P2`, …). Read that list at render time and take the number of the project the handed-over WORK belongs to; the Step 2 root and the ledger are hints only, because several projects can share one root. The work belongs to none of the numbered projects (a skill, a rule, tooling, a one-off) ⇒ no tag: the name is the task name alone.
+- **Task name** — 2 to 4 plain words that tell this lane apart from the other sessions of the same project: the lane or the thing being built, not the next step and not a date or an id alone.
+- **The same task carried on ⇒ the same name.** This session already has a name of this form (`ListAgents` prints it in its first line) and the handover continues its task ⇒ reuse it unchanged, and print under the rename block: `Close this tab once the new one has answered: two live sessions must not hold one name.` A new task, or an automatic name ⇒ build a new one.
+- Run `ListAgents`: the name must not equal the name of another live session (this session's own excepted).
+- Letters, digits, spaces and hyphens only. Never `prime`, and never a name that starts with `d-review`.
+
+Examples: `P1 guard addition` · `P3 cache rewrite` · `skill drift check` (no numbered project, so no tag).
+
+The name is emitted in three places:
+
+1. **The rename line** — `/rename {{SESSION_NAME}}` alone in its own one-line fenced block, under the words `Paste this into the new tab first:`, directly above the prompt block (Step 9.3). It is a separate block because a message that begins with a slash command is read as that command, and the rest of the paste may be taken as its argument.
+2. **The prompt's first line** (line 1 of `templates/inline-prompt.md`), so the receiving agent knows its name and can check it.
+3. **The handoff doc's header** (load-bearing handovers), in the `Receiving session's name` line.
+
 ### 9.1 Placeholder semantics (inline-prompt.md)
 
 - `{{LEAD_PARAGRAPH}}`: 1-3 sentences from intake Q2.
@@ -447,6 +465,7 @@ Load-bearing handovers only. Every slot below must render — the doc is the sur
 
 ### 9.3 Output writing
 
+- Rename line: `Paste this into the new tab first:` and, under it, `/rename {{SESSION_NAME}}` alone in its own one-line fenced block (Step 9.0). The inline prompt's block follows directly; nothing else stands between the two.
 - Inline prompt: emit in a single fenced code block in the chat. No narrative interruptions inside the block.
 - Handoff doc (load-bearing only): write to `<project_root>\docs\product-docs\04-development\<YYYY-MM-DD>-<slug>-handoff.md`. Use the native Write tool. Do NOT commit; operator commits.
 
@@ -482,11 +501,12 @@ state-verification: <comma-list of commands run in Step 8.7.1, or "FAILED: <fact
 background-work: <none | documented as state-on-disk: <paths> | waited for <task> | closed out <task>>
 intake-mode: <sequential | delegated (predicate: "<matched phrasing>")>
 carried-rules: <comma-list of P-ids copied from CLAUDE.md, with the date read> (missing: <ids or "none">)
+session-name: <name> (project tag: <P<n> | none>; <kept from this session | new>)
 ```
 
 The `ledger pre-flight P11 line` and `ledger post-emit P11 line` fields re-print the literal P11 confirmation lines (not paths only, not references). This means operator and any auditing reader can `grep "focus-tasks-ledger updated"` against either the live chat or the audit footer and find the same string twice for load-bearing handovers, once for inline-only.
 
-The fenced copy/paste block (the inline prompt) stays clean so the operator can copy-paste without trimming.
+The prompt's fenced copy/paste block stays clean so the operator can copy-paste without trimming; the rename line has its own block above it (Step 9.0) and is never part of it.
 
 ## Failure Modes + Escape Valves
 
@@ -525,6 +545,7 @@ A successful run produces:
 3. An inline copy/paste prompt in a single fenced code block, structured per `templates/inline-prompt.md`, with:
    - Read-first sequence containing ledger row + ≥1 operator-supplied path
    - Hard constraints bullets including F-* priority line (if detected or supplied)
+   - **The receiving session's name** (Step 9.0): the `/rename <name>` line in its own one-line fenced block directly above the prompt block, and the same name in the prompt's first line
    - Do-NOT list with ≥1 entry
    - Specific kickoff instruction naming the next-skill invocation
    - **The Step 7.5.1 always-carried rules present**, each written from CLAUDE.md as read at render time (the `carried-rules:` footer line names them) — never from a copy held in this skill or a previous handover

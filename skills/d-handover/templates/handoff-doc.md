@@ -3,6 +3,7 @@
 **Date authored:** {{DATE}}
 **Author session:** {{AUTHOR_NOTE}}
 **Status:** {{STATUS_LINE}}
+**Receiving session's name:** `{{SESSION_NAME}}` (the operator pastes `/rename {{SESSION_NAME}}` into the new tab first)
 **State verification:** {{STATE_VERIFICATION_LINE}} <!-- Step 8.7.1: the commands run + date; every load-bearing fact above carries 🟢+check or ⚠️ INHERITED -->
 
 ---

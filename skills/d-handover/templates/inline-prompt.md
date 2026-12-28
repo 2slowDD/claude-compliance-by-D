@@ -1,3 +1,5 @@
+You are the session `{{SESSION_NAME}}`. If `ListAgents` shows this session under another name, ask the operator to paste the `/rename {{SESSION_NAME}}` line that was printed above this prompt, before anything else.
+
 {{LEAD_PARAGRAPH}}
 
 Do NOT begin coding. Do the environment preconditions and the read-first

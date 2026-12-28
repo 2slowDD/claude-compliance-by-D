@@ -202,6 +202,7 @@ A Claude Code skill that packages a saturated-context session into a copy/paste-
 
 **What it produces:**
 - An inline copy/paste prompt in a single fenced code block (read-first sequence, hard constraints, F-* priority line, do-NOT list, specific kickoff instruction with the next-skill invocation). The carried rules are copied from your CLAUDE.md when the handover is written, so the prompt never carries a stale copy; it also tells the fresh agent to check for other live sessions and lists the open follow-ups in the order it will reach them.
+- A one-line `/rename <name>` block above the prompt that names the receiving session `P<n> <task>` (the tag is left out when the work belongs to no numbered project), so other sessions find it from its first turn.
 - For load-bearing handovers (architectural pivots, paused plans, F-* trade-off tables), also writes a `<date>-<slug>-handoff.md` document under `docs/product-docs/04-development/` that the inline prompt points at.
 - A two-line P11 confirmation strip (`[focus-tasks-ledger updated — handover prep — <path>]`) so the operator can verify the ledger update fired without grepping diffs.
 

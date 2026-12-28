@@ -15,6 +15,11 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — d-handover: every handover names the receiving session
+
+- `skills/d-handover`: new Step 9.0. Every handover prints a `/rename <name>` line in its own block above the prompt, to be pasted into the new tab first. The name is `P<n> <task name>` for work that belongs to one of the operator's numbered projects and the task name alone otherwise; a handover that continues the same task keeps the session's name. The prompt's first line and the handoff doc's header carry the same name, and the audit footer gains a `session-name:` line.
+- `README.md`: the d-handover section lists the rename line.
+
 ### Changed — graded-decision-rubric: the rubric travels to subagents
 
 - `claude-rules/graded-decision-rubric.md`: new part "Subagents — the rule travels in the dispatch prompt", with a Dispatch Checklist row. A subagent asked to choose between approaches or to recommend now names the end goal first, says what each option delivers on it, treats safety as a gate and delivery as the score, shows the ladder before any keep or refusal, and ends its report with "Avenues not taken". The CLAUDE.md block gains a "Propagate" sentence.
