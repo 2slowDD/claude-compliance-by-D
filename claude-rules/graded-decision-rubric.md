@@ -131,6 +131,18 @@ Real decision, CU Scanner 2026-08-27: an insertion into `verifier.js` left 15 st
 
 Note what the ranking did: criterion 5 would have picked "shift" too, but for the wrong reason, and criterion 3 is what actually carries the argument. **Report the criterion that decided it** — that is the part your human partner needs in order to overrule you intelligently.
 
+## Subagents — the rule travels in the dispatch prompt
+
+A subagent that picks an approach, or reports a recommendation, does not read CLAUDE.md, so the rubric reaches it only through its prompt. Without that, the controller receives one option with no account of the ones that were dropped, and grades it second-hand.
+
+Add this row to the [Dispatch Checklist](dispatch-checklist.md) table; its hook then reminds the controller whenever a dispatch that asks for a choice went out without the line:
+
+```markdown
+| P19 | recommend*, option*, approach*, trade-off*, decision*, choose, keep, bail, refuse, exclude, not supported, fallback | End goal | If you choose between approaches or recommend one: name the end goal(s) first; per option say what it delivers on each goal, on a case you counted; safety and security are a gate (pass or fail), delivery is the score; before any keep, refusal or exclusion show the five ladder rungs with their results; if no option meets every goal, say so and name the next design to test; end your report with 'Avenues not taken' and why. |
+```
+
+The line asks for a section named 'Avenues not taken' at the end of the report: what the subagent considered and dropped, and why. That section is what lets the controller see a better option the subagent passed over.
+
 ## How to install
 
 Add to your global `~/.claude/CLAUDE.md`:
@@ -174,5 +186,5 @@ Rank the approaches against these five criteria, **strictly in this order** — 
 
 **The tell you skipped this rule:** a message ending in "want me to…?" / "say the word" / "if you'd like, I can…" with no recommendation attached — **or a "(Recommended)" label on a question-tool option standing in for the grades; or grades that never say what each option delivers against the end goal; or a keep / refusal proposed with no ladder shown.** The rubric goes in the message text; the question tool only collects the answer.
 
-Load this rule at the start of any complex reasoning or coding session, and carry it into every `/d-handover` prompt.
+Load this rule at the start of any complex reasoning or coding session, and carry it into every `/d-handover` prompt. **Propagate:** subagents do not read this file — every dispatch prompt that asks a subagent to choose between approaches or to recommend carries the Dispatch Checklist's P19 line.
 ```

@@ -15,6 +15,12 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Changed — graded-decision-rubric: the rubric travels to subagents
+
+- `claude-rules/graded-decision-rubric.md`: new part "Subagents — the rule travels in the dispatch prompt", with a Dispatch Checklist row. A subagent asked to choose between approaches or to recommend now names the end goal first, says what each option delivers on it, treats safety as a gate and delivery as the score, shows the ladder before any keep or refusal, and ends its report with "Avenues not taken". The CLAUDE.md block gains a "Propagate" sentence.
+- `claude-rules/dispatch-checklist.md`: the example table gains the matching `DECIDE` row.
+- `README.md`: the Dispatch Checklist entry lists the decision rubric among the carried lines.
+
 ### Changed — prime: a small keep is decided by prime
 
 - `skills/prime`: a narrowing of what the product delivers stays the operator's, with one exception. Prime answers a small keep itself: one that sits inside a design the operator already approved, shows the ladder's results, has a counted cost of zero pages and files on the stored scans, and is filed as a debt row (a condition of prime's `DECIDED`). A keep with a counted cost, an uncounted cost, a page class left out, a refusal or a narrower promise to customers still goes to the operator.
