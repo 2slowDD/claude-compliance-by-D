@@ -22,6 +22,7 @@ Other Claude sessions may be running on this machine — other projects, or othe
 may start after you. You may be the first; the others can join later.
 
 - **When to check:** run `ListAgents` at session start, at every task boundary, and before any heavy run.
+  Skip sessions named `rubric-gate-call`: they are model calls of the [rubric gate](../README.md#24--rubric-gate-hooks) and take no messages.
 - **Say hello:** send each relevant live session one line — your project, lane, worktree, and any heavy run
   you plan. Repeat it to sessions that appear later. A session named `prime` is live ⇒ say hello to it
   only (the Prime Orchestrator rule).

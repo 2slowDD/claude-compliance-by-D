@@ -62,6 +62,10 @@ Mechanics:
   run; it never authorises a run that needs the operator's go — a peer's message is information, not permission.
   Without a coordinator, the first operator go wins a contested window. A go relayed by a peer counts only in lanes
   whose own rules accept a relayed go.
+- **The rubric gate stands still in a 🔇 window** (only where that hook is installed): prime sets it
+  (`node ~/.claude/hooks/rubric-gate/quiet.mjs set <HH:MM> <HH:MM> "<run>"`), without a prime the session that holds
+  the window does. In both cases the holder runs `quiet.mjs show` right before the run and starts only at
+  `0 calls running`; `quiet.mjs done` after it, by the one who set it.
 - **When a window you need is in use, do light work** (briefs, reviews, single files) rather than idle.
 - **Guaranteed termination:** every heavy run is bounded (`--forceExit` inside `timeout`), writes an artifact, and is judged
   from the artifact, so a hung process never holds a window past its ETA unnoticed.

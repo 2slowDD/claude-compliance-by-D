@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Leaves a signal for prime when a session stops for the operator: a question dialog (PreToolUse on
-// AskUserQuestion), a permission dialog (PermissionRequest) or an MCP input dialog (Notification,
+// Leaves a signal for prime when a session stops for the operator: a question dialog or a permission
+// dialog (PermissionRequest; it fires when the dialog really opens) or an MCP input dialog (Notification,
 // elicitation_*). Prime waits on these files (skills/prime/scripts/wait-for-signal.mjs) instead of polling.
 //
 // Writes ~/.claude/prime/signals/<epoch ms>-<session id 8>.json, only when ~/.claude/prime/ exists (prime
@@ -15,9 +15,10 @@ try {
   const input = JSON.parse(fs.readFileSync(0, 'utf8'));
   const event = input.hook_event_name || '';
   let kind = null;
+  // PreToolUse fires when a dialog is only attempted, also when another hook sends it back (rubric-gate.mjs).
+  // It is no longer wired for dialogs; the line stays for a settings file that still has the older entry.
   if (event === 'PreToolUse' && input.tool_name === 'AskUserQuestion') kind = 'question dialog';
-  // A question dialog also arrives as a PermissionRequest for AskUserQuestion; PreToolUse already signalled it.
-  else if (event === 'PermissionRequest' && input.tool_name !== 'AskUserQuestion') kind = `permission: ${input.tool_name || 'tool'}`;
+  else if (event === 'PermissionRequest') kind = input.tool_name === 'AskUserQuestion' ? 'question dialog' : `permission: ${input.tool_name || 'tool'}`;
   else if (event === 'Notification' && /^elicitation_(url_)?dialog$/.test(input.notification_type || '')) kind = 'input dialog';
   if (!kind) process.exit(0);
   const sig = path.join(dir, 'signals');

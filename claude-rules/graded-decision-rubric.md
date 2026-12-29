@@ -143,6 +143,18 @@ Add this row to the [Dispatch Checklist](dispatch-checklist.md) table; its hook 
 
 The line asks for a section named 'Avenues not taken' at the end of the report: what the subagent considered and dropped, and why. That section is what lets the controller see a better option the subagent passed over.
 
+**With the rubric gate installed** (`hooks/goal-card.mjs`, `hooks/rubric-gate.mjs`) the line no longer travels in the prompt: the hook gives every subagent the project's goal card and the line when it starts, which also reaches agent types that start without the global rules. Set the row's trigger cell to `(by hook)`, so the reminder stops. A second model that reads the project's files then looks at the decisions themselves; a decision that passes its form check reads like this:
+
+```
+DECISION: <what, one line>
+Goals: <goal 1> · <goal 2> (read in <where>)
+Options: <option> → goal 1: more / same / less than today, on <counted case>; goal 2: …
+Gate: <option> pass | fail on <safety bar> — <evidence>
+Ladder: how often … · smallest unit … · more proof … · guarded … · split …   (only for a keep, refusal, exclusion, narrowing)
+Meets every goal: <option> | none → next design <…>, its test <…>
+Pick: <option>, decided by <criterion>
+```
+
 ## How to install
 
 Add to your global `~/.claude/CLAUDE.md`:

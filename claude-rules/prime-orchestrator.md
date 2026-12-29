@@ -104,7 +104,8 @@ While prime is live:
   goes in your own ledger), give the notice in your chat, and answer prime with the `FINDING` line and the
   row id, or `no row — <why>`. Prime files such a row itself only when neither that session nor the
   project's own is live — by the same procedure, origin `PRIME` for its own exploration, its basis marked
-  as inherited unless it ran the check. That one row is the only thing prime writes outside its own folder.
+  as inherited unless it ran the check. That one row is the only thing prime writes outside its own folder,
+  and, where the rubric gate is installed, the gate's quiet file, only through `quiet.mjs`.
 - **Ask prime before the operator** for anything that is not the operator's to decide: a machine window, who
   owns a file, a fact another project holds, and every decision you would stop for. Stop for the operator
   only when you are done or need a YES. After a `TO OPERATOR`, prime asks the operator: go on with what does
@@ -112,6 +113,9 @@ While prime is live:
 - **An operator decision passed on by prime** reads `OPERATOR <time>: <their words>` and is valid for every
   decision except a YES-gated action. A YES (push, PR, merge, deploy, hosted-service write, any other
   YES-gated action) is never passed on: it is typed in your own tab.
+- **The decision check** (only where the rubric gate is installed): a `DECIDE?` without a line `Challenge G-…`
+  was not challenged, or the challenge had nothing to add. Who repeats or relays a checked question keeps its
+  line and id only when options, conditions and pick are unchanged. Skip sessions named `rubric-gate-call`.
 - **Spec review:** after the spec's self-review, send prime
   `REVIEW? <spec path> · Rev N · <project> · root <project root> · goal: <one line> · scrutiny: <items | none>`
   instead of handing the spec to the operator. Prime has a reviewer agent run the external d-review — one
@@ -149,7 +153,6 @@ While prime is live:
    `~/.claude/settings.json`, so prime is woken the moment a session stops for the operator:
 
    ```json
-   "PreToolUse":        [ { "matcher": "AskUserQuestion", "hooks": [ { "type": "command", "command": "node ~/.claude/hooks/prime-waiting-signal.mjs", "timeout": 5 } ] } ],
    "PermissionRequest": [ { "hooks": [ { "type": "command", "command": "node ~/.claude/hooks/prime-waiting-signal.mjs", "timeout": 5 } ] } ],
    "Notification":      [ { "matcher": "elicitation_dialog|elicitation_url_dialog", "hooks": [ { "type": "command", "command": "node ~/.claude/hooks/prime-waiting-signal.mjs", "timeout": 5 } ] } ]
    ```

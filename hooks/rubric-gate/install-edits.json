@@ -1,0 +1,68 @@
+[
+  {
+    "id": "P19 propagate",
+    "file": "CLAUDE.md",
+    "find": "**Propagate (operator 2026-12-28):** subagents do not read this file — every dispatch prompt that asks a subagent to choose between approaches or to recommend carries the Dispatch Checklist's P19 line.",
+    "put": "**Propagate:** the `goal-card` hook gives every subagent the project's goal card and the decision line at its start; a dispatch prompt no longer has to carry the P19 line.{{LINE_B}} **Decision check (`rubric-gate` hook):** a second model that reads the project's files looks at the kinds of decision named in `~/.claude/rubric-gate/config.json`. While it runs as a trial, nothing comes back. Later a message or a dialog comes back once: send it again, whole, with the missing parts; for chat that is out already write an addendum only. Answer each check in one line: `Challenge G-xxxx: adopted`, `test first: <row or test>`, `not taken, because <evidence>` or `check wrong, because <why>`. A form that passes: DECISION · Goals (read in …) · Options, each with what it delivers on each goal on a counted case · Gate: pass or fail on the safety bar · Ladder, only for a keep, refusal, exclusion or narrowing · Meets every goal: an option, or none and the next design with its test · Pick, decided by which criterion."
+  },
+  {
+    "id": "P22 quiet window",
+    "file": "CLAUDE.md",
+    "find": "- **Bounded runs:** `--forceExit`",
+    "put": "- **The decision check stands still in a 🔇 window:** prime sets it (`node ~/.claude/hooks/rubric-gate/quiet.mjs set <HH:MM> <HH:MM> \"<run>\"`), without prime the session that holds the window does. In both cases the holder runs `quiet.mjs show` right before the run and starts only at `0 calls running`; `quiet.mjs done` after it, by the one who set it.\n- **Bounded runs:** `--forceExit`"
+  },
+  {
+    "id": "P23 skip",
+    "file": "CLAUDE.md",
+    "find": "run `ListAgents` at session start, at every task boundary, and before any heavy run (P22).",
+    "put": "run `ListAgents` at session start, at every task boundary, and before any heavy run (P22). Skip sessions named `rubric-gate-call`: they are model calls of the decision check and take no messages."
+  },
+  {
+    "id": "P24 quiet file",
+    "file": "CLAUDE.md",
+    "find": "That one row is the only thing prime writes outside its own folder.",
+    "put": "That one row is the only thing prime writes outside its own folder, and the gate's quiet file, only through `quiet.mjs`."
+  },
+  {
+    "id": "P24 check",
+    "file": "CLAUDE.md",
+    "find": "- **Propagate:** subagents do not message prime",
+    "put": "- **The decision check:** a `DECIDE?` without a line `Challenge G-…` was not challenged, or the challenge had nothing to add. Who repeats or relays a checked question keeps its line and id only when options, conditions and pick are unchanged. Skip sessions named `rubric-gate-call`.\n- **Propagate:** subagents do not message prime"
+  },
+  {
+    "id": "checklist P19",
+    "file": "CLAUDE.md",
+    "find": "| P19 | recommend*, option*, approach*, trade-off*, decision*, choose, keep, bail, refuse, exclude, not supported, fallback |",
+    "put": "| P19 | (by hook) |"
+  },
+  {
+    "id": "skill hold",
+    "file": "skills/prime/SKILL.md",
+    "find": "Nobody to hold → the solo run may start at once.",
+    "put": "Nobody to hold → the solo run may start at once. In both cases store the window for the decision check first (The decision check, below)."
+  },
+  {
+    "id": "skill overrun",
+    "file": "skills/prime/SKILL.md",
+    "find": "Never assume a window ended.",
+    "put": "Never assume a window ended. A new end goes to the decision check too, and `SLOT DONE` closes its window."
+  },
+  {
+    "id": "skill one row",
+    "file": "skills/prime/SKILL.md",
+    "find": "That one row, with the backup its procedure makes, is the only thing you ever write outside",
+    "put": "That one row, with the backup its procedure makes, and the gate's quiet file, only through `quiet.mjs`, are the only things you ever write outside"
+  },
+  {
+    "id": "skill read-only",
+    "file": "skills/prime/SKILL.md",
+    "find": "you write nothing outside `~/.claude/prime/`, and run nothing",
+    "put": "you write nothing outside `~/.claude/prime/` (except the gate's quiet file, only through `quiet.mjs`), and run nothing"
+  },
+  {
+    "id": "skill section",
+    "file": "skills/prime/SKILL.md",
+    "find": "\n## A session waiting on the operator\n",
+    "put": "\n## The decision check\n\nA second model looks at the sessions' decisions (`rubric-gate` hook, switches in `~/.claude/rubric-gate/config.json`). It makes model calls, so it has to stand still in a 🔇 window. Its scripts lie in `~/.claude/hooks/rubric-gate/`; run them with `node`.\n\n| When | What you do |\n|---|---|\n| You send a 🔇 `HOLD`; or nobody has to be held and you are about to send the `SLOT GO` | `quiet.mjs set <HH:MM> <HH:MM> \"<run>\"`, before your quiet check. Over 3 h add `--operator-go \"<time>\"`. The run starts only at `0 calls running`; for a later start the holder runs `quiet.mjs show` right before it |\n| The window gets a new end | `quiet.mjs extend <HH:MM>` together with the new `HOLD` |\n| `SLOT DONE` | `quiet.mjs done` |\n| A note says that the quiet window is past its end | Ask the holder, then `extend` or `done` |\n| A `DECIDE?` arrives without a line `Challenge G-…` | It was not challenged, or the challenge had nothing to add. `register.mjs show <session name>` says which. Check the recommendation yourself as always |\n| You relay or repeat a checked question | Keep its `Challenge` line and id only when options, conditions and pick are unchanged |\n| The scorecard asks for a sample | `sample.mjs <kind>`; put its result lines before the operator |\n| The scorecard says `NOT WORKING` and a heavy decision lies before you | Start the challenger yourself: a second-tier agent at effort `high` with the text of `prompts/challenge.txt`, the project's goal card, the evidence folders and a neutral brief (goals, question, options, facts; no pick, no grades, not who proposed what) |\n\nSessions named `rubric-gate-call` are model calls of this check: skip them.\n\n## A session waiting on the operator\n"
+  }
+]

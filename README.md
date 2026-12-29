@@ -39,7 +39,9 @@ Thirty-five tools are included:
 | `skills/prime` | Claude Code skill | `/prime` turns one session into the main orchestrator of the other live sessions on the machine: it schedules heavy runs, routes each message to the one session that owns it, spots work two projects could share, and runs the external spec review loop with one reviewer agent per spec. It never gives or passes on a YES — the operator stays the real boss |
 | `claude-rules/prime-orchestrator.md` | CLAUDE.md rule | The other sessions' half of `/prime`: while a session named exactly `prime` is live they say hello to it only, ask it for a slot before any heavy run, send it finished specs for review, and stop for the operator only when done or when a decision is theirs. With no such session the rule sleeps |
 | `hooks/prime-session-title.mjs` | Claude Code hook | Optional `UserPromptSubmit` hook: names the session `prime` when the operator types `/prime`, so other sessions find it under that name |
-| `hooks/prime-waiting-signal.mjs` | Claude Code hook | `PreToolUse` / `PermissionRequest` / `Notification` hook: when a session opens a question, permission or input dialog, it leaves a signal file that wakes prime, so a question for the operator is picked up at once. Writes only where prime has run; prints nothing |
+| `hooks/prime-waiting-signal.mjs` | Claude Code hook | `PermissionRequest` / `Notification` hook: when a session really opens a question, permission or input dialog, it leaves a signal file that wakes prime, so a question for the operator is picked up at once. Writes only where prime has run; prints nothing |
+| `hooks/rubric-gate.mjs` + `hooks/rubric-gate/` | Claude Code hook | Has a session's decisions looked at by a second model that reads the project's files, before a question leaves or right after a text is out. Starts in record-only mode; can hold a message back once, never a session; own installer with a way back (section 24) |
+| `hooks/goal-card.mjs` | Claude Code hook | `SubagentStart` / `UserPromptSubmit` / `SessionStart`: gives every session and every subagent the end goals of its project, and every subagent one line about decisions |
 | `claude-rules/plan-execution-mode.md` | CLAUDE.md rule | When a plan is written, the agent never asks "subagent-driven or native?": it chooses from what the plan shows (how the tasks depend on each other, how many there are, what a mistake would cost), prints a one-line stamp, and starts. A plan from a reviewed spec starts at once; any other plan keeps the usual check-in. Removes one question, no gate |
 
 ---
@@ -586,7 +588,7 @@ See [`claude-rules/prime-orchestrator.md`](claude-rules/prime-orchestrator.md) f
 1. Copy `skills/prime/` to `~/.claude/skills/prime/`.
 2. Paste the block from `claude-rules/prime-orchestrator.md` into `~/.claude/CLAUDE.md`, and amend the coordination rules it changes (its install step 5).
 3. Optional: copy `hooks/prime-session-title.mjs` to `~/.claude/hooks/` and add it to `UserPromptSubmit` in `~/.claude/settings.json`. Without it, type `/rename prime` once after `/prime`.
-4. Recommended: copy `hooks/prime-waiting-signal.mjs` to `~/.claude/hooks/` and add it to `PreToolUse` (matcher `AskUserQuestion`), `PermissionRequest` and `Notification` (matcher `elicitation_dialog|elicitation_url_dialog`); the rule file shows the JSON. Prime is then woken the moment a session stops for the operator.
+4. Recommended: copy `hooks/prime-waiting-signal.mjs` to `~/.claude/hooks/` and add it to `PermissionRequest` and `Notification` (matcher `elicitation_dialog|elicitation_url_dialog`); the rule file shows the JSON. Prime is then woken the moment a session stops for the operator.
 
 ---
 ## 22 — Plan Execution Mode Rule
@@ -633,6 +635,51 @@ python "$env:USERPROFILE\.claude\skills\d-make-intro\scripts\intro.py" setup
 ```
 
 Verify: in a new session say *"/d-make-intro explain how this project works"*; Claude should write the five lines, show you stills, and hand over an MP4 with a table of what is said and shown when.
+
+---
+## 24 — Rubric Gate (hooks)
+
+`hooks/rubric-gate.mjs`, `hooks/rubric-gate/` and `hooks/goal-card.mjs` make the [graded decision rubric](#16--graded-decision-rubric-never-hand-over-an-open-question) hold without anybody asking for it.
+
+**The failure it prevents.** The rubric was loaded in every session and still not applied. Better designs came up only when the operator asked. More rule text did not change that.
+
+**What it does.**
+
+- **Goal cards.** One short private file per project: the end goals, the safety bar, what counts as a failure. Every session and every subagent starts with it.
+- **A second look.** A small model call finds the few texts that hold a real decision. A second model then gets the goals, a neutral brief that does not say what the author picked, and read-only access to the project's files. What it finds that the author's text does not have comes back in at most six points.
+- **No waiting where it can be avoided.** Only a question to another session or a question dialog waits for its look, at most three minutes. Chat text and reports get a note later. Nothing is held back twice in a row, and every failure lets the text out.
+- **One line a day** says how many decisions there were, how many were complete, what the looks changed and what they cost, or that the gate is not working.
+
+**What it does not do.** The form check shows that the parts are there, not that the thinking is good. The second look finds facts, missing conditions and gaps more often than new designs. In the study behind it, 19 stored decisions, it would have changed the choice in 7; a repeat gave the same rate but not the same seven.
+
+**Rights.** The second model has `Read`, `Grep` and `Glob`, only in the folders you list, with key and licence files refused by pattern. Whatever looks like a key in its answer is cut out before the answer is stored or shown. The hook only denies, blocks or adds a note; it never answers a permission question with yes.
+
+**Cost.** About $1 and two minutes per look at list price. `daily_usd` in `config.json` stops new looks for the day.
+
+### Install
+
+Private files first, in a folder of your own (never in a public repo):
+
+| File | Content |
+|---|---|
+| `config.json` | `{"challenge":"record","live_classes":["narrows","asks"],"recheck_decide":"on","sample_rest":15,"daily_usd":20,"check":"record","card":"on","scorecard":"on"}` |
+| `index.json` | per project: `{"SHOP": {"docs": ["/work/shop/docs"], "code": [{"repo": "shop", "sub": "src", "trees": ["/work/shop*"]}]}}` |
+| `goal-cards/SHOP.md` | `<!-- match: ^SHOP\b -->` (a pattern on the session's name), `<!-- line: … -->`, then the card, at most 1 200 characters |
+| `subagent-line-A.txt`, `subagent-line-B.txt` | the line for subagents, long or short; `--line` picks one |
+
+```bash
+node hooks/rubric-gate/install.mjs check   --private <folder> --line A --no-rules   # prints every change, writes nothing
+node hooks/rubric-gate/install.mjs install --private <folder> --line A --no-rules
+node hooks/rubric-gate/install.mjs undo                                             # takes everything out again
+```
+
+Without `--no-rules` it also edits sentences of the `CLAUDE.md` these rules come from, and stops if they are not there.
+
+It starts in **record** mode: looks run and are counted, nobody is told anything. Read the numbers first (`node ~/.claude/hooks/rubric-gate/scorecard.mjs`, and `sample.mjs <kind>` for an independent count), then set `challenge` to `attach` or `check` to `send-back`. `"gate": "off"` stops every model call in every running session within a few seconds, also one that is running.
+
+**Quiet windows.** `quiet.mjs set 14:00 15:30 "<run>"` stops all model calls while you time something, `done` starts what was put off.
+
+Tests: `node --test "tests/rubric-gate/*.test.mjs"` (no model call).
 
 ---
 

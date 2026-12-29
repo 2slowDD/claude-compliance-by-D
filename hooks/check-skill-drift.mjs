@@ -59,12 +59,13 @@ function main() {
     drift.push({ name, state: dir });
   }
 
-  // Hooks: every script the repo publishes under hooks/ must match the installed ~/.claude/hooks copy.
+  // Hooks: every script the repo publishes under hooks/, with its prompts and lists in subfolders, must
+  // match the installed ~/.claude/hooks copy.
   const REPO_HOOKS = path.join(os.homedir(), 'claude-compliance-by-D', 'hooks');
   const LIVE_HOOKS = path.join(os.homedir(), '.claude', 'hooks');
   if (fs.existsSync(REPO_HOOKS)) {
-    for (const file of fs.readdirSync(REPO_HOOKS)) {
-      if (!/\.(mjs|js|cjs)$/.test(file)) continue;
+    for (const file of fs.readdirSync(REPO_HOOKS, { recursive: true }).map(f => f.replace(/\\/g, '/')).sort()) {
+      if (!/\.(mjs|js|cjs|txt|json)$/.test(file)) continue;
       const src = path.join(REPO_HOOKS, file), dst = path.join(LIVE_HOOKS, file);
       if (!fs.existsSync(dst)) { drift.push({ name: `hooks/${file}`, state: 'NOT INSTALLED' }); continue; }
       let a, b;

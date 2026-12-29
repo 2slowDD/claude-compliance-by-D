@@ -15,6 +15,19 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Added — rubric gate: a second look at decisions, and goal cards
+
+- `hooks/rubric-gate.mjs` with `hooks/rubric-gate/`: finds the decisions in messages, question dialogs, chat and subagent reports, and has those that narrow something or ask somebody looked at by a second model that reads the project's files. Starts in record-only mode. Limits: never twice in a row, one wake per prompt, three minutes for a held message, a daily ceiling, every failure lets the text out.
+- `hooks/goal-card.mjs`: every session and subagent starts with the end goals of its project; subagents also get one line about decisions.
+- `hooks/rubric-gate/install.mjs`: installs both, prints every change first with `check`, and takes everything out again with `undo`, including what it replaced.
+- `tests/rubric-gate/`: the first tests of this repo (`node --test`, no model call).
+- `claude-rules/graded-decision-rubric.md`, `heavy-runs-quiet-machine.md`, `live-agent-coordination.md`, `prime-orchestrator.md` and `skills/prime`: what changes where the gate is installed.
+
+### Changed — hooks
+
+- `hooks/prime-waiting-signal.mjs`: a question dialog signals when it really opens (`PermissionRequest`), no longer when it is attempted. Take the `PreToolUse` entry for `AskUserQuestion` out of `settings.json`, or a dialog signals twice.
+- `hooks/check-skill-drift.mjs`: also compares subfolders of `hooks/`, and `.txt` and `.json` files.
+
 ### Changed — d-handover: every handover names the receiving session
 
 - `skills/d-handover`: new Step 9.0. Every handover prints a `/rename <name>` line in its own block above the prompt, to be pasted into the new tab first. The name is `P<n> <task name>` for work that belongs to one of the operator's numbered projects and the task name alone otherwise; a handover that continues the same task keeps the session's name. The prompt's first line and the handoff doc's header carry the same name, and the audit footer gains a `session-name:` line.
