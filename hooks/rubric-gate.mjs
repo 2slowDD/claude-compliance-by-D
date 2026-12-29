@@ -12,7 +12,9 @@
 // It can only deny, block, add a note or say nothing, so it never widens a permission. Every failure
 // lets the text out. Switches: ~/.claude/rubric-gate/config.json, read at every event.
 import fs from 'node:fs';
-import { T, dir, config, claim, drop, sleep, alive, hash, log, readJson, writeJson, clock, day, sessionName, projectOf } from './rubric-gate/common.mjs';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { T, dir, config, claim, drop, sleep, alive, hash, log, readJson, writeJson, clock, day, sessionName, projectOf, OWN, OWNDIR } from './rubric-gate/common.mjs';
 import { quiet, sweep, overdueNote } from './rubric-gate/quiet.mjs';
 import * as reg from './rubric-gate/register.mjs';
 
@@ -131,9 +133,10 @@ async function turnEnd() {
 }
 async function newPrompt() {
   const woken = WAKE.test(String(input.prompt || '')); mark('turn', input.session_id, { prompt: input.prompt_id, woken, at: Date.now() }); if (woken) return;
-  try { fs.mkdirSync(dir('state'), { recursive: true }); fs.appendFileSync(dir('state', `prompts-${day()}.txt`), '.'); sweep(); reg.startPrune(); } catch { /* housekeeping */ }
+  try { fs.mkdirSync(dir('state'), OWNDIR); fs.appendFileSync(dir('state', `prompts-${day()}.txt`), '.', OWN); sweep(); reg.startPrune(); const late = new Date().getHours() >= 19; if ([late && 'evening', 'morning'].filter((x) => x && claim(dir('state', 'counted', `${day()}-${x}`))).length) spawn(process.execPath, [fileURLToPath(new URL('./rubric-gate/share.mjs', import.meta.url)), late ? 'evening' : 'closed'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch { /* housekeeping */ }
   const parts = [];
   if (!cfg.bad) { parts.push(overdueNote(input.session_id, who())); for (const r of reg.readyFor(input.session_id, cfg)) if (reg.hand(r.id, 'next prompt')) parts.push(reg.note(r, cfg, true).text); }
+  if (cfg.stopped) parts.push(await import('./rubric-gate/scorecard.mjs').then((m) => m.stopNote(cfg), () => ''));
   if (cfg.bad || cfg.scorecard === 'on') parts.push(await import('./rubric-gate/scorecard.mjs').then((m) => m.scorecardNote(), () => ''));
   const t = parts.filter(Boolean).join('\n\n'); if (t) say('UserPromptSubmit', { additionalContext: t });
 }

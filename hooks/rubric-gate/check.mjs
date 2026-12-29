@@ -3,13 +3,13 @@
 // reads the project's files -> comparison with the message. The challenger is never told that somebody
 // has already picked. Every end is written down; a check that fails lets the message out unchecked.
 import fs from 'node:fs';
-import { T, dir, config, claim, spent, log, alive, sleep, projectOf } from './common.mjs';
+import { T, dir, config, claim, log, alive, sleep, projectOf } from './common.mjs';
 import { quiet } from './quiet.mjs';
 import { call, prompt } from './model.mjs';
 import { evidence } from './evidence.mjs';
 import * as reg from './register.mjs';
 
-const id = process.argv[2], born = Date.now(), usd = {}, secs = {}; let t0 = born;
+const id = process.argv[2], born = Date.now(), usd = {}, secs = {}; let t0 = born, tokens = 0;
 const json = (s) => { try { return JSON.parse(s.match(/\{[\s\S]*\}/)[0]); } catch { return null; } };
 class End extends Error { constructor(status, how, more = {}) { super(how); Object.assign(this, { status, how, more }); } }
 let c = reg.read(id);
@@ -20,7 +20,7 @@ const stop = () => (quiet() ? 'quiet window' : c.pid && !alive(c.pid) ? 'session
 async function ask(what, effort, input, roots) {
   const left = T.check - (Date.now() - t0); if (left <= 0) throw new End('error', 'timeout');
   const r = await call({ what, id, effort, sys: prompt(what), input, roots, limit: Math.min(T[what], left), stop });
-  usd[what] = (usd[what] || 0) + (r.usd || 0); secs[what] = Math.round((r.ms || 0) / 100) / 10;
+  usd[what] = (usd[what] || 0) + (r.usd || 0); tokens += r.tokens || 0; secs[what] = Math.round((r.ms || 0) / 100) / 10;
   if (r.owed || r.stopped === 'quiet window') throw new End('owed', r.owed || r.stopped);
   if (r.stopped) throw new End('error', r.stopped); if (r.err) throw new End('error', `${what}: ${r.err}`);
   return r.text;
@@ -53,7 +53,6 @@ function trigger(cfg) {
   const place = { channel: c.channel, head: c.head }, of = c.news.map((i) => reg.classOf(c.decisions[i], place));
   const cls = ['narrows', 'asks', 'rest'].find((k) => of.includes(k) && cfg.live_classes.includes(k));
   if (cfg.challenge === 'off') throw new End('passed', 'challenge off', { cls: of[0] });
-  if (!reg.allowed({ ...place, asks: c.news.some((i) => reg.asks(c.decisions[i], place)) }, spent(), cfg.daily_usd)) throw new End('passed', 'over the ceiling', { cls: cls || 'rest', sample: false });
   let sample = !!c.sample; // an owed check comes here again and keeps its place
   if (!cls && !sample) { // S1: the first texts outside the live classes are looked at too, but nobody is told
     for (let n = 1; n <= cfg.sample_rest && !sample; n++) sample = of.includes('rest') && claim(dir('state', 'sample-rest', String(n)), id);
@@ -79,7 +78,7 @@ if (c && ['new', 'owed'].includes(c.status) && claim(reg.file(id, `run${c.runs}`
     if (isOff(cfg)) throw new End('error', 'switched off');
     save({ status: 'judging', checkPid: process.pid, started: Date.now(), runs: c.runs + 1 });
     if (!c.decisions) await judge(cfg);
-    trigger(cfg); // also for an owed check: the ceiling and the switches are asked at every start
+    trigger(cfg); // also for an owed check: the switches are asked at every start
     await challenge();
   } catch (e) { end = e instanceof End ? e : new End('error', `check: ${String(e?.message || e).slice(0, 160)}`); }
   const now = config(); // the switch may have moved while the check ran
@@ -87,6 +86,6 @@ if (c && ['new', 'owed'].includes(c.status) && claim(reg.file(id, `run${c.runs}`
   if (['none', 'known'].includes(end.status) && !c.link) claim(reg.file(id, 'over'));
   const sum = Object.values(usd).reduce((a, b) => a + b, 0), over = (c.news || []).map((i) => c.decisions[i]);
   log({ ev: 'check', id, session: c.session.slice(0, 8), project: c.project || '', channel: c.channel, head: c.head || '', status: end.status, how: end.how, cls: c.cls, sample: !!c.sample, repeat: !!c.repeat, decisions: over.length, subject: over.map((d) => d.subject).join(' · '), about: over.map((d) => d.about).join(','),
-    asked: c.channel === 'closing' ? over.some((d) => d.to_operator) : undefined, missing: c.missing || [], points: (c.points || []).filter((p) => p.changes !== 'nothing').length, usd: Math.round(sum * 10000) / 10000, secs, took: Math.round((Date.now() - born) / 1000), mode: now.challenge });
+    asked: c.channel === 'closing' ? over.some((d) => d.to_operator) : undefined, missing: c.missing || [], points: (c.points || []).filter((p) => p.changes !== 'nothing').length, usd: Math.round(sum * 10000) / 10000, tokens, secs, took: Math.round((Date.now() - born) / 1000), mode: now.challenge });
   for (let n = 0; n < c.runs; n++) if (n < c.runs - 1) try { fs.unlinkSync(reg.file(id, `run${n}`)); } catch { /* gone */ }
 }

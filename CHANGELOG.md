@@ -17,7 +17,7 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ### Added — rubric gate: a second look at decisions, and goal cards
 
-- `hooks/rubric-gate.mjs` with `hooks/rubric-gate/`: finds the decisions in messages, question dialogs, chat and subagent reports, and has those that narrow something or ask somebody looked at by a second model that reads the project's files. Starts in record-only mode. Limits: never twice in a row, one wake per prompt, three minutes for a held message, a daily ceiling, every failure lets the text out.
+- `hooks/rubric-gate.mjs` with `hooks/rubric-gate/`: finds the decisions in messages, question dialogs, chat and subagent reports, and has those that narrow something or ask somebody looked at by a second model that reads the project's files. Starts in record-only mode. Limits: never twice in a row, one wake per prompt, three minutes for a held message, a stop when the gate's own calls were 10 % or more of a day's total use, every failure lets the text out. Its daily line speaks in percent of the week and in tokens. Its files are readable by their owner only.
 - `hooks/goal-card.mjs`: every session and subagent starts with the end goals of its project; subagents also get one line about decisions.
 - `hooks/rubric-gate/install.mjs`: installs both, prints every change first with `check`, and takes everything out again with `undo`, including what it replaced.
 - `tests/rubric-gate/`: the first tests of this repo (`node --test`, no model call).

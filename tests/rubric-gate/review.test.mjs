@@ -27,8 +27,8 @@ test('files and values that hold a password are closed', () => {
   const v = 'pQ7xKd2mZr9TfLw4BvYc8NhGs3JtEa6U'; for (const t of [`REDIS_PASSWORD=${v}`, `"REDISPASSWORD": "${v.toLowerCase()}"`, `redis://default:${v}@host.example:6379`, `the value is ${v}, as stored`]) assert.notEqual(m.clean(t), t);
   for (const t of ['the password field: required on 2 forms', 'https://example.com/a:b/c@2x.png', 'dropSelfInflictedLoadErrorsForDelay2ndPass', 'src/analysis/verifier-runner-sweep-2026-12-29.test.js', '86e19e98a1b2c3d4e5f60718293a4b5c6d7e8f90', 'NOTE_2_ABOUT_THE_REDIS_password_in_logs']) assert.equal(m.clean(t), t);
 });
-test('an owed check that starts again meets the ceiling and the switches', async () => {
-  reset({ daily_usd: 0.05 }); fs.writeFileSync(s.at(`gate/state/spend-${c.day()}.txt`), '9\n'); const x = { status: 'owed', runs: 1, decisions: [D()], news: [0], missing: [], cls: 'asks' }; const a = make({}, x), b = make({}, x); window(); await done(); await until(() => r.read(a).status !== 'owed' && r.read(b).status !== 'owed'); await calm(); assert.equal(s.asked('challenge'), 0); assert.equal(r.read(a).how, 'over the ceiling');
+test('an owed check that starts again meets the switches', async () => {
+  reset({ challenge: 'off' }); const x = { status: 'owed', runs: 1, decisions: [D()], news: [0], missing: [], cls: 'asks' }; const a = make({}, x), b = make({}, x); window(); await done(); await until(() => r.read(a).status !== 'owed' && r.read(b).status !== 'owed'); await calm(); assert.equal(s.asked('challenge'), 0); assert.equal(r.read(a).how, 'challenge off');
   reset({ challenge: 'off', check: 'off' }); make({ status: 'owed' }); make({}, x); window(); await done(); await sleep(900); for (const w of ['judge', 'brief', 'challenge']) assert.equal(s.asked(w), 0, w);
   reset({ challenge: 'record' }); const k = make({}, { ...x, cls: 'rest', sample: true }); r.start(k); await until(() => ['ready', 'done'].includes(r.read(k).status)); assert.equal(s.asked('challenge'), 1);
 });
@@ -70,8 +70,8 @@ test('a process number that Windows gave away again heals by age', () => {
 test('a card with a broken pattern harms only itself', async () => {
   reset(); fs.writeFileSync(s.at('cards/A0.md'), '<!-- match: ^(broken -->\nx\n'); try { assert.equal(c.projectOf('X1 lane').key, 'X1'); fs.writeFileSync(s.at('t.jsonl'), JSON.stringify({ type: 'custom-title', customTitle: 'X1 lane' }) + '\n'); const x = await run('goal-card.mjs', { session_id: 'k', hook_event_name: 'SubagentStart', transcript_path: s.at('t.jsonl') }, s.env()); assert.match(x.out, /every page works[\s\S]*THE LINE/); } finally { fs.rmSync(s.at('cards/A0.md')); }
 });
-test('a place in the sample is taken only by a check that runs', async () => { reset({ sample_rest: 2, daily_usd: 0 }); const id = make({ channel: 'mid', head: '' }); r.start(id); await until(() => r.read(id).status === 'passed'); assert.equal(r.read(id).how, 'over the ceiling'); assert.equal(fs.existsSync(s.at('gate/state/sample-rest/1')), false); });
-test('the scorecard counts a check that was owed and ran later once, with both costs', () => { const row = (o) => ({ at: 1, ev: 'check', id: 'G-1', decisions: 1, missing: [], points: 0, usd: 1, ...o }); assert.match(sc.scoreLine([row({ status: 'owed' }), row({ status: 'done', at: 2 })], { cfg: { challenge: 'attach', check: 'record', daily_usd: 20 }, label: 'x' }), /: 1 decision · 1 complete.* 1 looked at.*\$2 of 20/); });
+test('a place in the sample is taken only by a check that runs', async () => { reset({ sample_rest: 2, challenge: 'off' }); const id = make({ channel: 'mid', head: '' }); r.start(id); await until(() => r.read(id).status === 'passed'); assert.equal(r.read(id).how, 'challenge off'); assert.equal(fs.existsSync(s.at('gate/state/sample-rest/1')), false); });
+test('the scorecard counts a check that was owed and ran later once, with both costs', () => { const row = (o) => ({ at: 1, ev: 'check', id: 'G-1', decisions: 1, missing: [], points: 0, usd: 1, ...o }); assert.match(sc.scoreLine([row({ status: 'owed' }), row({ status: 'done', at: 2 })], { cfg: { challenge: 'attach', check: 'record', week_percent_usd: 10 }, label: 'x' }), /: 1 decision · 1 complete.* 1 looked at.*0\.2 % of the weekly limit/); });
 test('housekeeping of a full register holds no hook up', async () => { reset(); const old = Date.now() - 2 * 86400000; for (let i = 0; i < 1500; i++) { const f = r.file(`G-${(4096 + i).toString(16)}`); fs.writeFileSync(f, JSON.stringify({ id: `G-${(4096 + i).toString(16)}`, at: old, status: 'none', session: 'x' })); fs.writeFileSync(f.replace('.json', '.over'), ''); } const x = await hook({ session_id: sid(), hook_event_name: 'UserPromptSubmit', prompt: 'go' }); assert.ok(x.ms < 2500, String(x.ms)); await until(() => fs.readdirSync(s.at('gate/register')).length === 0, 30000); assert.equal(r.all(0, true).length, 0); });
 test('a text without a decision costs later events nothing', async () => { reset({}, { judge: { decisions: [] } }); const id = make({}); r.start(id); await until(() => fs.existsSync(r.file(id, 'over'))); assert.equal(r.all().length, 0); assert.equal(r.all(0, true)[0].status, 'none'); });
 
@@ -80,7 +80,7 @@ function place() { const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-inst-'
   fs.writeFileSync(path.join(priv, 'config.json'), fs.readFileSync(s.at('gate/config.json'))); fs.writeFileSync(path.join(priv, 'index.json'), '{}'); fs.writeFileSync(path.join(priv, 'subagent-line-B.txt'), 'x'); fs.writeFileSync(path.join(priv, 'goal-cards/X1.md'), 'x'); return { home, at, priv, go: (cmd, ...a) => spawnSync(process.execPath, [INST, cmd, '--home', home, '--private', priv, '--line', 'B', '--no-rules', ...a], { encoding: 'utf8' }), end: () => fs.rmSync(home, { recursive: true, force: true }) }; }
 test('the installer reads everything first, checks its options, and can be undone from half-way', () => {
   reset(); let p = place(); fs.rmSync(path.join(p.priv, 'index.json')); for (const cmd of ['check', 'install']) assert.match(p.go(cmd).stdout, /nothing was changed.*index\.json/, cmd); assert.equal(fs.readFileSync(p.at('hooks/prime-waiting-signal.mjs'), 'utf8'), '// old signal\n'); p.end();
-  p = place(); for (const o of [['--usd', '$20'], ['--live', 'narrow'], ['--recheck', 'maybe']]) assert.match(p.go('install', ...o).stdout, /nothing was changed/, o.join(' ')); p.end();
+  p = place(); for (const o of [['--live', 'narrow'], ['--recheck', 'maybe']]) assert.match(p.go('install', ...o).stdout, /nothing was changed/, o.join(' ')); p.end();
   p = place(); fs.mkdirSync(p.at('hooks/rubric-gate/check.mjs.new'), { recursive: true }); const x = p.go('install'); assert.notEqual(x.status, 0); assert.ok(fs.existsSync(p.at('rubric-gate/undo.json'))); fs.rmSync(p.at('hooks/rubric-gate/check.mjs.new'), { recursive: true }); const u = p.go('undo'); assert.equal(u.status, 0, u.stdout + u.stderr); assert.equal(fs.readFileSync(p.at('hooks/prime-waiting-signal.mjs'), 'utf8'), '// old signal\n'); assert.equal(fs.existsSync(p.at('hooks/rubric-gate.mjs')), false); assert.equal(p.go('install').status, 0); p.end();
 });
 
@@ -101,16 +101,16 @@ test('pictures of settings and copies of wp-config are closed', () => {
 });
 test('the scorecard counts second looks at the same decision apart', () => {
   const row = (o) => ({ at: 1, ev: 'check', id: 'G-1', status: 'done', decisions: 1, missing: [], points: 0, usd: 1, ...o }), l = [row({}), row({ id: 'G-2', repeat: true }), row({ id: 'G-3', repeat: true, status: 'ready', points: 2 })];
-  for (const mode of ['record', 'attach']) assert.match(sc.scoreLine(l, { cfg: { challenge: mode, check: 'record', daily_usd: 20 }, label: 'x' }), /3 looked at.*2 of them a second time, 1 with something new/, mode);
+  for (const mode of ['record', 'attach']) assert.match(sc.scoreLine(l, { cfg: { challenge: mode, check: 'record' }, label: 'x' }), /3 looked at.*2 of them a second time, 1 with something new/, mode);
 });
 test('the answer of another session does not take the place of the author\'s', () => {
   reset(); const id = make({ session: 'author-1' }, { status: 'ready', cls: 'asks' }); r.recordAnswers(`Challenge ${id}: not taken, because x`, 'other-1'); r.recordAnswers(`Challenge ${id}: adopted`, 'author-1'); r.recordAnswers(`Challenge ${id}: adopted`, 'author-1');
   assert.equal(r.read(id).answer.kind, 'adopted'); const a = s.log().filter((x) => x.ev === 'answer'); assert.deepEqual(a.map((x) => [x.kind, !!x.other]), [['not taken', true], ['adopted', false]]);
-  assert.match(sc.scoreLine([...a, { ...a[0], kind: 'adopted' }], { cfg: { challenge: 'attach', check: 'send-back', daily_usd: 20 }, label: 'x' }), /: 1 pick changed/);
+  assert.match(sc.scoreLine([...a, { ...a[0], kind: 'adopted' }], { cfg: { challenge: 'attach', check: 'send-back' }, label: 'x' }), /: 1 pick changed/);
 });
 test('one check that died among several is no broken gate; one of one, or two, is', () => {
   const ok = (k) => Array.from({ length: k }, (_, i) => ({ at: 1, ev: 'check', id: i, status: 'done', decisions: 1, missing: [], points: 0, usd: 0 }));
-  const w = (k, died) => sc.warnings({ rowsOfDay: ok(k), allRows: [], cfg: { challenge: 'record', check: 'record', daily_usd: 20, live_classes: [] }, prompts: 1, owed: 0, died: Array.from({ length: died }, () => ({ at: 1 })) }).join('\n');
+  const w = (k, died) => sc.warnings({ rowsOfDay: ok(k), allRows: [], cfg: { challenge: 'record', check: 'record', live_classes: [] }, prompts: 1, owed: 0, died: Array.from({ length: died }, () => ({ at: 1 })) }).join('\n');
   assert.equal(w(3, 1), ''); assert.match(w(0, 1), /NOT WORKING/); assert.match(w(3, 2), /NOT WORKING/);
 });
 test('switching the gate off ends a check that is running, in a call and before the next one', async () => {
@@ -119,7 +119,8 @@ test('switching the gate off ends a check that is running, in a call and before 
 });
 test('a postponed check whose process died at the start does not block the others and starts again', async () => {
   reset(); const x = { status: 'owed', runs: 1, decisions: [D()], news: [0], missing: [], cls: 'asks' }, a = make({}, x); await sleep(20); const b = make({}, x); fs.writeFileSync(r.file(a, 'run1'), '');
-  r.startOwed(); await until(() => r.read(b).status === 'ready'); assert.equal(r.read(b).status, 'ready'); assert.equal(r.read(a).status, 'owed');
+  const soon = new Date(Date.now() + 500); fs.utimesSync(r.file(a, 'run1'), soon, soon); // a new file's time can lie a moment ahead of the clock
+  r.startOwed(); await until(() => r.read(b).status === 'ready'); assert.equal(r.read(b).status, 'ready', JSON.stringify([r.read(b), s.log().slice(-4)])); assert.equal(r.read(a).status, 'owed');
   const old = new Date(Date.now() - 3600000); fs.utimesSync(r.file(a, 'run1'), old, old); r.startOwed(); await until(() => r.read(a).status === 'ready'); assert.equal(r.read(a).status, 'ready');
 });
 test('waiting for an older check does not shorten the own one, and reports do not queue behind each other', async () => {
@@ -128,7 +129,7 @@ test('waiting for an older check does not shorten the own one, and reports do no
   reset(); make({ channel: 'report', head: '' }, busy); id = make({ channel: 'report', head: '', at: Date.now() + 5 }); const t = Date.now(); r.start(id); await until(() => s.asked('judge')); assert.ok(Date.now() - t < 1500, String(Date.now() - t));
 });
 test('the installer refuses an option it does not know or an empty value', () => {
-  reset(); const p = place(); for (const o of [['--usd', ''], ['--usd=5'], ['--usd'], ['--lives', 'asks'], ['--live', '--recheck', 'on']]) assert.match(p.go('install', ...o).stdout, /nothing was changed/, o.join(' ')); assert.equal(p.go('check', '--usd', '5').status, 0); p.end();
+  reset(); const p = place(); for (const o of [['--live', ''], ['--live=asks'], ['--live'], ['--lives', 'asks'], ['--usd', '5'], ['--live', '--recheck', 'on']]) assert.match(p.go('install', ...o).stdout, /nothing was changed/, o.join(' ')); assert.equal(p.go('check', '--recheck', 'on').status, 0); p.end();
 });
 test('the way back works when a script is gone', () => {
   reset(); const p = place(); assert.equal(p.go('install').status, 0); fs.renameSync(p.at('hooks/check-skill-drift.mjs'), p.at('moved.mjs')); const u = p.go('undo'); assert.equal(u.status, 0, u.stdout + u.stderr);

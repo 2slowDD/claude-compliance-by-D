@@ -57,7 +57,6 @@ export function verdict({ known: id, answered, channel, head, resend }, state, c
 export const asks = (d, { channel, head }) => channel === 'dialog' || (channel === 'message' && (head === 'DECIDE?' || head === 'WAITING')) || (channel === 'closing' && !!d.to_operator);
 export const classOf = (d, place) => (d.narrowing ? 'narrows' : asks(d, place) ? 'asks' : 'rest');
 // From two thirds of the day's money on, only what is on its way to prime or the operator is challenged.
-export const allowed = ({ channel, asks: a }, spent, limit) => spent < limit && (spent < (limit * 2) / 3 || waits(channel) || (channel === 'closing' && a));
 
 const KINDS = [['adopted', /^adopted/i], ['test first', /^test first/i], ['not taken', /^not taken/i], ['check wrong', /^check wrong/i]];
 export const answers = (text) => [...String(text).matchAll(/^[>\s*`]*Challenge (G-[0-9a-f]{4})[*`]*:[*`]*\s*(.*)$/gm)].map((m) => ({ id: m[1], kind: KINDS.find(([, r]) => r.test(m[2]))?.[0] || 'other', line: m[2].slice(0, 300) }));
@@ -98,8 +97,8 @@ export function startOwed(every = false) {
   const cfg = config(); if (quiet() || cfg.bad || (cfg.challenge === 'off' && cfg.check === 'off')) return 0; let n = 0;
   for (const r of all()) {
     if (r.status !== 'owed') continue; if (!every && calls().length > 3) break;
-    const run = file(r.id, `run${r.runs}`); let age = -1; try { age = Date.now() - fs.statSync(run).mtimeMs; } catch { /* not started */ }
-    if (age >= 0 && age < T.check + 60000) continue; if (age >= 0 && !drop(run)) continue; // just starting; or its process died before it could write
+    const run = file(r.id, `run${r.runs}`); let age; try { age = Date.now() - fs.statSync(run).mtimeMs; } catch { /* not started */ }
+    if (age < T.check + 60000) continue; if (age !== undefined && !drop(run)) continue; // just starting; or its process died before it could write
     start(r.id); n++; if (!every) break;
   }
   return n;

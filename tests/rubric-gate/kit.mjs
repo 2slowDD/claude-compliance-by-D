@@ -9,7 +9,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const HOOKS = path.join(ROOT, 'hooks');
 export const FAKE = path.join(ROOT, 'tests', 'rubric-gate', 'fake-claude.mjs');
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export const CONFIG = { challenge: 'attach', live_classes: ['narrows', 'asks'], recheck_decide: 'on', sample_rest: 0, daily_usd: 20, check: 'send-back', card: 'on', scorecard: 'on' };
+export const CONFIG = { challenge: 'attach', live_classes: ['narrows', 'asks'], recheck_decide: 'on', sample_rest: 0, check: 'send-back', card: 'on', scorecard: 'on' };
 const FAST = { hold: 8000, report: 4000, check: 10000, judge: 4000, brief: 4000, challenge: 6000, compare: 4000, waiter: 12000, slotWait: 300, poll: 30, watch: 60, settle: 200, spent: 300 };
 
 export function scratch(config = {}) {

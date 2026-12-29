@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { T, takeSlot, freeSlot, writeJson, spend, sleep, log } from './common.mjs';
+import { T, takeSlot, freeSlot, writeJson, spend, sleep, log, config, saveLimit } from './common.mjs';
 import { quiet } from './quiet.mjs';
 
 export const MODEL = 'claude-opus-5-6';
@@ -32,27 +32,30 @@ export async function call({ what, id, effort, sys, input, roots, limit, stop = 
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'rubric-gate-'));
   try {
     if (quiet()) return { owed: 'quiet window' }; // asked after the place is taken: `quiet.mjs set` stores first and counts places second
-    const off = stop(); if (off) return { stopped: off };
+    const off = stop() || (config().stopped ? 'switched off' : null); if (off) return { stopped: off };
     const env = { ...process.env, RUBRIC_GATE_CHILD: '1' };
     for (const k of Object.keys(env)) if (/^CLAUDE/i.test(k) && !/TOKEN|OAUTH|CONFIG_DIR|GIT_BASH/i.test(k)) delete env[k];
     delete env.CLAUDE_CODE_MESSAGING_TOKEN; env.CLAUDE_CODE_DISABLE_CLAUDE_MDS = '1'; env.CLAUDE_CODE_DISABLE_AUTO_MEMORY = '1';
-    const args = ['-p', '--name', 'rubric-gate-call', '--model', MODEL, '--effort', effort, '--output-format', 'json', '--setting-sources', '', '--strict-mcp-config', '--no-session-persistence', '--no-chrome', '--system-prompt', sys,
+    const args = ['-p', '--name', 'rubric-gate-call', '--model', MODEL, '--effort', effort, '--output-format', 'stream-json', '--verbose', '--setting-sources', '', '--strict-mcp-config', '--no-session-persistence', '--no-chrome', '--system-prompt', sys,
       ...(roots ? ['--tools', 'Read,Grep,Glob', '--permission-mode', 'default', '--disallowedTools', DENY.join(','), ...(roots.length ? ['--add-dir', ...roots] : [])] : ['--tools', ''])];
     const t = Date.now(); const [cmd, pre] = /\.[cm]?js$/.test(bin) ? [process.execPath, [bin]] : [bin, []]; // an npm install is a script, not a program
     const p = spawn(cmd, [...pre, ...args], { cwd, env, windowsHide: true });
     writeJson(place, { pid: process.pid, child: p.pid, at: t, what, id });
-    let out = '', err = '', why = ''; p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d)); p.stdin.on('error', () => {});
+    // Line by line, because a reader's stream holds every file it read. Two lines count: the usage limit and the answer.
+    let rest = '', err = '', why = '', j = null; p.stdout.setEncoding('utf8'); p.stderr.setEncoding('utf8'); p.stderr.on('data', (d) => (err += d));
+    const line = (l) => { if (!/"type":"(result|rate_limit_event)"/.test(l)) return; let o; try { o = JSON.parse(l); } catch { return; } if (o.type === 'result') j = o; else if (o.type === 'rate_limit_event') saveLimit(o.rate_limit_info); };
+    p.stdout.on('data', (d) => { const l = (rest + d).split('\n'); rest = l.pop(); l.forEach(line); }); p.stdin.on('error', () => {});
     const watch = setInterval(() => { const w = stop(); if (w && !why) { why = w; p.kill(); } }, T.watch), end = setTimeout(() => { why ||= 'timeout'; p.kill(); }, limit);
     const code = await new Promise((r) => { p.on('error', (x) => r(String(x.code || x))); p.on('close', r); p.stdin.end(input); });
-    clearInterval(watch); clearTimeout(end);
-    let j = null; try { j = JSON.parse(out); } catch { /* unreadable */ }
+    clearInterval(watch); clearTimeout(end); line(rest);
+    const tokens = Object.values(j?.modelUsage || {}).reduce((a, m) => a + (m.inputTokens || 0) + (m.outputTokens || 0) + (m.cacheReadInputTokens || 0) + (m.cacheCreationInputTokens || 0), 0);
     const usd = Number(j?.total_cost_usd) || (why ? (Date.now() - t) / 100000 : 0); // a call that is ended names no cost: one cent a second, as measured for the challenger
-    if (what !== 'reader') spend(usd); // the sample is not under the day's ceiling
+    spend(usd);
     const ms = Date.now() - t; let keys = 0; const tidy = (x) => clean(x, () => keys++); // before anything is stored, shown or passed on
-    if (why === 'timeout') return { err: 'timeout', ms, usd }; if (why) return { stopped: why, ms, usd };
-    if (!j || j.is_error || typeof j.result !== 'string') return { err: `no answer (${code}): ${tidy(j?.result || err || out).slice(0, 160)}`, ms, usd };
+    if (why === 'timeout') return { err: 'timeout', ms, usd, tokens }; if (why) return { stopped: why, ms, usd, tokens };
+    if (!j || j.is_error || typeof j.result !== 'string') return { err: `no answer (${code}): ${tidy(String(j?.result || err || rest || 'no result line')).slice(0, 160)}`, ms, usd, tokens };
     const text = tidy(j.result); if (keys) log({ ev: 'removed', id, what, pieces: keys });
-    return { text, ms, usd };
+    return { text, ms, usd, tokens };
   } finally { freeSlot(place); try { fs.rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* the temp folder is cleaned by the system */ } }
 }
 

@@ -22,7 +22,6 @@ test('a reader: three tools, its folders, every deny pattern absolute, no allow 
   const a = last('challenge').args; assert.equal(a[a.indexOf('--tools') + 1], 'Read,Grep,Glob'); assert.equal(a[a.indexOf('--add-dir') + 1], s.at('evidence')); assert.ok(!a.includes('--allowedTools')); assert.equal(a[a.indexOf('--permission-mode') + 1], 'default');
   const deny = a[a.indexOf('--disallowedTools') + 1].split(','); for (const p of ['*.pem', '*.key', '*.pfx', '.env*', '*credential*', '*secret*', 'id_rsa*', '*licen[cs]e-data*']) assert.ok(deny.includes(`Read(//**/${p})`), p); assert.ok(deny.includes('Read(~/.claude/**)') && deny.includes('Read(~/.ssh/**)'));
 });
-test('a reading of the sample is not booked under the ceiling', async () => { const b = c.spent(); await m.call({ what: 'reader', id: 'G-1', effort: 'high', sys: m.prompt('reader'), input: 'x', roots: [], limit: 4000 }); assert.equal(c.spent(), b); });
 test('failures: no binary, crash, garbled, error answer, time limit', async () => {
   process.env.CLAUDE_CODE_EXECPATH = s.at('none.exe'); const p = process.env.PATH; process.env.PATH = ''; assert.equal((await ask({})).err, 'no binary'); process.env.PATH = p; process.env.CLAUDE_CODE_EXECPATH = FAKE;
   for (const x of ['CRASH', 'GARBLED', 'ERROR']) { s.say({ judge: x }); assert.ok((await ask({})).err, x); }

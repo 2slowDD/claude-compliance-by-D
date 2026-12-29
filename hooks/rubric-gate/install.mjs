@@ -1,7 +1,7 @@
 // Installs the rubric gate into ~/.claude, and takes it out again with one command.
 //
 //   node install.mjs check   --private <dir> --line A|B        prints every change, writes nothing
-//   node install.mjs install --private <dir> --line A|B [--live narrows,asks] [--recheck on|off] [--usd 20]
+//   node install.mjs install --private <dir> --line A|B [--live narrows,asks] [--recheck on|off]
 //   node install.mjs undo
 //
 // --no-rules leaves CLAUDE.md and the prime skill alone: for a machine without the rules of this repo.
@@ -15,9 +15,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { wrongKeys } from './common.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), HOOKS = path.dirname(HERE);
-const VALUES = ['home', 'private', 'line', 'live', 'recheck', 'usd'];
+const VALUES = ['home', 'private', 'line', 'live', 'recheck'];
 const GATE = /[\\/]hooks[\\/](?:rubric-gate|goal-card)\.mjs/;
-const rd = (f) => fs.readFileSync(f, 'utf8'), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); const tmp = `${f}.new`; fs.writeFileSync(tmp, t);
+const rd = (f) => fs.readFileSync(f, 'utf8'), wr = (f, t) => { let mode = 0o600; try { mode = fs.statSync(f).mode & 0o777; } catch { /* a new file is for its owner */ }
+  fs.mkdirSync(path.dirname(f), { recursive: true, mode: 0o700 }); const tmp = `${f}.new`; fs.rmSync(tmp, { force: true }); fs.writeFileSync(tmp, t, { mode });
   for (let i = 0; ; i++) try { fs.renameSync(tmp, f); return; } catch (e) { if (i > 40) { fs.rmSync(tmp, { force: true }); throw e; } Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25); } }; // Windows refuses while somebody reads the file
 
 // `half`: the way back out of an install that stopped in the middle; the old wording may still stand there.
@@ -62,7 +63,7 @@ function main(argv) {
   for (const f of [...new Set(edits.map((e) => e.file))]) { const r = applyEdits(rd(at(f)), edits.filter((e) => e.file === f)); if (r.missing.length) return fail(`${f}: these sentences are not there exactly once: ${r.missing.join(', ')}`); texts[f] = r.text; }
   const before = JSON.parse(rd(at('settings.json'))), { settings, removed, created } = addEntries(before, process.execPath, home);
   if (JSON.stringify(removeEntries(settings, removed, created)) !== JSON.stringify({ ...before, hooks: before.hooks ?? {} })) return fail('settings.json: taking the entries out again does not give the old file');
-  const cfg = JSON.parse(rd(path.join(priv, 'config.json'))); cfg.live_classes = opt('live', cfg.live_classes.join(',')).split(',').filter(Boolean); cfg.recheck_decide = opt('recheck', cfg.recheck_decide); cfg.daily_usd = Number(opt('usd', cfg.daily_usd));
+  const cfg = JSON.parse(rd(path.join(priv, 'config.json'))); cfg.live_classes = opt('live', cfg.live_classes.join(',')).split(',').filter(Boolean); cfg.recheck_decide = opt('recheck', cfg.recheck_decide);
   const wrong = wrongKeys(cfg); if (wrong.length) return fail(`these switches have no valid value: ${wrong.join(', ')}`);
   // Everything is read before anything is written: a missing file stops the install, not half of it.
   const out = {}, scripts = {}, copied = ['rubric-gate.mjs', 'goal-card.mjs', ...files(HERE).map((f) => path.join('rubric-gate', f))];

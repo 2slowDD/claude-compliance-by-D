@@ -12,4 +12,5 @@ if (a?.rules) a = (a.rules.find(([s]) => input.split('<text>').pop().includes(s)
 a ??= { judge: { decisions: [] }, brief: 'BRIEF', challenge: 'CHALLENGE', compare: { adds: [] }, reader: { points: [] } }[what];
 if (a === 'CRASH') process.exit(3);
 if (a === 'GARBLED') { process.stdout.write('{"result": "not'); process.exit(0); }
-process.stdout.write(JSON.stringify({ type: 'result', is_error: a === 'ERROR', result: typeof a === 'string' ? a : JSON.stringify(a), total_cost_usd: 0.1 }));
+const line = (o) => process.stdout.write(JSON.stringify(o) + '\n'), limit = get('limit.json'); line({ type: 'system', subtype: 'init' }); if (limit) line({ type: 'rate_limit_event', rate_limit_info: { rateLimitType: 'seven_day', unifiedWindows: limit } });
+process.stdout.write(JSON.stringify({ type: 'result', is_error: a === 'ERROR', result: typeof a === 'string' ? a : JSON.stringify(a), total_cost_usd: 0.1, modelUsage: { one: { inputTokens: 100, outputTokens: 200, cacheReadInputTokens: 1000, cacheCreationInputTokens: 200 } } }));

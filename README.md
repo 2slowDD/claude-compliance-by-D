@@ -648,13 +648,15 @@ Verify: in a new session say *"/d-make-intro explain how this project works"*; C
 - **Goal cards.** One short private file per project: the end goals, the safety bar, what counts as a failure. Every session and every subagent starts with it.
 - **A second look.** A small model call finds the few texts that hold a real decision. A second model then gets the goals, a neutral brief that does not say what the author picked, and read-only access to the project's files. What it finds that the author's text does not have comes back in at most six points.
 - **No waiting where it can be avoided.** Only a question to another session or a question dialog waits for its look, at most three minutes. Chat text and reports get a note later. Nothing is held back twice in a row, and every failure lets the text out.
-- **One line a day** says how many decisions there were, how many were complete, what the looks changed and what they cost, or that the gate is not working.
+- **One line a day** says how many decisions there were, how many were complete, what the looks changed and what they used of the week, or that the gate is not working.
 
 **What it does not do.** The form check shows that the parts are there, not that the thinking is good. The second look finds facts, missing conditions and gaps more often than new designs. In the study behind it, 19 stored decisions, it would have changed the choice in 7; a repeat gave the same rate but not the same seven.
 
 **Rights.** The second model has `Read`, `Grep` and `Glob`, only in the folders you list, with key and licence files refused by pattern. Whatever looks like a key in its answer is cut out before the answer is stored or shown. The hook only denies, blocks or adds a note; it never answers a permission question with yes.
 
-**Cost.** About $1 and two minutes per look at list price. `daily_usd` in `config.json` stops new looks for the day.
+**What it uses.** One look takes about two minutes and about half a million tokens. One rule stops it: a day that is over and of whose total use the gate's own calls were 10 % or more (`stop_share`). Then it makes no further call, tells you with your next prompt, and stays off until you have looked at it (`node ~/.claude/hooks/rubric-gate/scorecard.mjs go-on`). Nothing stops it in the middle of a day: right after a start one check can be half of very little.
+
+`share.mjs` counts the share in the background, from the usage fields of your transcripts: with the first prompt after 19:00 for the time being, and with the first prompt of the next working day for good. Every kind of token is weighed by its list price; on a subscription nobody pays it. Set `week_percent_usd` to the amount that makes up 1 % of your weekly limit, and the daily line also speaks in percent of the week.
 
 ### Install
 
@@ -662,7 +664,7 @@ Private files first, in a folder of your own (never in a public repo):
 
 | File | Content |
 |---|---|
-| `config.json` | `{"challenge":"record","live_classes":["narrows","asks"],"recheck_decide":"on","sample_rest":15,"daily_usd":20,"check":"record","card":"on","scorecard":"on"}` |
+| `config.json` | `{"challenge":"record","live_classes":["narrows","asks"],"recheck_decide":"on","sample_rest":15,"stop_share":10,"check":"record","card":"on","scorecard":"on"}` |
 | `index.json` | per project: `{"SHOP": {"docs": ["/work/shop/docs"], "code": [{"repo": "shop", "sub": "src", "trees": ["/work/shop*"]}]}}` |
 | `goal-cards/SHOP.md` | `<!-- match: ^SHOP\b -->` (a pattern on the session's name), `<!-- line: … -->`, then the card, at most 1 200 characters |
 | `subagent-line-A.txt`, `subagent-line-B.txt` | the line for subagents, long or short; `--line` picks one |

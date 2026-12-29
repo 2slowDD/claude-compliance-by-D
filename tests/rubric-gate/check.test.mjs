@@ -47,7 +47,6 @@ test('record: the result counts as handed over; a sample is challenged but never
   reset({ challenge: 'record', sample_rest: 1 }); s.say({ judge: { decisions: [D()] }, compare: P }); const a = await go({}); assert.equal(a.status, 'ready'); assert.ok(!a.handed); assert.deepEqual(a.was, { challenge: 'record', check: r.read(a.id).was.check }); assert.equal(r.stateOf(a, 'record'), 'handed'); assert.equal(r.stateOf(a, 'attach'), 'ready');
   const b = await go({ channel: 'mid', head: '' }); assert.equal(b.sample, true); assert.equal(b.status, 'ready'); assert.equal((await go({ channel: 'mid', head: '', text: 'x' })).status, 'passed'); assert.equal(r.stateOf(b, 'record'), 'none');
 });
-test('the ceiling: the judge still runs, the challenger does not', async () => { reset({ daily_usd: 0.05 }); s.say({ judge: { decisions: [D()] } }); await go({}); const c = await go({}); assert.equal(c.how, 'over the ceiling'); assert.equal(s.asked('challenge'), 0); assert.equal(s.asked('judge'), 2); });
 test('failures end as error with the reason', async () => {
   for (const [say, why] of [[{ judge: 'GARBLED' }, /no answer/], [{ judge: 'no json' }, /unreadable/], [{ judge: { decisions: [D()] }, challenge: 'CRASH' }, /no answer/]]) { reset(); s.say(say); const c = await go({}); assert.equal(c.status, 'error'); assert.match(c.how, why); }
   reset(); s.say({ judge: { decisions: [D()] }, ms: { challenge: 9000 } }); assert.match((await go({})).how, /timeout/);

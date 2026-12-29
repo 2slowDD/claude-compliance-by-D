@@ -26,10 +26,6 @@ test('classes: narrows first, asks by form, the judge only for closing texts', (
   assert.equal(k({ narrowing: true }, 'mid'), 'narrows'); assert.equal(k({ narrowing: true }, 'report'), 'narrows'); assert.equal(k({}, 'message', 'DECIDE?'), 'asks'); assert.equal(k({}, 'message', 'WAITING'), 'asks'); assert.equal(k({ to_operator: true }, 'message', 'DECIDED'), 'rest');
   assert.equal(k({}, 'dialog'), 'asks'); assert.equal(k({ to_operator: true }, 'closing'), 'asks'); assert.equal(k({}, 'closing'), 'rest'); assert.equal(k({ to_operator: true }, 'mid'), 'rest'); assert.equal(k({ to_operator: true }, 'report'), 'rest');
 });
-test('the ceiling: two thirds, then all', () => {
-  const on = (o, spent) => r.allowed({ channel: 'mid', asks: false, ...o }, spent, 20);
-  assert.equal(on({}, 13), true); assert.equal(on({}, 14), false); assert.equal(on({ channel: 'message' }, 14), true); assert.equal(on({ channel: 'closing', asks: true }, 14), true); assert.equal(on({ channel: 'message' }, 20), false);
-});
 test('states, also of a check whose process is gone and of results from the time of record', () => {
   const st = (x, o = {}, mode = 'attach') => r.stateOf(r.read(make(o, x)), mode);
   assert.equal(st({}), 'handed'); assert.equal(st({ status: 'passed' }), 'none'); assert.equal(st({ sample: true }), 'none'); assert.equal(st({ status: 'error' }), 'failed'); assert.equal(st({ status: 'owed' }), 'owed');

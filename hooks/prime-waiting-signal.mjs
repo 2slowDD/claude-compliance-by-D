@@ -22,11 +22,11 @@ try {
   else if (event === 'Notification' && /^elicitation_(url_)?dialog$/.test(input.notification_type || '')) kind = 'input dialog';
   if (!kind) process.exit(0);
   const sig = path.join(dir, 'signals');
-  fs.mkdirSync(sig, { recursive: true });
+  fs.mkdirSync(sig, { recursive: true, mode: 0o700 });
   const at = Date.now();
   const sid = String(input.session_id || 'unknown');
   fs.writeFileSync(path.join(sig, `${at}-${sid.slice(0, 8)}.json`), JSON.stringify({
     at, kind, session_id: sid, transcript_path: input.transcript_path || null, cwd: input.cwd || null,
-  }));
+  }), { mode: 0o600 });
 } catch { /* a signal is a hint; never fail the session */ }
 process.exit(0);
