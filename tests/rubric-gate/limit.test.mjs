@@ -72,7 +72,7 @@ test('the count: every answer once, only its own day, the gate\'s own calls adde
 test('the day before is closed by itself with the first prompt, and the daily line waits for its share', async () => {
   const s = scratch(); try {
     spentOn(s, 1, 1); sessions(s, 'a.jsonl', [answer('m1', 1, written(1))]); fs.writeFileSync(s.at('gate/log.jsonl'), JSON.stringify({ at: new Date(`${dayOf(1)}T12:00:00`).getTime(), ev: 'check', id: 'G-1', status: 'done', decisions: 1, missing: [], points: 0, usd: 1, tokens: 900000 }) + '\n');
-    const a = await ask(s); assert.doesNotMatch(a.out, /1 decision/); assert.ok(await until(() => share(s, 1))); const b = await ask(s); assert.match(b.out, /1 decision .* used 4\.8 % of the day's total use \(it stops at 10 %\), 0\.9 M tokens/); assert.doesNotMatch((await ask(s)).out, /1 decision/);
+    const a = await ask(s); assert.doesNotMatch(a.out, /1 decision/); assert.ok(await until(() => share(s, 1))); const b = await ask(s); assert.match(b.out, /1 text with a decision .* used 4\.8 % of the day's total use \(it stops at 10 %\), 0\.9 M tokens/); assert.doesNotMatch((await ask(s)).out, /1 decision/);
   } finally { s.end(); }
 });
 

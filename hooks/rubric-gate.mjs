@@ -90,7 +90,7 @@ async function report() {
   for (const t = Date.now(); Date.now() - t < T.report; await sleep(T.poll)) {
     const c = reg.read(id); if (!c) return; if (['new', 'judging'].includes(c.status)) { if (reg.running(c)) continue; return; }
     if (!c.missing?.length) return;
-    const n = reg.note({ ...c, channel: 'message' }, { ...cfg, challenge: 'record' }); sendBack(id); log({ ev: 'sentback', id, channel: 'report', missing: c.missing, points: 0, waited: Math.round((Date.now() - t) / 1000) });
+    const n = reg.note({ ...c, channel: 'message', sub: true }, { ...cfg, challenge: 'record' }); sendBack(id); log({ ev: 'sentback', id, channel: 'report', missing: c.missing, points: 0, waited: Math.round((Date.now() - t) / 1000) });
     return back ? deny(n.text) : answer({ decision: 'block', reason: n.text });
   }
   log({ ev: 'late', id, waited: Math.round(T.report / 1000) });

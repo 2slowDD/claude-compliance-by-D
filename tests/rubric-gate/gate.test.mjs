@@ -23,7 +23,7 @@ const why = (x) => x.json?.hookSpecificOutput?.permissionDecisionReason || '';
 const quiet = () => until(() => !r.all().some((x) => ['new', 'judging', 'running'].includes(x.status)));
 
 test('an incomplete DECIDE? is held once with parts, points and id; the second version goes out', async () => {
-  reset(); say(); const a = sid(), x = await send(a, 'DECIDE? A or B'); assert.equal(x.json.hookSpecificOutput.permissionDecision, 'deny'); for (const w of ['end goal', 'POINT-1', 'Challenge G-', 'Send it again']) assert.ok(why(x).includes(w), w);
+  reset(); say(); const a = sid(), x = await send(a, 'DECIDE? A or B'); assert.equal(x.json.hookSpecificOutput.permissionDecision, 'deny'); for (const w of ['end goal', 'POINT-1', 'Challenge G-', 'Send it again', '**Rubric gate G-', 'at the end of the message too']) assert.ok(why(x).includes(w), w);
   const id = why(x).match(/G-\w{4}/)[0]; s.say({ judge: { decisions: [D({ known: id })] } }); const y = await send(a, `DECIDE? A, goal g\nChallenge ${id}: adopted`); assert.equal(y.out, ''); assert.equal(y.code, 0); await quiet(); assert.equal(s.asked('challenge'), 1); assert.equal(r.read(id).answer.kind, 'adopted');
 });
 test('complete and nothing to add: out untouched; record: out at once, counted', async () => {
@@ -79,7 +79,7 @@ test('no waiting process in record, in a script run, or when the program is gone
 });
 test('a report: sent back once at the hand-back, not again at SubagentStop; without the hand-back at SubagentStop; the controller gets the points', async () => {
   reset({}, { judge: { decisions: [D({ narrowing: true, missing: ['per_option'] })] } }); const a = sid(), back = (m) => hook({ session_id: a, agent_id: 'ag1', agent_type: 'general-purpose', hook_event_name: 'PreToolUse', tool_name: 'SubagentHandback', tool_input: { message: m }, tool_use_id: 'h' }), end = (o) => hook({ session_id: a, agent_id: 'ag1', agent_type: 'general-purpose', hook_event_name: 'SubagentStop', last_assistant_message: TEXT, stop_hook_active: false, ...o });
-  const x = await back(TEXT); assert.match(why(x), /each option delivers/); assert.ok(!why(x).includes('POINT-1')); assert.equal((await back(`${TEXT} better`)).out, ''); assert.equal((await end({})).out, ''); await quiet(); assert.match((await round(a)).err, /subagent's report[\s\S]*POINT-1/);
+  const x = await back(TEXT); assert.match(why(x), /each option delivers/); assert.ok(!why(x).includes('POINT-1') && !why(x).includes('Rubric gate G-')); assert.equal((await back(`${TEXT} better`)).out, ''); assert.equal((await end({})).out, ''); await quiet(); assert.match((await round(a)).err, /subagent's report[\s\S]*POINT-1[\s\S]*Rubric gate G-/);
   reset({}, { judge: { decisions: [D({ narrowing: true, missing: ['per_option'] })] } }); const y = await end({ agent_id: 'ag2' }); assert.equal(y.json.decision, 'block'); assert.equal((await end({ agent_id: 'ag2', stop_hook_active: true })).out, '');
 });
 test('quiet window: the message goes out at once with a note, the check is owed', async () => {

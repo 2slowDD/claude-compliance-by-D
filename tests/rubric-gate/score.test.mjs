@@ -12,8 +12,12 @@ const DAYROWS = [k({ id: 'G-1' }), k({ id: 'G-2', status: 'ready', points: 3, mi
   { ev: 'sentback', id: 'G-2', channel: 'message', missing: ['ladder'], waited: 120 }, { ev: 'sentback', id: 'G-3', channel: 'message', missing: ['end_goal'], waited: 60 }, { ev: 'resent', id: 'G-2', missing: 0 }, { ev: 'answer', id: 'G-2', kind: 'adopted' }, { ev: 'answer', id: 'G-3', kind: 'test first' }, { ev: 'answer', id: 'G-9', kind: 'check wrong' }, { ev: 'late', id: 'G-3' }];
 
 test('the line equals the count by hand', () => {
-  assert.equal(m.scoreLine(DAYROWS, { cfg: { ...CONFIG, week_percent_usd: 40 }, label: '28 Dec', share: 2.4 }), 'Rubric, 28 Dec: 5 decisions · 2 complete at first · 1 fixed after a send-back · 2 went out incomplete · 3 looked at: 1 pick changed, 1 to be tested · 1 check called wrong · 1 not checked in time · used 2.4 % of the day\'s total use (it stops at 10 %), 0.1 % of the weekly limit · held 3 min');
-  assert.equal(m.scoreLine(DAYROWS.filter((r) => r.ev === 'check'), { cfg: { ...CONFIG, challenge: 'record', check: 'record' }, label: '28 Dec', share: 2.4 }), 'Rubric, 28 Dec (trial, nothing is held back): 5 decisions · 2 complete at first · 3 would have been sent back as incomplete · 3 looked at, 2 with something to say · used 2.4 % of the day\'s total use (it stops at 10 %)');
+  assert.equal(m.scoreLine(DAYROWS, { cfg: { ...CONFIG, week_percent_usd: 40 }, label: '28 Dec', share: 2.4 }), 'Rubric, 28 Dec: 4 texts with a decision · 2 complete at first · 1 fixed after a send-back · 1 went out incomplete · 3 looked at: 1 finding adopted, 1 to be tested, 0 not taken · 1 finding called wrong · 1 not checked in time · used 2.4 % of the day\'s total use (it stops at 10 %), 0.1 % of the weekly limit · held 3 min');
+  assert.equal(m.scoreLine(DAYROWS.filter((r) => r.ev === 'check'), { cfg: { ...CONFIG, challenge: 'record', check: 'record' }, label: '28 Dec', share: 2.4 }), 'Rubric, 28 Dec (trial, nothing is held back): 4 texts with a decision · 2 complete at first · 2 would have been sent back as incomplete · 3 looked at, 2 with something to say · used 2.4 % of the day\'s total use (it stops at 10 %)');
+});
+test('the line counts findings, not answers', () => {
+  const l = m.scoreLine([...DAYROWS.filter((r) => r.ev !== 'answer'), { ev: 'answer', id: 'G-2', kind: 'adopted', each: ['test first', 'adopted', 'adopted', 'not taken'] }], { cfg: CONFIG, label: 'x' });
+  assert.match(l, /: 2 findings adopted, 1 to be tested, 1 not taken/); assert.ok(!l.includes('called wrong'));
 });
 test('every warning of the scorecard', () => {
   const w = (rowsOfDay, o = {}) => m.warnings({ rowsOfDay, allRows: rowsOfDay, cfg: CONFIG, prompts: 50, owed: 0, ...o }).join('\n');
@@ -25,7 +29,7 @@ test('a class that authors seldom take up asks for the sample; one that pays doe
   const many = (yes) => Array.from({ length: 20 }, (_, i) => [k({ id: `G-${i}`, status: 'ready', points: 1 }), { ev: 'answer', id: `G-${i}`, cls: 'narrows', kind: i < yes ? 'adopted' : 'not taken' }]).flat();
   const w = (r) => m.warnings({ rowsOfDay: DAYROWS, allRows: r, cfg: CONFIG, prompts: 9, owed: 0 }).join('\n'); assert.match(w(many(3)), /sample\.mjs narrows/); assert.equal(w(many(4)), '');
 });
-test('the note comes once a day and names the day before', async () => { const y = Date.now() - 86400000; fs.writeFileSync(s.at('gate/log.jsonl'), DAYROWS.map((r) => JSON.stringify({ at: y, ...r })).join('\n') + '\n'); const n = await m.scorecardNote(); assert.match(n, /first line of your reply[\s\S]*5 decisions/); assert.equal(await m.scorecardNote(), ''); });
+test('the note comes once a day and names the day before', async () => { const y = Date.now() - 86400000; fs.writeFileSync(s.at('gate/log.jsonl'), DAYROWS.map((r) => JSON.stringify({ at: y, ...r })).join('\n') + '\n'); const n = await m.scorecardNote(); assert.match(n, /first line of your reply[\s\S]*4 texts with a decision/); assert.equal(await m.scorecardNote(), ''); });
 test('the bars: five on, one off, between them the operator', () => { assert.deepEqual([0, 1, 2, 4, 5, 9].map((n) => p.bar(n, 15)), ['off', 'off', 'operator', 'operator', 'on', 'on']); });
 test('the count takes only points that hold, are new and were handed over', () => {
   const pt = (o) => ({ what: 'x', holds: 'yes', in_message: false, effect: 'pick', handed: true, ...o });

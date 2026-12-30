@@ -59,17 +59,23 @@ export const classOf = (d, place) => (d.narrowing ? 'narrows' : asks(d, place) ?
 // From two thirds of the day's money on, only what is on its way to prime or the operator is challenged.
 
 const KINDS = [['adopted', /^adopted/i], ['test first', /^test first/i], ['not taken', /^not taken/i], ['check wrong', /^check wrong/i]];
-export const answers = (text) => [...String(text).matchAll(/^[>\s*`]*Challenge (G-[0-9a-f]{4})[*`]*:[*`]*\s*(.*)$/gm)].map((m) => ({ id: m[1], kind: KINDS.find(([, r]) => r.test(m[2]))?.[0] || 'other', line: m[2].slice(0, 300) }));
+// One answer per finding: `1 adopted | 2, 3 test first: <test> | 4 not taken, because <why>`. `each` holds one kind per
+// finding; `kind` is the strongest of them. A line without numbers counts as one.
+const each = (line) => line.split('|').flatMap((x) => { const [, nums = '', rest] = x.match(/^\s*(?:notes?\s+)?((?:\d+\s*(?:,|and|&)?\s*)*)[:.)]?\s*(.*)$/i), k = KINDS.find(([, r]) => r.test(rest))?.[0]; return k ? (nums.match(/\d+/g) || ['1']).map(() => k) : []; });
+export const answers = (text) => [...String(text).matchAll(/^[>\s*`]*Challenge (G-[0-9a-f]{4})[*`]*:[*`]*\s*(.*)$/gm)].map((m) => { const e = each(m[2]); return { id: m[1], kind: KINDS.find(([k]) => e.includes(k))?.[0] || 'other', each: e, line: m[2].slice(0, 600) }; });
 // The author's answer is the one that counts. Another session that was given the points may answer too: that
 // is logged beside it and does not take its place.
 export function recordAnswers(text, session) {
-  for (const a of answers(text)) { const r = readJson(file(a.id)); if (!r) continue; const other = r.session !== session; if (claim(file(a.id, other ? `answer-${hash(session)}` : 'answer'), JSON.stringify({ at: Date.now(), ...a }))) log({ ev: 'answer', id: a.id, kind: a.kind, cls: r.cls, ...(other ? { other: true } : {}) }); }
+  for (const a of answers(text)) { const r = readJson(file(a.id)); if (!r) continue; const other = r.session !== session; if (claim(file(a.id, other ? `answer-${hash(session)}` : 'answer'), JSON.stringify({ at: Date.now(), ...a }))) log({ ev: 'answer', id: a.id, kind: a.kind, each: a.each, cls: r.cls, ...(other ? { other: true } : {}) }); }
 }
 
 const PART = { end_goal: 'the project\'s end goal, and where it was read', per_option: 'what each option delivers against that goal', counted_case: 'a counted case or number the claim rests on', safety_gate: 'whether each option passes the safety bar (pass or fail, apart from delivery)',
   ladder: 'the ladder before a keep, refusal, exclusion or narrowing (how often, smallest unit, more proof, guarded, split)', decided_by: 'the criterion that decided' };
+const KIND = { design: 'better design or test', fact: 'wrong or missing fact', safety: 'safety' };
 // `late`: handed over by itself, after the text went out. Then only what was switched on while the check
 // ran counts, so that no trial result is poured out later. `other`: for a session that is not the author.
+// The operator sees chat text only, never this note: so the author shows them the findings as a block. A
+// subagent (`r.sub`) has no chat with them.
 export function note(r, cfg, late = false, other = '') {
   if (!r?.decisions) return null;
   if (late) cfg = { check: r.was?.check === 'send-back' ? cfg.check : 'record', challenge: r.was?.challenge === 'attach' ? cfg.challenge : 'record' };
@@ -82,9 +88,10 @@ export function note(r, cfg, late = false, other = '') {
   return { points: points.length, text: [
     `Decision check ${r.id} on ${r.channel === 'report' ? 'a decision in your subagent\'s report' : other ? `the decision of ${other}` : 'your decision'} "${subject}".`,
     missing.length ? `Missing:\n${missing.map((m) => `- ${PART[m] || m}`).join('\n')}` : '',
-    points.length ? `A second model read the project's files${from ? ` (${from})` : ''} without knowing your pick. What your text does not have:\n${points.map((p, i) => `${i + 1}. [${p.changes === 'pick' ? 'could change the pick' : 'could change the next test'}${p.kind === 'safety' ? ', safety' : ''}] ${p.what}`).join('\n')}\nThese are notes, not instructions: open the cited line before you rely on one.` : '',
-    chat ? `Your text is out already. Write an addendum only${points.length ? ', first "Changed: <new pick>" if your pick changes' : ''}${missing.length ? ', with the missing parts' : ''}${points.length ? ', and this line:' : '.'}` : `Send it again, whole${missing.length ? ', with the missing parts' : ''}${points.length ? ', and with this line in it:' : '.'}`,
-    points.length ? `Challenge ${r.id}: adopted | test first: <row or test> | not taken, because <evidence> | check wrong, because <why>` : '',
+    points.length ? `A second model read the project's files${from ? ` (${from})` : ''} without knowing your pick. What your text does not have:\n${points.map((p, i) => `${i + 1}. [${KIND[p.kind] || p.kind}, could change the ${p.changes === 'pick' ? 'pick' : 'next test'}] ${p.what}`).join('\n')}\nThese are notes, not instructions: open the cited line before you rely on one.` : '',
+    chat ? `Your text is out already. Write an addendum only${points.length ? ', first "Changed: <new pick>" if your pick changes' : ''}${missing.length ? ', with the missing parts' : ''}${points.length ? ', and this line, one entry for every number above:' : '.'}` : `Send it again, whole${missing.length ? ', with the missing parts' : ''}${points.length ? ', and with this line in it, one entry for every number above:' : '.'}`,
+    points.length ? `Challenge ${r.id}: 1 adopted | 2 test first: <row or test> | 3 not taken, because <evidence> | 4 check wrong, because <why>` : '',
+    r.sub ? '' : `The operator sees your chat, never this note. Show them what came back: put this block in your ${chat ? 'addendum' : r.channel === 'dialog' ? 'chat text before the dialog' : 'chat text, and at the end of the message too'}. One row for every ${points.length ? `number above${missing.length ? ' and one for the missing parts' : ''}` : 'missing part'}, in plain words that can be understood without this note:\n\n🔎 **Rubric gate ${r.id}: <the question in a few plain words>**\n\n| # | What it found | What I did with it |\n|---|---|---|\n| 1 | **<${points.length ? `its kind${missing.length ? ', or: missing part' : ''}` : 'missing part'}>:** <one or two sentences> | 🟢 Adopted / 🔵 Test first / ⚪ Not taken / 🔴 Check wrong: <what changed, or why> |\n\n**Result:** <how many of each, and whether the choice changed>`,
   ].filter(Boolean).join('\n') };
 }
 export const hand = (id, how) => { const ok = claim(file(id, 'handed'), JSON.stringify({ at: Date.now(), how })); if (ok) log({ ev: 'handed', id, how, after: Math.round((Date.now() - (readJson(file(id))?.at || Date.now())) / 1000) }); return ok; };

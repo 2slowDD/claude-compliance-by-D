@@ -41,11 +41,25 @@ test('unknown ids: an answer line for a check that does not exist breaks nothing
   const t = 'text\nChallenge G-1a2b: not taken, because src/a.js L4 shows it\n> Challenge G-3c4d: adopted\nno Challenge G-5e6f: adopted'; assert.deepEqual(r.answers(t).map((a) => [a.id, a.kind]), [['G-1a2b', 'not taken'], ['G-3c4d', 'adopted']]);
   r.recordAnswers(t, 's1'); const id = make({}); r.recordAnswers(`Challenge ${id}: test first: count it`, r.read(id).session); assert.equal(r.read(id).answer.kind, 'test first'); assert.ok(s.log().some((l) => l.ev === 'answer' && l.id === id));
 });
+test('an answer line is counted finding by finding (three lines as sessions wrote them on the first live day)', () => {
+  const each = (x) => { const a = r.answers(`Challenge G-1a2b: ${x}`)[0]; return [a.kind, a.each.join()]; };
+  assert.deepEqual(each('1 test first: follow-up row, stored rows first | 2 adopted, my "lucky load" is withdrawn | 3 adopted, E4 hands it on | 4 adopted, wording below'), ['adopted', 'test first,adopted,adopted,adopted']);
+  assert.deepEqual(each('adopted | test first: a recount | not taken, because it is in the design'), ['adopted', 'adopted,test first,not taken']);
+  assert.deepEqual(each('adopted — notes 1, 2 and 5 checked by me'), ['adopted', 'adopted']); assert.deepEqual(each('1, 2 and 5 adopted | 3: check wrong, because L4'), ['adopted', 'adopted,adopted,adopted,check wrong']);
+  assert.deepEqual(each('see below'), ['other', '']);
+});
 test('the note: missing parts, points, id, how to go on; nothing to say is no note', () => {
   const x = { status: 'ready', missing: ['end_goal', 'ladder'], points: [{ what: 'P1', kind: 'design', changes: 'pick' }, { what: 'P2', kind: 'fact', changes: 'nothing' }], evidence: { trees: [{ tree: 'T', commit: 'abc' }] } };
   const id = make({}, x), n = r.note(r.read(id), { challenge: 'attach', check: 'send-back' }); for (const w of [id, 'end goal', 'ladder', 'P1', 'abc', `Challenge ${id}:`, 'Send it again']) assert.ok(n.text.includes(w), w); assert.ok(!n.text.includes('P2'));
   assert.ok(!r.note(r.read(id), { challenge: 'record', check: 'send-back' }).text.includes('P1')); assert.equal(r.note(r.read(id), { challenge: 'record', check: 'record' }), null);
   assert.match(r.note(r.read(make({ channel: 'closing' }, x)), { challenge: 'attach', check: 'record' }).text, /addendum only/); assert.equal(r.note(r.read(make({}, { missing: [], points: [] })), { challenge: 'attach', check: 'send-back' }), null);
+});
+test('the note asks for a block in the chat, because the operator never sees the note itself', () => {
+  const x = { status: 'ready', missing: ['end_goal'], points: [{ what: 'P1', kind: 'design', changes: 'pick' }] }, on = { challenge: 'attach', check: 'send-back' }, block = (id) => `**Rubric gate ${id}:`;
+  for (const o of [{}, { channel: 'dialog' }, { channel: 'closing' }, { channel: 'report', agent: 'x' }]) { const id = make(o, x), t = r.note(r.read(id), on).text; for (const w of [block(id), '| What it found | What I did with it |', '**Result:**']) assert.ok(t.includes(w), `${o.channel}: ${w}`); }
+  const late = make({}, { ...x, was: on }); assert.ok(r.note(r.read(late), on, true).text.includes(block(late))); // a result that came after the message had left
+  const id = make({}, { ...x, points: [] }); assert.ok(r.note(r.read(id), on).text.includes(block(id))); // missing parts alone are shown too
+  const sub = r.note({ ...r.read(id), sub: true }, on).text; assert.ok(sub.includes('end goal') && !sub.includes('Rubric gate')); // a subagent has no chat with the operator
 });
 test('ready and open results belong to their session; samples and results of record are not offered', () => {
   const cfg = { challenge: 'attach', check: 'record' }, p = [{ what: 'P', kind: 'fact', changes: 'test' }], id = make({ session: 's7', channel: 'mid' }, { status: 'ready', points: p, was: cfg }); make({ session: 's7' }, { status: 'ready', points: p, was: cfg, sample: true }); make({ session: 's7' }, { status: 'ready', points: p, was: { challenge: 'record', check: 'record' } });

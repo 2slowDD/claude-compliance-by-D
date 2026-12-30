@@ -16,13 +16,13 @@ export function use(usd, tokens, cfg, share, week) {
   return [l && `used ${l}`, week !== undefined && `week now at ${week} %`].filter(Boolean).join(' · ');
 }
 export function scoreLine(r, { cfg, label, share, week }) {
-  const checks = only(r, 'check'), last = new Map(checks.map((x) => [x.id ?? x, x])), dec = [...last.values()].filter((x) => x.decisions > 0), sum = (l) => l.reduce((a, x) => a + x.decisions, 0);
-  const whole = sum(dec.filter((x) => !x.missing.length)), trial = cfg.challenge !== 'attach' && cfg.check !== 'send-back', ans = (k) => only(r, 'answer').filter((x) => x.kind === k && !x.other).length;
+  const checks = only(r, 'check'), last = new Map(checks.map((x) => [x.id ?? x, x])), dec = [...last.values()].filter((x) => x.decisions > 0), whole = dec.filter((x) => !x.missing.length).length; // texts, not the decisions in them: a text is what is sent back
+  const trial = cfg.challenge !== 'attach' && cfg.check !== 'send-back', ans = (k) => only(r, 'answer').filter((x) => !x.other).flatMap((x) => (x.each?.length ? x.each : [x.kind])).filter((x) => x === k).length;
   const all = (k) => checks.reduce((a, x) => a + (x[k] || 0), 0), used = use(all('usd'), all('tokens'), cfg, share, week), seen = dec.filter(looked), again = seen.filter((x) => x.repeat), twice = again.length && `${again.length} of them a second time, ${again.filter((x) => x.points).length} with something new`;
-  if (trial) return `Rubric, ${label} (trial, nothing is held back): ${s(sum(dec), 'decision')} · ${whole} complete at first · ${sum(dec) - whole} would have been sent back as incomplete · ${seen.length} looked at, ${seen.filter((x) => x.points).length} with something to say${twice ? ` (${twice})` : ''} · ${used}`;
+  if (trial) return `Rubric, ${label} (trial, nothing is held back): ${s(dec.length, 'text')} with a decision · ${whole} complete at first · ${dec.length - whole} would have been sent back as incomplete · ${seen.length} looked at, ${seen.filter((x) => x.points).length} with something to say${twice ? ` (${twice})` : ''} · ${used}`;
   const fixed = new Set(only(r, 'resent').filter((x) => !x.missing).map((x) => x.id)).size, min = Math.round(only(r, 'sentback').reduce((a, x) => a + (x.waited || 0), 0) / 60);
-  return [`Rubric, ${label}: ${s(sum(dec), 'decision')}`, `${whole} complete at first`, `${fixed} fixed after a send-back`, `${sum(dec) - whole - fixed} went out incomplete`, `${seen.length} looked at: ${s(ans('adopted'), 'pick')} changed, ${ans('test first')} to be tested${twice ? ` (${twice})` : ''}`,
-    ans('check wrong') && `${s(ans('check wrong'), 'check')} called wrong`, only(r, 'late').length && `${only(r, 'late').length} not checked in time`, used, min && `held ${min} min`].filter(Boolean).join(' · ');
+  return [`Rubric, ${label}: ${s(dec.length, 'text')} with a decision`, `${whole} complete at first`, `${fixed} fixed after a send-back`, `${dec.length - whole - fixed} went out incomplete`, `${seen.length} looked at: ${s(ans('adopted'), 'finding')} adopted, ${ans('test first')} to be tested, ${ans('not taken')} not taken${twice ? ` (${twice})` : ''}`,
+    ans('check wrong') && `${s(ans('check wrong'), 'finding')} called wrong`, only(r, 'late').length && `${only(r, 'late').length} not checked in time`, used, min && `held ${min} min`].filter(Boolean).join(' · ');
 }
 // `died`: checks of the day whose process is gone without a result. They could not log it themselves. One
 // failure among several is no broken gate: switching the machine off ends whatever check is running.

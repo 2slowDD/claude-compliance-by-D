@@ -648,7 +648,8 @@ Verify: in a new session say *"/d-make-intro explain how this project works"*; C
 - **Goal cards.** One short private file per project: the end goals, the safety bar, what counts as a failure. Every session and every subagent starts with it.
 - **A second look.** A small model call finds the few texts that hold a real decision. A second model then gets the goals, a neutral brief that does not say what the author picked, and read-only access to the project's files. What it finds that the author's text does not have comes back in at most six points.
 - **No waiting where it can be avoided.** Only a question to another session or a question dialog waits for its look, at most three minutes. Chat text and reports get a note later. Nothing is held back twice in a row, and every failure lets the text out.
-- **One line a day** says how many decisions there were, how many were complete, what the looks changed and what they used of the week, or that the gate is not working.
+- **You see what it found.** A note of the gate reaches only the session. So it asks the author for a block in the chat: every finding in plain words, what was done with it (adopted, to be tested, not taken, called wrong), and whether the choice changed. A question to another session carries the same block, so that the session that asks you can show it too.
+- **One line a day** says how many texts with a decision there were, how many were complete, what became of the findings and what the looks used of the week, or that the gate is not working.
 
 **What it does not do.** The form check shows that the parts are there, not that the thinking is good. The second look finds facts, missing conditions and gaps more often than new designs. In the study behind it, 19 stored decisions, it would have changed the choice in 7; a repeat gave the same rate but not the same seven.
 
