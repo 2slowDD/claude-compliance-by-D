@@ -19,6 +19,10 @@ test('the line counts findings, not answers', () => {
   const l = m.scoreLine([...DAYROWS.filter((r) => r.ev !== 'answer'), { ev: 'answer', id: 'G-2', kind: 'adopted', each: ['test first', 'adopted', 'adopted', 'not taken'] }], { cfg: CONFIG, label: 'x' });
   assert.match(l, /: 2 findings adopted, 1 to be tested, 1 not taken/); assert.ok(!l.includes('called wrong'));
 });
+test('a complete text that came back for findings alone is not counted as repaired', () => {
+  const l = m.scoreLine([k({ id: 'G-1', points: 5, status: 'ready' }), { ev: 'sentback', id: 'G-1', channel: 'message', missing: [], waited: 157 }, { ev: 'resent', id: 'G-1', missing: 0 }], { cfg: CONFIG, label: 'x' });
+  assert.match(l, /1 text with a decision · 1 complete at first · 0 fixed after a send-back · 0 went out incomplete/);
+});
 test('every warning of the scorecard', () => {
   const w = (rowsOfDay, o = {}) => m.warnings({ rowsOfDay, allRows: rowsOfDay, cfg: CONFIG, prompts: 50, owed: 0, ...o }).join('\n');
   assert.equal(w(DAYROWS), ''); assert.match(w([k({ status: 'error', how: 'timeout' }), k({ status: 'error', how: 'timeout' }), k({})]), /NOT WORKING[\s\S]*timeout[\s\S]*Decisions go out unchecked/); assert.match(w([]), /NOT WORKING[\s\S]*nothing was logged/); assert.equal(w([], { prompts: 0 }), '');
