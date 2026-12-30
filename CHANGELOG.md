@@ -30,6 +30,7 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 ### Changed — Railway host speed
 
 - `claude-rules/railway-host-speed.md` and `skills/d-railway-speed/scripts/config.example.json`: a gate run may redeploy the same build up to 8 times (was 5) before it stays on the last host.
+- `skills/d-railway-speed/scripts/verdict.mjs`: a reading up to 2 % above the median counts as FAST. That is the noise of one host; before, a gate run went past such a host.
 
 ### Changed — hooks
 
