@@ -105,7 +105,8 @@ While prime is live:
   row id, or `no row — <why>`. Prime files such a row itself only when neither that session nor the
   project's own is live — by the same procedure, origin `PRIME` for its own exploration, its basis marked
   as inherited unless it ran the check. That one row is the only thing prime writes outside its own folder,
-  and, where the rubric gate is installed, the gate's quiet file, only through `quiet.mjs`.
+  and, where the rubric gate is installed, the gate's quiet file and its record of a look, only through
+  `quiet.mjs` and `look.mjs`.
 - **Ask prime before the operator** for anything that is not the operator's to decide: a machine window, who
   owns a file, a fact another project holds, and every decision you would stop for. Stop for the operator
   only when you are done or need a YES. After a `TO OPERATOR`, prime asks the operator: go on with what does

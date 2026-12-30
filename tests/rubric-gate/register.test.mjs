@@ -21,10 +21,21 @@ test('rule B looks again at a DECIDE? without the line; rule A, the line, a rese
   assert.equal(v({}), 'new'); assert.equal(v({}, A), 'pass'); assert.equal(v({ answered: ['G-1'] }), 'pass'); assert.equal(v({ answered: ['G-2'] }), 'new'); assert.equal(v({ resend: true }), 'pass'); assert.equal(v({ head: 'DECIDED' }), 'pass');
   assert.equal(r.verdict({ known: null, answered: [], channel: 'mid' }, 'none', B), 'new');
 });
+test('a closing text that asks the operator is looked at again, like a DECIDE?; a draft always, unless it carries the answer', () => {
+  const v = (o, cfg = B, state = 'handed') => r.verdict({ known: 'G-1', answered: [], channel: 'closing', head: '', op: true, ...o }, state, cfg);
+  assert.equal(v({}), 'new'); assert.equal(v({}, A), 'pass'); assert.equal(v({ answered: ['G-1'] }), 'pass'); assert.equal(v({ op: false }), 'pass'); assert.equal(v({ channel: 'mid' }), 'pass'); assert.equal(v({ channel: 'dialog' }), 'pass');
+  assert.equal(v({}, B, 'ready'), 'pass'); assert.equal(v({}, B, 'running'), 'pass'); // its own result is on the way: no second look beside it
+  for (const state of ['handed', 'ready', 'running', 'owed', 'none']) { assert.equal(v({ channel: 'draft', op: false }, A, state), 'new', state); assert.equal(v({ channel: 'draft', answered: ['G-1'] }, B, state), 'pass', state); }
+});
+test('a result from the silent days that nobody was shown does not count as looked at', () => {
+  const silent = { was: { challenge: 'record', check: 'record' } }, st = (x, mode = 'attach') => r.stateOf(r.read(make({}, x)), mode);
+  assert.equal(st({ status: 'ready', ...silent }), 'none'); assert.equal(st({ status: 'done', ...silent }), 'none'); assert.equal(st({ status: 'ready', ...silent }, 'record'), 'handed');
+  assert.equal(st({ status: 'done', was: { challenge: 'attach' } }), 'handed'); const id = make({}, { status: 'ready', ...silent }); r.hand(id, 'held'); assert.equal(r.stateOf(r.read(id), 'attach'), 'handed');
+});
 test('classes: narrows first, asks by form, the judge only for closing texts', () => {
   const k = (d, channel, head) => r.classOf(D(d), { channel, head });
   assert.equal(k({ narrowing: true }, 'mid'), 'narrows'); assert.equal(k({ narrowing: true }, 'report'), 'narrows'); assert.equal(k({}, 'message', 'DECIDE?'), 'asks'); assert.equal(k({}, 'message', 'WAITING'), 'asks'); assert.equal(k({ to_operator: true }, 'message', 'DECIDED'), 'rest');
-  assert.equal(k({}, 'dialog'), 'asks'); assert.equal(k({ to_operator: true }, 'closing'), 'asks'); assert.equal(k({}, 'closing'), 'rest'); assert.equal(k({ to_operator: true }, 'mid'), 'rest'); assert.equal(k({ to_operator: true }, 'report'), 'rest');
+  assert.equal(k({}, 'dialog'), 'asks'); assert.equal(k({}, 'draft'), 'asks'); assert.equal(k({ narrowing: true }, 'draft'), 'narrows'); assert.equal(k({ to_operator: true }, 'closing'), 'asks'); assert.equal(k({}, 'closing'), 'rest'); assert.equal(k({ to_operator: true }, 'mid'), 'rest'); assert.equal(k({ to_operator: true }, 'report'), 'rest');
 });
 test('states, also of a check whose process is gone and of results from the time of record', () => {
   const st = (x, o = {}, mode = 'attach') => r.stateOf(r.read(make(o, x)), mode);

@@ -21,7 +21,7 @@
     "id": "P24 quiet file",
     "file": "CLAUDE.md",
     "find": "That one row is the only thing prime writes outside its own folder.",
-    "put": "That one row is the only thing prime writes outside its own folder, and the gate's quiet file, only through `quiet.mjs`."
+    "put": "That one row is the only thing prime writes outside its own folder, and the gate's quiet file and its record of a look, only through `quiet.mjs` and `look.mjs`."
   },
   {
     "id": "P24 check",
@@ -51,18 +51,18 @@
     "id": "skill one row",
     "file": "skills/prime/SKILL.md",
     "find": "That one row, with the backup its procedure makes, is the only thing you ever write outside",
-    "put": "That one row, with the backup its procedure makes, and the gate's quiet file, only through `quiet.mjs`, are the only things you ever write outside"
+    "put": "That one row, with the backup its procedure makes, and the gate's quiet file and its record of a look, only through `quiet.mjs` and `look.mjs`, are the only things you ever write outside"
   },
   {
     "id": "skill read-only",
     "file": "skills/prime/SKILL.md",
     "find": "you write nothing outside `~/.claude/prime/`, and run nothing",
-    "put": "you write nothing outside `~/.claude/prime/` (except the gate's quiet file, only through `quiet.mjs`), and run nothing"
+    "put": "you write nothing outside `~/.claude/prime/` (except the gate's quiet file and its record of a look, only through `quiet.mjs` and `look.mjs`), and run nothing"
   },
   {
     "id": "skill section",
     "file": "skills/prime/SKILL.md",
     "find": "\n## A session waiting on the operator\n",
-    "put": "\n## The decision check\n\nA second model looks at the sessions' decisions (`rubric-gate` hook, switches in `~/.claude/rubric-gate/config.json`). It makes model calls, so it has to stand still in a 🔇 window. Its scripts lie in `~/.claude/hooks/rubric-gate/`; run them with `node`.\n\n| When | What you do |\n|---|---|\n| You send a 🔇 `HOLD`; or nobody has to be held and you are about to send the `SLOT GO` | `quiet.mjs set <HH:MM> <HH:MM> \"<run>\"`, before your quiet check. Over 3 h add `--operator-go \"<time>\"`. The run starts only at `0 calls running`; for a later start the holder runs `quiet.mjs show` right before it |\n| The window gets a new end | `quiet.mjs extend <HH:MM>` together with the new `HOLD` |\n| `SLOT DONE` | `quiet.mjs done` |\n| A note says that the quiet window is past its end | Ask the holder, then `extend` or `done` |\n| A `DECIDE?` arrives without a line `Challenge G-…` | It was not challenged, or the challenge had nothing to add. `register.mjs show <session name>` says which. Check the recommendation yourself as always |\n| You relay or repeat a checked question | Keep its `Challenge` line and id only when options, conditions and pick are unchanged |\n| The scorecard asks for a sample | `sample.mjs <kind>`; put its result lines before the operator |\n| The scorecard says `NOT WORKING` and a heavy decision lies before you | Start the challenger yourself: a second-tier agent at effort `high` with the text of `prompts/challenge.txt`, the project's goal card, the evidence folders and a neutral brief (goals, question, options, facts; no pick, no grades, not who proposed what) |\n\nSessions named `rubric-gate-call` are model calls of this check: skip them.\n\n## A session waiting on the operator\n"
+    "put": "\n## The decision check\n\nA second model looks at the sessions' decisions (`rubric-gate` hook, switches in `~/.claude/rubric-gate/config.json`). It makes model calls, so it has to stand still in a 🔇 window. Its scripts lie in `~/.claude/hooks/rubric-gate/`; run them with `node`.\n\n| When | What you do |\n|---|---|\n| You send a 🔇 `HOLD`; or nobody has to be held and you are about to send the `SLOT GO` | `quiet.mjs set <HH:MM> <HH:MM> \"<run>\"`, before your quiet check. Over 3 h add `--operator-go \"<time>\"`. The run starts only at `0 calls running`; for a later start the holder runs `quiet.mjs show` right before it |\n| The window gets a new end | `quiet.mjs extend <HH:MM>` together with the new `HOLD` |\n| `SLOT DONE` | `quiet.mjs done` |\n| A note says that the quiet window is past its end | Ask the holder, then `extend` or `done` |\n| You are about to put a decision before the operator | `look.mjs \"<draft file>\" --for \"<session name>\"` first, in the background, one per item: its findings stand inside the item (A session waiting on the operator: \"The gate looks at it before you show it\") |\n| A `DECIDE?` arrives without a line `Challenge G-…` | It was not challenged, or the challenge had nothing to add. `register.mjs show <session name>` says which. Check the recommendation yourself as always |\n| You relay or repeat a checked question | Keep its `Challenge` line and id only when options, conditions and pick are unchanged |\n| The scorecard asks for a sample | `sample.mjs <kind>`; put its result lines before the operator |\n| The scorecard says `NOT WORKING` and a heavy decision lies before you | Start the challenger yourself: a second-tier agent at effort `high` with the text of `prompts/challenge.txt`, the project's goal card, the evidence folders and a neutral brief (goals, question, options, facts; no pick, no grades, not who proposed what) |\n\nSessions named `rubric-gate-call` are model calls of this check: skip them.\n\n## A session waiting on the operator\n"
   }
 ]

@@ -107,7 +107,7 @@ A session you handed a finding answers in one line: its `FINDING for <project>` 
 
 **An unfixed security gap.** The cross-project findings rule allows its row only in a ledger that sits in a private or untracked tree. Handing it over, mark it `yours to file — security gap: row only if that ledger is in a private or untracked tree`; the filing session checks. Filing it yourself, write the row only when you can see that the ledger is not published: its folder is in no git repository, or the file is ignored there, or the repository's remote answers as private to an unauthenticated read. Anything else → no row. With or without a row, you tell the owning project's live session directly (or hold it for one), and the operator in one line — at once, without waiting for the filing session's answer.
 
-That one row, with the backup its procedure makes, and the gate's quiet file, only through `quiet.mjs`, are the only things you ever write outside `~/.claude/prime/`: nothing else in that ledger, no other file of any project. Something else you notice there (a stale row, a wrong path) → one line to that project's live session, or held for it; you correct nothing.
+That one row, with the backup its procedure makes, and the gate's quiet file and its record of a look, only through `quiet.mjs` and `look.mjs`, are the only things you ever write outside `~/.claude/prime/`: nothing else in that ledger, no other file of any project. Something else you notice there (a stale row, a wrong path) → one line to that project's live session, or held for it; you correct nothing.
 
 ## Checking a session's work
 
@@ -124,7 +124,7 @@ Check it yourself — read-only, and by subagent when it takes more than ~3 comm
 
 You sit where no single session does. When you see an avenue the sessions have missed — a gain, a risk or a shortcut for one of the operator's projects — you may follow it yourself, without asking the operator, **while it stays minor**. Minor means all four:
 
-- **read-only** — you write nothing outside `~/.claude/prime/` (except the gate's quiet file, only through `quiet.mjs`), and run nothing in a project's tree that writes there (a finding's ledger row comes afterwards, under its own rule — A finding from your own work);
+- **read-only** — you write nothing outside `~/.claude/prime/` (except the gate's quiet file and its record of a look, only through `quiet.mjs` and `look.mjs`), and run nothing in a project's tree that writes there (a finding's ledger row comes afterwards, under its own rule — A finding from your own work);
 - **light** — no heavy run, and no call to production or a hosted service beyond a read;
 - **small** — about 30 minutes of work, or one subagent;
 - **no decision in it** — following it changes no project's plan, priority or promised output.
@@ -230,6 +230,7 @@ A second model looks at the sessions' decisions (`rubric-gate` hook, switches in
 | The window gets a new end | `quiet.mjs extend <HH:MM>` together with the new `HOLD` |
 | `SLOT DONE` | `quiet.mjs done` |
 | A note says that the quiet window is past its end | Ask the holder, then `extend` or `done` |
+| You are about to put a decision before the operator | `look.mjs "<draft file>" --for "<session name>"` first, in the background, one per item: its findings stand inside the item (A session waiting on the operator: "The gate looks at it before you show it") |
 | A `DECIDE?` arrives without a line `Challenge G-…` | It was not challenged, or the challenge had nothing to add. `register.mjs show <session name>` says which. Check the recommendation yourself as always |
 | You relay or repeat a checked question | Keep its `Challenge` line and id only when options, conditions and pick are unchanged |
 | The scorecard asks for a sample | `sample.mjs <kind>`; put its result lines before the operator |
@@ -246,9 +247,16 @@ A session can wait in three ways. It sends you `DECIDE? …` (or the older `WAIT
 - **Check its recommendation.** Re-derive it from the evidence the session cites: read the file and line, re-run a read-only command. A waiting session cannot answer you, so do the check yourself instead of asking it. When the evidence is not enough, explore a little within the minor limits (Exploring on your own). Anything larger than about 3 commands goes to one subagent on the second tier at `high`.
 - **Put it before the operator** — what Deciding for the operator sent on (`TO OPERATOR`), a YES-gated action, and every session stopped at a dialog — at once, in the four-part form below (a YES-gated action and a permission prompt: facts only, see the last point of this list). No hello from that session yet (it reads no message while it waits) → take its project and goal from the board or from the text the script printed, and say where you took them from.
   - **Hold it while its review runs** (operator 2026-12-30). The item rests on a spec, erratum or plan whose review you started and whose verdict for that round is not back ⇒ do not show it yet. A verdict can change its figures or its pick, and then the operator answers twice. Instead: write the hold on the board (Reviews: the item it holds, since when), start a timer with `Bash` `run_in_background` (`sleep 1200; echo "HOLD OVER: <item>"`; it wakes you, the signal watcher does not), and send the session one line: `HELD until review r<N> is back, at most 20 min: go on with what does not depend on it`. Show the item when that verdict arrives, with the reviewer's figures in it and the session's changed pick if it has one, or when the timer ends, then with the line `review r<N> still running since <time>`. One hold per item and the first verdict only: a red verdict starts no second hold. **Never held:** a session stopped at a dialog or a permission prompt, a YES-gated action, and an item that rests on nothing under review.
+  - **The gate looks at it before you show it** (operator 2026-12-30). What the rubric gate finds belongs inside the item, not in an addendum after the operator has read it. For each item that asks the operator to decide, write the item as you are about to show it (heading, the four parts, the options, the session's recommendation, the reviewer's figures when a hold just ended) to `~/.claude/prime/drafts/item-<N>.md`, then run `node ~/.claude/hooks/rubric-gate/look.mjs "<that file>" --for "<session name>"` with `Bash` `run_in_background`. One look per item, never one for a whole message; at most three side by side. It ends by itself within about 3 minutes (usually 1 to 3) and wakes you; handle other events meanwhile. What it printed decides the gate's part of the item:
+    - numbered findings and a line `Challenge G-…` to fill in ⇒ open the cited line before you rely on one, let a finding that holds change your verdict, a condition or the options, then show the gate's block (next point but one) with what you did with each finding, and the filled-in `Challenge G-…` line under it;
+    - `Rubric gate G-…: nothing to add` ⇒ that line;
+    - `Rubric gate: already looked at and answered (G-…)` ⇒ the session's own block;
+    - `no decision found`, `not checked, <why>` or `not looked at, <why>` ⇒ the line `Rubric gate: not checked, <why>`;
+    - `the look is still running` or `not checked yet` ⇒ show the item now with the line `Rubric gate G-…: look still running`; the result reaches you as a note, and your addendum names the item's number.
+    A hold for a review comes first: the look runs on the text with the reviewer's figures. A draft whose options, figures or pick change after its look gets a new look; a changed wording does not. **Never waits for the look:** a session stopped at a dialog or a permission prompt (show it at once; the gate looks at your text when it is out, and its block follows as an addendum that names the item's number) and a YES-gated action (facts only: nothing to look at).
   - **One number per decision.** Each question, decision or input the operator must give gets its own bold numbered heading — `**1. <tab> — <the decision in a few words>**`, `**2. …**` — even when one dialog asks several, and numbering runs on across sessions in the same message. Nothing for two decisions shares one block.
   - Under each heading, after the four parts: `<session> recommends: <its pick and its reason, in its words>` — ⚠️ INHERITED from that session.
-  - Then what the **rubric gate** found (operator 2026-12-30). The decision carries a line `Challenge G-…` ⇒ show the gate's block from the end of the session's message, whole: each finding and what the session did with it. The block did not come along ⇒ ask the session for it in one line, and write `Rubric gate G-…: findings asked for` meanwhile. No such line ⇒ one line, as `register.mjs show <session name>` says it: `Rubric gate: nothing to add` or `Rubric gate: not checked, <why>`. When the gate's note on your own text comes after the item is out, the block in your addendum names the item's number.
+  - Then what the **rubric gate** found (operator 2026-12-30): the result of the look on your draft, as its point above says. A decision that carries a line `Challenge G-…` from its session was looked at there: keep that line in your draft only when options, conditions and pick are unchanged (the look then answers `already looked at and answered`), and show the gate's block from the end of the session's message, whole: each finding and what the session did with it. The block did not come along ⇒ ask the session for it in one line, and write `Rubric gate G-…: findings asked for` meanwhile. An item never goes out without its gate part: a block, `nothing to add`, `not checked, <why>` or `look still running`. When the gate's note on your own text comes after the item is out, the block in your addendum names the item's number.
   - Then your verdict, in bold, led by its light, exactly one of:
     - 🟢 **I agree with the recommendation.** — no paste block. On a simple decision nothing more follows; on a heavy one your end-goal lines and grades follow (see "Grade the heavy ones").
     - 🟡 **I agree with the recommendation with conditions:** — then the conditions as a numbered list, one line each, then the paste block where the session is stopped at a dialog.
@@ -292,7 +300,7 @@ The operator finds their items by colour, and reads on the marker itself which p
 Every item `N` is laid out in this order:
 
 1. its yellow banner;
-2. its bold numbered heading, its parts, the recommendation and your verdict;
+2. its bold numbered heading, its parts, the recommendation, the rubric gate's part and your verdict;
 3. when it has a paste block: its blue banner, then the block, with no other text between the two.
 
 ````
@@ -364,6 +372,7 @@ It holds pointers (file paths, row ids, review files), never pasted text, and ne
 - A keep, a refusal or a narrowed option brought to the operator as the safe pick, graded amber, or without the ladder's result and the design that would avoid the loss.
 - A `DECIDED` on a keep whose cost is above zero or was never counted, or without the debt row as its condition; a small keep that clearly meets all four of line 3 sent to the operator all the same (borderline on one of the four ⇒ the operator).
 - An "agree", or anything that reads as "approve", on a permission prompt or a YES-gated action.
+- A decision put before the operator without the gate's part, or one whose look you could have waited for (no dialog, no permission prompt, no YES) shown before `look.mjs` answered; one look asked for a message that holds several items.
 - No signal watcher running while you are prime, or a recurring watch check scheduled.
 - A board over 12 KB, or one that carries finished work.
 - An exploration that passed one of the four minor limits, and you kept going.

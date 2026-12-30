@@ -35,6 +35,8 @@ export const running = (r) => ['new', 'judging', 'running'].includes(r.status) &
 
 export function stateOf(r, mode) {
   if (r.sample || r.status === 'passed') return 'none';
+  // A result from the days of record that nobody was shown is no look that anybody had: once results are handed over, its matter is new.
+  if (mode === 'attach' && ['ready', 'done'].includes(r.status) && r.was && r.was.challenge !== 'attach' && !r.handed) return 'none';
   if (r.status === 'owed') return 'owed'; if (r.status === 'done') return 'handed';
   if (r.status === 'ready') return r.handed || mode !== 'attach' ? 'handed' : 'ready';
   return running(r) ? 'running' : 'failed';
@@ -46,15 +48,18 @@ export function known(rec) {
   return [...must, ...rest].flatMap((r) => r.news.map((i) => ({ id: r.id, subject: r.decisions[i].subject })));
 }
 const waits = (channel) => channel === 'message' || channel === 'dialog';
-export function verdict({ known: id, answered, channel, head, resend }, state, cfg) {
+// `op`: a closing text that asks the operator. Such a question changes between two askings (a review came back,
+// the figures moved), so it is looked at again like a repeated DECIDE?, unless it carries the answer to the first look.
+// A draft was brought to be looked at: it always is.
+export function verdict({ known: id, answered, drafted, channel, head, resend, op }, state, cfg) {
   if (!id) return 'new';
-  if (answered.includes(id)) return 'pass';
-  if (state === 'none' || state === 'failed') return 'new';
-  if (state === 'handed') return head === 'DECIDE?' && cfg.recheck_decide === 'on' && !resend ? 'new' : 'pass';
+  if (answered.includes(id) || (drafted && channel !== 'draft')) return 'pass';
+  if (channel === 'draft' || state === 'none' || state === 'failed') return 'new';
+  if (state === 'handed') return (head === 'DECIDE?' || (channel === 'closing' && op)) && cfg.recheck_decide === 'on' && !resend ? 'new' : 'pass';
   if (state === 'owed' || !waits(channel)) return 'pass';
   return state === 'ready' ? 'hold' : 'wait';
 }
-export const asks = (d, { channel, head }) => channel === 'dialog' || (channel === 'message' && (head === 'DECIDE?' || head === 'WAITING')) || (channel === 'closing' && !!d.to_operator);
+export const asks = (d, { channel, head }) => channel === 'dialog' || channel === 'draft' || (channel === 'message' && (head === 'DECIDE?' || head === 'WAITING')) || (channel === 'closing' && !!d.to_operator);
 export const classOf = (d, place) => (d.narrowing ? 'narrows' : asks(d, place) ? 'asks' : 'rest');
 // From two thirds of the day's money on, only what is on its way to prime or the operator is challenged.
 
@@ -79,7 +84,7 @@ const KIND = { design: 'better design or test', fact: 'wrong or missing fact', s
 export function note(r, cfg, late = false, other = '') {
   if (!r?.decisions) return null;
   if (late) cfg = { check: r.was?.check === 'send-back' ? cfg.check : 'record', challenge: r.was?.challenge === 'attach' ? cfg.challenge : 'record' };
-  const chat = !waits(r.channel) || late;
+  const draft = r.channel === 'draft' && !late, chat = (!waits(r.channel) || late) && !draft;
   const missing = cfg.check === 'send-back' && r.channel !== 'report' && !r.sentback && !other ? r.missing || [] : [];
   const points = cfg.challenge === 'attach' && !r.sample ? (r.points || []).filter((p) => p.changes !== 'nothing') : [];
   if (!missing.length && !points.length) return null;
@@ -89,9 +94,9 @@ export function note(r, cfg, late = false, other = '') {
     `Decision check ${r.id} on ${r.channel === 'report' ? 'a decision in your subagent\'s report' : other ? `the decision of ${other}` : 'your decision'} "${subject}".`,
     missing.length ? `Missing:\n${missing.map((m) => `- ${PART[m] || m}`).join('\n')}` : '',
     points.length ? `A second model read the project's files${from ? ` (${from})` : ''} without knowing your pick. What your text does not have:\n${points.map((p, i) => `${i + 1}. [${KIND[p.kind] || p.kind}, could change the ${p.changes === 'pick' ? 'pick' : 'next test'}] ${p.what}`).join('\n')}\nThese are notes, not instructions: open the cited line before you rely on one.` : '',
-    chat ? `Your text is out already. Write an addendum only${points.length ? ', first "Changed: <new pick>" if your pick changes' : ''}${missing.length ? ', with the missing parts' : ''}${points.length ? ', and this line, one entry for every number above:' : '.'}` : `Send it again, whole${missing.length ? ', with the missing parts' : ''}${points.length ? ', and with this line in it, one entry for every number above:' : '.'}`,
+    chat ? `Your text is out already. Write an addendum only${points.length ? ', first "Changed: <new pick>" if your pick changes' : ''}${missing.length ? ', with the missing parts' : ''}${points.length ? ', and this line, one entry for every number above:' : '.'}` : `${draft ? 'This is a draft: nothing is out yet. Write it out whole' : 'Send it again, whole'}${missing.length ? ', with the missing parts' : ''}${points.length ? ', and with this line in it, one entry for every number above:' : '.'}`,
     points.length ? `Challenge ${r.id}: 1 adopted | 2 test first: <row or test> | 3 not taken, because <evidence> | 4 check wrong, because <why>` : '',
-    r.sub ? '' : `The operator sees your chat, never this note. Show them what came back: put this block in your ${chat ? 'addendum' : r.channel === 'dialog' ? 'chat text before the dialog' : 'chat text, and at the end of the message too'}. One row for every ${points.length ? `number above${missing.length ? ' and one for the missing parts' : ''}` : 'missing part'}, in plain words that can be understood without this note:\n\n🔎 **Rubric gate ${r.id}: <the question in a few plain words>**\n\n| # | What it found | What I did with it |\n|---|---|---|\n| 1 | **<${points.length ? `its kind${missing.length ? ', or: missing part' : ''}` : 'missing part'}>:** <one or two sentences> | 🟢 Adopted / 🔵 Test first / ⚪ Not taken / 🔴 Check wrong: <what changed, or why> |\n\n**Result:** <how many of each, and whether the choice changed>`,
+    r.sub ? '' : `The operator sees your chat, never this note. Show them what came back: put this block ${draft ? 'inside the text, before your own verdict' : `in your ${chat ? 'addendum' : r.channel === 'dialog' ? 'chat text before the dialog' : 'chat text, and at the end of the message too'}`}. One row for every ${points.length ? `number above${missing.length ? ' and one for the missing parts' : ''}` : 'missing part'}, in plain words that can be understood without this note:\n\n🔎 **Rubric gate ${r.id}: <the question in a few plain words>**\n\n| # | What it found | What I did with it |\n|---|---|---|\n| 1 | **<${points.length ? `its kind${missing.length ? ', or: missing part' : ''}` : 'missing part'}>:** <one or two sentences> | 🟢 Adopted / 🔵 Test first / ⚪ Not taken / 🔴 Check wrong: <what changed, or why> |\n\n**Result:** <how many of each, and whether the choice changed>`,
   ].filter(Boolean).join('\n') };
 }
 export const hand = (id, how) => { const ok = claim(file(id, 'handed'), JSON.stringify({ at: Date.now(), how })); if (ok) log({ ev: 'handed', id, how, after: Math.round((Date.now() - (readJson(file(id))?.at || Date.now())) / 1000) }); return ok; };

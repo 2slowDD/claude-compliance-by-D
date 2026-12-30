@@ -41,7 +41,9 @@ async function judge(cfg) {
   const how = decisions.map((d) => {
     const k = d.known && reg.read(d.known), state = k ? reg.stateOf(k, cfg.challenge) : 'none';
     const resend = !!k && k.sentback && claim(reg.file(k.id, 'resent')); if (resend) log({ ev: 'resent', id: k.id, by: id, missing: d.missing.length });
-    return reg.verdict({ known: d.known, answered, channel: c.channel, head: c.head, resend }, state, cfg);
+    // The text names a look that its own author asked for on the draft, and nothing of it was handed over: nothing to add, or still on its way as a note.
+    const drafted = !!k && k.channel === 'draft' && k.session === c.session && !k.handed && new RegExp(`\\b${k.id}\\b`).test(c.text);
+    return reg.verdict({ known: d.known, answered, drafted, channel: c.channel, head: c.head, resend, op: c.channel === 'closing' && d.to_operator }, state, cfg);
   });
   const news = how.flatMap((h, i) => (h === 'new' ? [i] : [])), wait = how.findIndex((h) => h === 'hold' || h === 'wait');
   const missing = [...new Set(news.flatMap((i) => decisions[i].missing))].filter((m) => m !== 'ladder' || news.some((i) => decisions[i].narrowing));

@@ -44,7 +44,7 @@ test('a message on a decision whose check still runs gets a link to it; a resend
   r.update(a.id, { status: 'ready', points: P.adds }); r.hand(a.id, 'held', true); fs.writeFileSync(r.file(a.id, 'sentback'), ''); assert.equal((await go({ text: 'DECIDE? fixed' })).status, 'known'); assert.equal((await go({ text: 'DECIDE? third' })).status, 'done');
 });
 test('record: the result counts as handed over; a sample is challenged but never known', async () => {
-  reset({ challenge: 'record', sample_rest: 1 }); s.say({ judge: { decisions: [D()] }, compare: P }); const a = await go({}); assert.equal(a.status, 'ready'); assert.ok(!a.handed); assert.deepEqual(a.was, { challenge: 'record', check: r.read(a.id).was.check }); assert.equal(r.stateOf(a, 'record'), 'handed'); assert.equal(r.stateOf(a, 'attach'), 'ready');
+  reset({ challenge: 'record', sample_rest: 1 }); s.say({ judge: { decisions: [D()] }, compare: P }); const a = await go({}); assert.equal(a.status, 'ready'); assert.ok(!a.handed); assert.deepEqual(a.was, { challenge: 'record', check: r.read(a.id).was.check }); assert.equal(r.stateOf(a, 'record'), 'handed'); assert.equal(r.stateOf(a, 'attach'), 'none'); // nobody was shown it: once results are handed over, the matter is new
   const b = await go({ channel: 'mid', head: '' }); assert.equal(b.sample, true); assert.equal(b.status, 'ready'); assert.equal((await go({ channel: 'mid', head: '', text: 'x' })).status, 'passed'); assert.equal(r.stateOf(b, 'record'), 'none');
 });
 test('failures end as error with the reason', async () => {
