@@ -24,7 +24,7 @@ Railway's shared hosts differ ×2–3 in CPU speed per deployment and degrade wi
 
 - **Bench after EVERY deployment** of the worker (right after the build-stamp read-back) and **once every 24 h**: `/d-railway-speed` (10 s, read-only on Railway). Paste its one `host bench — …` line in chat; the script appends the sample to the record. `/d-show-host` = the table read-out.
 - **Always flag a slow host in the FIRST line of a scan read** when the scan itself shows it (unchanged-code capture clocks ×2 per 1 000 px, a time budget exhausted before the work ran) — bench or not.
-- **The gate (`/d-railway-speed gate`) is pre-authorized for same-build redeploys ONLY** (`railway redeploy -y`; in-flight-job guard first; max 5 tries per run; report which attempt satisfied). A run fires after every real deployment (those tries do not count against the 24-h check and reset its clock) and on the 24-h check when the bench reads SLOW; none satisfied ⇒ stay on the last host, retry at the next 24-h check and write the due time into the record. Every OTHER Railway write stays confirm-gated.
+- **The gate (`/d-railway-speed gate`) is pre-authorized for same-build redeploys ONLY** (`railway redeploy -y`; in-flight-job guard first; max 8 tries per run; report which attempt satisfied). A run fires after every real deployment (those tries do not count against the 24-h check and reset its clock) and on the 24-h check when the bench reads SLOW; none satisfied ⇒ stay on the last host, retry at the next 24-h check and write the due time into the record. Every OTHER Railway write stays confirm-gated.
 - The verdict is relative (median of per-deployment best scores once ≥ 4 deployments are sampled; CALIBRATING before) — "slow" is only known from data.
 ```
 

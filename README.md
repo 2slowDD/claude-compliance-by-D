@@ -542,7 +542,7 @@ Verify: in a new session say *"/d-show-host"*; Claude should reply with the tabl
 
 ## 19 — Railway Host Speed Rule
 
-A CLAUDE.md instruction that pairs with the two skills above: bench the worker's host after every deployment and once every 24 h, flag a slow host in the first line of any scan read that shows one, and pre-authorize exactly one remedy — same-build redeploys through `/d-railway-speed gate`, max 5 tries per run — while every other Railway write stays confirm-gated. The verdict is relative ("better half of the deployments seen so far"), because "slow" is only known from data.
+A CLAUDE.md instruction that pairs with the two skills above: bench the worker's host after every deployment and once every 24 h, flag a slow host in the first line of any scan read that shows one, and pre-authorize exactly one remedy — same-build redeploys through `/d-railway-speed gate`, max 8 tries per run — while every other Railway write stays confirm-gated. The verdict is relative ("better half of the deployments seen so far"), because "slow" is only known from data.
 
 See [`claude-rules/railway-host-speed.md`](claude-rules/railway-host-speed.md) for the full rule text and install block.
 

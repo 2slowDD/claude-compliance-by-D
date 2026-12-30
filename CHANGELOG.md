@@ -27,6 +27,10 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 - `tests/rubric-gate/`: the first tests of this repo (`node --test`, no model call).
 - `claude-rules/graded-decision-rubric.md`, `heavy-runs-quiet-machine.md`, `live-agent-coordination.md`, `prime-orchestrator.md` and `skills/prime`: what changes where the gate is installed.
 
+### Changed — Railway host speed
+
+- `claude-rules/railway-host-speed.md` and `skills/d-railway-speed/scripts/config.example.json`: a gate run may redeploy the same build up to 8 times (was 5) before it stays on the last host.
+
 ### Changed — hooks
 
 - `hooks/prime-waiting-signal.mjs`: a question dialog signals when it really opens (`PermissionRequest`), no longer when it is attempted. Take the `PreToolUse` entry for `AskUserQuestion` out of `settings.json`, or a dialog signals twice.

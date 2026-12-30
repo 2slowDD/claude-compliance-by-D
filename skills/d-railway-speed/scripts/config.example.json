@@ -8,5 +8,5 @@
   "slow_ref_ms": 1203,
   "min_deployments_for_median": 4,
   "slow_cpu_models": ["Icelake"],
-  "max_redeploys_per_run": 5
+  "max_redeploys_per_run": 8
 }
