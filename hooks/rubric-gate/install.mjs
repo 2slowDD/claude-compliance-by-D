@@ -28,10 +28,10 @@ export function applyEdits(text, edits, back = false, half = false) {
   return { text: crlf ? text.replaceAll('\n', '\r\n') : text, done, missing };
 }
 export function addEntries(settings, node, home) {
-  const s = structuredClone(settings), h = (s.hooks ??= {}), cmd = (f) => `"${node.replaceAll('\\', '/')}" "${home.replaceAll('\\', '/')}/.claude/hooks/${f}"`, removed = [], had = Object.keys(h);
+  const s = structuredClone(settings), h = (s.hooks ??= {}), cmd = (f) => { const [file, ...args] = f.split(' '); return [`"${node.replaceAll('\\', '/')}" "${home.replaceAll('\\', '/')}/.claude/hooks/${file}"`, ...args].join(' '); }, removed = [], had = Object.keys(h);
   h.PreToolUse = (h.PreToolUse || []).filter((g, i) => { const own = g.matcher === 'AskUserQuestion' && g.hooks.every((x) => /prime-waiting-signal\.mjs/.test(x.command)); if (own) removed.push({ event: 'PreToolUse', index: i, group: g }); return !own; });
   const add = (ev, f, timeout, matcher, more = {}) => (h[ev] ??= []).push({ ...(matcher ? { matcher } : {}), hooks: [{ type: 'command', command: cmd(f), timeout, ...more }] });
-  add('PreToolUse', 'rubric-gate.mjs', 200, 'SendMessage|AskUserQuestion'); add('PreToolUse', 'rubric-gate.mjs', 60, 'SubagentHandback'); add('SubagentStop', 'rubric-gate.mjs', 60);
+  add('PreToolUse', 'rubric-gate.mjs --hold 240', 260, 'SendMessage|AskUserQuestion'); add('PreToolUse', 'rubric-gate.mjs', 60, 'SubagentHandback'); add('SubagentStop', 'rubric-gate.mjs', 60);
   add('PostToolBatch', 'rubric-gate.mjs', 960, '', { asyncRewake: true }); add('Stop', 'rubric-gate.mjs', 960, '', { asyncRewake: true }); add('UserPromptSubmit', 'rubric-gate.mjs', 5);
   add('UserPromptSubmit', 'goal-card.mjs', 5); add('SubagentStart', 'goal-card.mjs', 5); add('SessionStart', 'goal-card.mjs', 5);
   return { settings: s, removed, created: Object.keys(h).filter((e) => !had.includes(e)) };

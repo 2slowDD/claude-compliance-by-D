@@ -5,7 +5,7 @@
 // up only when the operator asked. This hook asks instead. It never thinks itself: it picks the text,
 // starts hooks/rubric-gate/check.mjs as a process of its own, and hands over what comes back.
 //
-//   message or question dialog   held until the check is done (at most 180 s), sent back at most once
+//   message or question dialog   held until the check is done (at most --hold seconds), sent back at most once
 //   chat text                    never held: a note in the running turn, or one wake after it
 //   subagent report              its form is checked before it leaves; its decision goes to the controller
 //
@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { T, dir, config, claim, drop, sleep, alive, hash, log, readJson, writeJson, clock, day, sessionName, projectOf, OWN, OWNDIR } from './rubric-gate/common.mjs';
+import { T, holdOf, dir, config, claim, drop, sleep, alive, hash, log, readJson, writeJson, clock, day, sessionName, projectOf, OWN, OWNDIR } from './rubric-gate/common.mjs';
 import { quiet, sweep, overdueNote } from './rubric-gate/quiet.mjs';
 import * as reg from './rubric-gate/register.mjs';
 
@@ -22,6 +22,8 @@ const REC = /\brecommend|\bI(?:'d| would) (?:go with|pick|choose|take|suggest)|\
 const OPT = /\boptions?\b|\balternativ|\bapproach(es)?\b|\b[ABC]\)|\*\*[ABC]\b|\beither\b/i;
 const WAKE = /^\s*<task-notification>[\s\S]{0,300}hook feedback/i;
 
+// The wait comes from the settings entry, beside the timeout it has to stay under.
+const HOLD = holdOf(process.argv, T.hold);
 const answer = (o) => process.stdout.write(JSON.stringify(o));
 const say = (ev, o) => answer({ hookSpecificOutput: { hookEventName: ev, ...o } });
 const deny = (reason) => say('PreToolUse', { permissionDecision: 'deny', permissionDecisionReason: reason });
@@ -64,7 +66,7 @@ async function held() {
   if (q) { log({ ev: 'owed', id }); if (waits && head !== 'DECIDED' && head !== 'COUNTER') say('PreToolUse', { additionalContext: `Decision check ${id}: not challenged yet: quiet window until ${clock(q.until)}. The result comes later as a note.` }); return; }
   reg.start(id); if (!waits) return;
   if (free) { log({ ev: 'limit', id }); return; }
-  for (const t = Date.now(); Date.now() - t < T.hold; await sleep(T.poll)) {
+  for (const t = Date.now(); Date.now() - t < HOLD; await sleep(T.poll)) {
     const c = reg.read(id); if (!c) return; if (['new', 'judging'].includes(c.status)) { if (reg.running(c)) continue; return; } // it never started, or it died: nobody waits for it
     const of = c.link ? reg.read(c.link) : c; if (!of) return; const own = of.session === input.session_id;
     if (cfg.challenge === 'attach' && reg.running(of)) continue;
@@ -76,7 +78,7 @@ async function held() {
     sendBack(of.id, own); log({ ev: 'sentback', id: of.id, channel, missing: c.missing || [], points: n.points, waited: Math.round((Date.now() - t) / 1000) });
     return deny(n.text);
   }
-  log({ ev: 'late', id, waited: Math.round(T.hold / 1000) });
+  log({ ev: 'late', id, waited: Math.round(HOLD / 1000) });
 }
 
 async function report() {

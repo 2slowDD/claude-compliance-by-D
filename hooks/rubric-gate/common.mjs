@@ -12,7 +12,8 @@ export const cards = (...p) => path.join(process.env.RUBRIC_GATE_CARDS || path.j
 
 // Milliseconds. RUBRIC_GATE_T (JSON) shortens them in tests; nothing else sets it.
 const short = () => { try { return JSON.parse(process.env.RUBRIC_GATE_T || '{}'); } catch { return {}; } };
-export const T = { hold: 180000, report: 45000, check: 300000, judge: 30000, brief: 40000, challenge: 200000, compare: 30000,
+// hold: an entry in settings.json that names no wait (an open session keeps the entry it started with).
+export const T = { hold: 180000, look: 240000, report: 45000, check: 300000, judge: 30000, brief: 40000, challenge: 200000, compare: 30000,
   waiter: 900000, slotWait: 20000, start: 10000, poll: 250, watch: 2000, settle: 1500, spent: 3000, ...short() };
 
 const oneOf = (...v) => (x) => v.includes(x);
@@ -53,6 +54,8 @@ export function saveLimit(info) {
   if (all.length) writeJson(dir('state', 'limit.json'), { at: Date.now(), windows: all });
 }
 
+// The wait a caller names with --hold <seconds>; none or a broken one gives the built-in wait.
+export const holdOf = (args, ms) => { const i = args.indexOf('--hold'); return (i < 0 ? 0 : Number(args[i + 1]) * 1000) || ms; };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 export const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; } };

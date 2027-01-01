@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { scratch, run, until, sleep, HOOKS } from './kit.mjs';
 
@@ -48,6 +48,14 @@ test('a held message waits for the running check of the same decision, and a rea
   s.say({ judge: { rules: [['WAITING', { decisions: [D({ known: id })] }]], else: { decisions: [] } } }); const x = await send(a, 'WAITING the same'); assert.match(why(x), new RegExp(`${id}[\\s\\S]*POINT-1`)); assert.equal(s.asked('challenge'), 1); assert.equal((await round(a)).code, 0);
 });
 test('the wait has an end: the message goes out, the result comes as a note', async () => { reset({}, { ms: { challenge: 2000 } }); const a = sid(), x = await run('rubric-gate.mjs', { session_id: a, prompt_id: 'p1', transcript_path: s.at('t.jsonl'), hook_event_name: 'PreToolUse', tool_name: 'SendMessage', tool_use_id: 'u', tool_input: { to: 'prime', message: 'DECIDE? A' } }, { ...s.env(), RUBRIC_GATE_T: JSON.stringify({ ...JSON.parse(s.env().RUBRIC_GATE_T), hold: 900 }) }); assert.equal(x.out, ''); assert.ok(s.log().some((l) => l.ev === 'late')); await quiet(); assert.match((await round(a)).err, /POINT-1/); });
+test('the wait travels with the hook entry: with --hold a slow look is waited for, without it or with a broken value the built-in wait ends first', async () => {
+  const go = async (args) => { reset({}, { ms: { challenge: 2000 } }); const t = JSON.parse(s.env().RUBRIC_GATE_T); const x = await run('rubric-gate.mjs', { session_id: sid(), prompt_id: 'p1', transcript_path: s.at('t.jsonl'), hook_event_name: 'PreToolUse', tool_name: 'SendMessage', tool_use_id: 'u', tool_input: { to: 'prime', message: 'DECIDE? A' } }, { ...s.env(), RUBRIC_GATE_T: JSON.stringify({ ...t, hold: 900 }) }, args); await quiet(); return [x.out.includes('POINT-1'), s.log().some((l) => l.ev === 'late')]; };
+  assert.deepEqual(await go(['--hold', '8']), [true, false]); assert.deepEqual(await go([]), [false, true]); assert.deepEqual(await go(['--hold', 'x']), [false, true]);
+});
+test('the real times: a draft waits 4 minutes, an entry without --hold 3, and the second model keeps its 200 s', async () => {
+  const e = { ...process.env }; delete e.RUBRIC_GATE_T; const o = spawnSync(process.execPath, ['--input-type=module', '-e', `import { T } from ${JSON.stringify(pathToFileURL(path.join(HOOKS, 'rubric-gate/common.mjs')).href)}; console.log(JSON.stringify([T.look, T.hold, T.challenge, T.check]))`], { env: e, encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(o.stdout), [240000, 180000, 200000, 300000]);
+});
 test('mid-turn: the round never waits, a later round gives the note once; without filter words nothing starts', async () => {
   reset({}, { judge: { decisions: [D({ narrowing: true })] }, ms: { challenge: 700 } }); const a = sid(); say(TEXT, 'just a report'); const x = await round(a); assert.equal(x.code, 0); assert.ok(x.ms < 1500); assert.equal(r.all().length, 1); await round(a); assert.equal(r.all().length, 1); await quiet();
   const y = await round(a); assert.equal(y.code, 2); assert.match(y.err, /POINT-1/); assert.equal((await round(a)).code, 0); assert.equal((await round(a, { agent_id: 'ag' })).code, 0);

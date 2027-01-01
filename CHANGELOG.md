@@ -25,7 +25,7 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ### Added — rubric gate: a second look at decisions, and goal cards
 
-- `hooks/rubric-gate.mjs` with `hooks/rubric-gate/`: finds the decisions in messages, question dialogs, chat and subagent reports, and has those that narrow something or ask somebody looked at by a second model that reads the project's files. Starts in record-only mode. Limits: never twice in a row, one wake per prompt, three minutes for a held message, a stop when the gate's own calls were 10 % or more of a day's total use, every failure lets the text out. Its daily line speaks in percent of the week and in tokens. Its files are readable by their owner only.
+- `hooks/rubric-gate.mjs` with `hooks/rubric-gate/`: finds the decisions in messages, question dialogs, chat and subagent reports, and has those that narrow something or ask somebody looked at by a second model that reads the project's files. Starts in record-only mode. Limits: never twice in a row, one wake per prompt, four minutes for a held message, a stop when the gate's own calls were 10 % or more of a day's total use, every failure lets the text out. Its daily line speaks in percent of the week and in tokens. Its files are readable by their owner only.
 - A look on request (`hooks/rubric-gate/look.mjs`): a draft is looked at before it goes out, and the findings stand inside the text instead of in an addendum. `skills/prime` asks for one per operator item, in the background; an item never waits for it when its session is stopped at a dialog or the item is a YES-gated action. The rule file and the installer's sentences name `look.mjs` beside `quiet.mjs` as the gate scripts prime may run.
 - A closing text that asks the operator about a known matter is looked at again. A silent result from record mode no longer counts as a look once findings are handed over. A text that names its own draft look, of which nothing was handed over, gets no second one.
 - What the gate finds is shown in the chat: its note asks the author for a block with each finding and what was done with it. Answers are counted finding by finding, and the daily line counts texts with a decision instead of the decisions in them. `skills/prime` shows the block in an operator item.
@@ -34,6 +34,11 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 - `hooks/rubric-gate/install.mjs`: installs both, prints every change first with `check`, and takes everything out again with `undo`, including what it replaced.
 - `tests/rubric-gate/`: the first tests of this repo (`node --test`, no model call).
 - `claude-rules/graded-decision-rubric.md`, `heavy-runs-quiet-machine.md`, `live-agent-coordination.md`, `prime-orchestrator.md` and `skills/prime`: what changes where the gate is installed.
+
+### Changed — rubric gate: a look may take four minutes
+- A held message, a question dialog and a draft wait up to 240 s for their look (180 s before). The longest look so far took 185 s and came too late. The time limit of the second model stays 200 s, that of a whole check 300 s.
+- The wait stands in the settings entry (`rubric-gate.mjs --hold 240`, timeout 260), so a session that still runs with the older entry keeps 180 s and is never cut off. `look.mjs --hold <seconds>` gives a text nobody is waiting for more time.
+- `skills/prime`: an item for the operator is shown once, when its review and its look are back. Nothing is announced ahead.
 
 ### Changed — Railway host speed
 

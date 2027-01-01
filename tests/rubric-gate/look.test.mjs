@@ -51,8 +51,11 @@ test('nothing to look at, and every way of not looking, says so in one line and 
   reset(); assert.match((await look([s.at('none.md')])).out, /^Rubric gate: not checked, the draft .* cannot be read/); assert.match((await look([])).out, /^usage: /);
   reset(); fs.writeFileSync(s.at('fake/judge.json'), '"rubbish"'); const x = await look(); assert.equal(x.code, 0); assert.match(x.out, /^Rubric gate G-\w{4}: not checked, /);
 });
+test('a text nobody waits for can name a longer wait, before or after --for', async () => {
+  for (const args of [[s.at('draft.md'), '--hold', '8', '--for', 'X1 lane'], ['--for', 'X1 lane', s.at('draft.md'), '--hold', '8']]) { reset({}, { ms: { challenge: 2000 } }); const t = JSON.parse(s.env().RUBRIC_GATE_T), x = await look(args, { RUBRIC_GATE_T: JSON.stringify({ ...t, look: 700 }) }); assert.match(x.out, /POINT-1/); assert.ok(!s.log().some((l) => l.ev === 'late')); }
+});
 test('a look that takes too long lets the draft out marked, and its result follows once as a note', async () => {
-  reset({}, { ms: { challenge: 2500 } }); const t = JSON.parse(s.env().RUBRIC_GATE_T), x = await look(undefined, { RUBRIC_GATE_T: JSON.stringify({ ...t, hold: 700 }) });
+  reset({}, { ms: { challenge: 2500 } }); const t = JSON.parse(s.env().RUBRIC_GATE_T), x = await look(undefined, { RUBRIC_GATE_T: JSON.stringify({ ...t, look: 700 }) });
   assert.match(x.out, /^Rubric gate (G-\w{4}): the look is still running after \d+ s/); assert.ok(x.ms < 4000, String(x.ms)); const id = x.out.match(/G-\w{4}/)[0]; assert.ok(s.log().some((l) => l.ev === 'late' && l.id === id));
   await until(() => r.read(id).status === 'ready'); const z = await round(); assert.equal(z.code, 2); assert.match(z.err, /POINT-1[\s\S]*addendum only/); assert.equal((await round()).code, 0);
 });
