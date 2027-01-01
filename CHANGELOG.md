@@ -15,6 +15,14 @@ Dates are YYYY-MM-DD. Pre-1.0 — breaking changes may still ship in MINOR relea
 
 ## [Unreleased]
 
+### Added — closing time: the operator names it once, every session ends the day by itself
+
+- `skills/prime`: a "Closing time" step. Prime sends one closing order, gets one line back from each session, tells it `DAY END handover` or `DAY END resume line`, names a session stopped at a dialog to the operator at once, and names those that have not answered 25 minutes before closing. Whether the machine may stay on is not asked: the closing time has answered it.
+- `skills/prime/scripts/day-end-check.mjs`: compares what resuming a session costs with what a handover costs, read from its transcript. A cached token is priced by model (measured where the script says so). A session that has never compacted is no longer taken to compact at once, which made resuming look too cheap.
+- `skills/d-handover`: closing mode (`--closing`, or prime's order). No dialog and no question: open points become open lines, the ledger in use is passed on without a prompt, and the prompt block stands in the tab even when a handoff doc is written.
+- `claude-rules/prime-orchestrator.md`: how a session ends the day joins the list of what prime directs.
+- `tests/prime/`: tests of the script (`node --test`, no model call).
+
 ### Added — rubric gate: a second look at decisions, and goal cards
 
 - `hooks/rubric-gate.mjs` with `hooks/rubric-gate/`: finds the decisions in messages, question dialogs, chat and subagent reports, and has those that narrow something or ask somebody looked at by a second model that reads the project's files. Starts in record-only mode. Limits: never twice in a row, one wake per prompt, three minutes for a held message, a stop when the gate's own calls were 10 % or more of a day's total use, every failure lets the text out. Its daily line speaks in percent of the week and in tokens. Its files are readable by their owner only.

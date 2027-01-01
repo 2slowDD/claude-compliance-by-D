@@ -40,6 +40,7 @@ A session that says hello later gets no reply unless you hold something for it: 
 | Which session answers a cross-project question | Start project work the operator did not ask for (a new plan, a new spec, picking up a filed follow-up) — propose it to the operator. Your own minor exploration is the one thing you start yourself (see Exploring on your own) |
 | A check, a read or a status report | Waive a rule, a gate or a spec |
 | The spec review loop | Edit a project's code, docs or ledger — except the one follow-up row of a finding that no live session is there to file (see A finding from your own work) |
+| How each tab ends the day, once the operator has named a closing time (Closing time) | Ask the operator anything the closing time already answers |
 | A session's decision that is not on the reserved list, when you are positive of the answer (Deciding for the operator) | Ask a session to do what was denied or blocked in yours |
 
 A session answers that your direction conflicts with its operator's instruction or a rule → the operator's instruction stands. Re-plan around it, or put the conflict before the operator.
@@ -70,7 +71,7 @@ How to place a request:
 
 ## Routing messages
 
-- **One recipient per message: the session that owns the subject.** Only two messages go to several sessions: the hello request, and a `HOLD` — and a `HOLD` goes only to the sessions it affects.
+- **One recipient per message: the session that owns the subject.** Only three messages go to several sessions: the hello request, a `HOLD` (only to the sessions it affects), and the closing order (Closing time).
 - Sessions talk to each other directly when they know the owner. They come to you for: an unknown owner, a subject that touches more than one project, a window, a dispute.
 - **The owner is not live:** keep the message on the board under "Held for `<project>`" and deliver it when that project's session says hello.
 - Send a pointer, not a copy: a file path and line beats pasted text. You do not hold the artifact → ask the session that has it to send the path to the other one.
@@ -79,6 +80,31 @@ How to place a request:
 - Peer traffic stays out of the operator's chat. The operator sees the board, the decisions and the one-line notices this skill names, nothing else.
 
 **Passing on an operator decision.** What the operator decides in your tab you pass on to the session it is for, quoted with the time it was given — `OPERATOR <time>: <their words>` — so that they paste nothing (operator 2026-12-25). Their words go unchanged; anything you add stands outside the quote. Two things are never passed on. A YES for a push, PR, merge, deploy, hosted-service write or any other YES-gated action is typed in that session's own tab: send the operator there. And a session stopped at a question dialog reads no message, so its answer is given in its own tab too.
+
+## Closing time
+
+**When:** the operator names a closing time for today ("closing time 16:00", "we stop at four"). They say it once; everything below follows without a question to them. At that time the machine goes off: that is settled, also for a run that would need longer. Times below count back from closing.
+
+1. **At once, the closing order** to every session you would send a hello request:
+
+   > CLOSING <HH:MM> — OPERATOR <time>: "<their words>". The machine goes off then. No heavy run past <closing − 20 min>, state saved by <closing − 10 min>. A run that cannot end by then: note where it stands, how to start it again and what is lost; it is no question for the operator. When your LAST task of today is finished, now if it is, at the latest <closing − 40 min>, send me one line and then wait for my answer: `DAYEND open work: yes | no · rest: <tool rounds until all of it is done> · at a task boundary by <closing − 20 min>: yes | no · a fresh agent must read: <files, lines in all> · in context only: <what is written nowhere, or none>`
+
+   Less than 45 min left → ask for the line at once. Then start one timer with `Bash` `run_in_background` that ends 25 min before closing (`sleep <seconds>; echo "CLOSING: who is missing?"`).
+2. **A session stopped at a dialog** reads no message. Name its tab to the operator now, in the message that confirms the closing time, as its item (A session waiting on the operator) with the line `this tab cannot close before you answer`.
+3. **Each `DAYEND` line, when it arrives:** run `node ~/.claude/skills/prime/scripts/day-end-check.mjs "<session name>:<rest>:<lines × 12>"`, then decide, first match wins:
+
+   | The tab | You send |
+   |---|---|
+   | has no open work | nothing; it owes nothing |
+   | only waits for something that ends by itself (a run, an import, a watch whose state is on disk) | `DAY END resume line` |
+   | holds something its open work needs, written nowhere, and cannot write it down by then | `DAY END resume line` |
+   | anything else | the script's verdict: `DAY END handover` or `DAY END resume line` |
+
+   Add the figures in one line, the time it must be done by (closing − 15 min), and what you know that it must carry. For a resume line, add: save your state, then end with this as the LAST sentence in your tab: **Handover is not written, resuming is the more efficient way. Just RESUME me when ready to work!!** The tab answers `DONE handover` or `DONE resume line`. Tell the operator where the next start is: a new tab with the two blocks from the END of that tab (never "paste the file"), or the same tab resumed.
+4. **The timer ends:** name to the operator, in one line, each tab that has sent neither a `DONE` nor "no open work". Nobody is missing → say nothing.
+5. **Yourself:** run the same check on this tab, rewrite the board 30 min before closing, and end the same way, last.
+
+Your choices stand under "Decided for you", one line per tab. What a run loses by the shutdown is a fact in that line, never an item. A YES a tab still waits for stays an open line in its handover.
 
 ## Cross-project efficiency
 
@@ -373,6 +399,7 @@ It holds pointers (file paths, row ids, review files), never pasted text, and ne
 - A `DECIDED` on a keep whose cost is above zero or was never counted, or without the debt row as its condition; a small keep that clearly meets all four of line 3 sent to the operator all the same (borderline on one of the four ⇒ the operator).
 - An "agree", or anything that reads as "approve", on a permission prompt or a YES-gated action.
 - A decision put before the operator without the gate's part, or one whose look you could have waited for (no dialog, no permission prompt, no YES) shown before `look.mjs` answered; one look asked for a message that holds several items.
+- A closing time named and no closing order sent in the same turn; a question to the operator about a handover, a resume or whether the machine may stay on; a tab told to hand over on its size alone.
 - No signal watcher running while you are prime, or a recurring watch check scheduled.
 - A board over 12 KB, or one that carries finished work.
 - An exploration that passed one of the four minor limits, and you kept going.

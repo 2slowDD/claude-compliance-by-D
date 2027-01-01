@@ -43,9 +43,28 @@ Match the case-insensitive regex `(?:^|\s)--?no[-\s]ledger(?:$|\s)` against the 
 
 This clause exists because the operator may need to produce a handover prompt for work that is entirely unrelated to any project ledger. The flag does NOT change `d-focus-tasks` session state — it suppresses one invocation only. See `skills/d-focus-tasks/SKILL.md` "No-ledger flag grammar" section for the canonical matching rule.
 
+## Closing mode (the day ends)
+
+**Fires when** the handover is written on a `DAY END handover` order from the session `prime`, or the invocation carries `--closing`. The operator has named a closing time and is not there to answer: this handover opens no dialog, asks nothing in its text and waits for nobody. All steps run, the ledger included; `no_ledger` stays what the operator's own flag says. Where a step below asks or halts, closing mode does this instead:
+
+| Step that asks or halts | In closing mode |
+|---|---|
+| 2 project root, profile | the root this session has worked in |
+| 3, 4, 5 which ledger, topic mismatch, commit SHA | the ledger this session already uses, else the one the order names, else the project's only one; call `d-focus-tasks` with that path, which asks nothing. The topic differs → a row of its own, no halt. No commit → `none yet`. No ledger, or several and none fits → skip the ledger steps and write an open line |
+| 5 `d-focus-tasks` fails | go on without it; the row that is owed stands in the prompt, as an open line |
+| 6 priority ladder missing or different from its canon | carry the canon's ladder; none found → leave the line out; either way an open line |
+| 7 intake | Step 7.1, without its confirmation: every slot from session state and from what the order says it must carry |
+| 8 classifier, slug taken | the classifier's verdict; suffix `-r2` |
+| 8.5 docs-debt pre-pass | edit nothing; its candidates become open lines |
+| 8.7.2 work still running | (c) state on disk: what runs, where its state is, how to start it again, what the shutdown costs |
+
+An **open line** is `open: <what is not settled> — <what each choice leads to> — <who settles it>`. It goes into the prompt, never to the operator as a question, and never as a guess dressed as a decision. What the session's files or orders already settle is not open.
+
+**The end of the tab:** first `DONE handover` to prime in one line; then one last message that holds the audit footer, the rename block, and as the very last thing the prompt block in full (Step 9.3). A handoff doc never replaces that block.
+
 ## Execution Sequence
 
-Run the steps in order. Six are conditionally skippable, and only by an explicit gate: Steps 3, 4, 5, 5.5 and 10 when the `no_ledger` flag matched (see Pre-flight), and Step 8.5 when no closure signal fires or `--skip-docs-closure` was passed. Nothing else may be skipped. If any step halts (operator-required answer, hard error), do NOT emit the prompt until the halt is resolved.
+Run the steps in order. Six are conditionally skippable, and only by an explicit gate (closing mode changes what a step does when it would ask, not which steps run): Steps 3, 4, 5, 5.5 and 10 when the `no_ledger` flag matched (see Pre-flight), and Step 8.5 when no closure signal fires or `--skip-docs-closure` was passed. Nothing else may be skipped. If any step halts (operator-required answer, hard error), do NOT emit the prompt until the halt is resolved.
 
 ```
 1.   Verify global CLAUDE.md exists               (Step 1 below)
@@ -499,7 +518,7 @@ ledger path: <path>
 additional-working-dirs: <available | unavailable>
 state-verification: <comma-list of commands run in Step 8.7.1, or "FAILED: <fact> unverifiable">
 background-work: <none | documented as state-on-disk: <paths> | waited for <task> | closed out <task>>
-intake-mode: <sequential | delegated (predicate: "<matched phrasing>")>
+intake-mode: <sequential | delegated (predicate: "<matched phrasing>") | closing (order of <time>)>
 carried-rules: <comma-list of P-ids copied from CLAUDE.md, with the date read> (missing: <ids or "none">)
 session-name: <name> (project tag: <P<n> | none>; <kept from this session | new>)
 ```
